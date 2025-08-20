@@ -1,0 +1,41 @@
+{
+  "name": "ts-core-clean-architecture",
+  "version": "1.0.0",
+  "description": "",
+  "keywords": [],
+  "license": "ISC",
+  "author": "",
+  "type": "commonjs",
+  "main": "src/main.ts",
+  "scripts": {
+    "serve": "NODE_ENV=local nodemon -L src/main.ts",
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start:dev": "npx nodemon -r dotenv/config src/main.ts",
+    "build": "tsc",
+    "typeorm": "typeorm-ts-node-commonjs",
+    "typeorm:migration:run": "npm run typeorm migration:run -- -d ./src/infrastructure/connection/datasource.ts"
+  },
+  "dependencies": {
+    "bcrypt": "^6.0.0",
+    "dotenv": "^16.3.1",
+    "express": "^4.18.2",
+    "helmet": "^7.1.0",
+    "joi": "^17.11.0",
+    "mongoose": "^8.0.0",
+    "morgan": "^1.10.0",
+    "mysql2": "^3.6.3",
+    "pg": "^8.16.3",
+    "stream": "^0.0.2",
+    "typeorm": "^0.3.17",
+    "winston": "^3.11.0"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.13",
+    "@types/express": "^4.17.21",
+    "@types/node": "^20.8.10",
+    "@types/pg": "^8.15.5",
+    "@types/winston": "^2.4.4",
+    "ts-node": "^10.9.1",
+    "typescript": "^5.2.2"
+  }
+}

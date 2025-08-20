@@ -1,0 +1,75 @@
+import config from "./config/config";
+// npx ts-node src/main.ts
+import express from "express";
+const helmet = require("helmet");
+import winston from "winston";
+import AppRoute from "./application/routes";
+import handleError from "./application/middlewares/error.middleware";
+import handleNotFoundError from "./application/middlewares/notfounderror.middleware";
+const { combine, timestamp, json } = winston.format;
+const morgan = require("morgan");
+const Writable = require("stream").Writable;
+require("dotenv").config();
+import 'dotenv/config';
+
+import { ConnectToDatabase } from "./infrastructure/connection/index";
+
+(async () => {
+    const server = express();
+    server.use(express.json());
+    server.use(helmet());
+    class TerminalStream extends Writable {
+        write(data: any) {
+            // Here you send the log line to wherever you need
+            var line = JSON.parse(data);
+            if (line.statusCode >= 500) logger.error(line);
+            if (line.statusCode >= 400) logger.warn(line);
+            if (line.statusCode >= 100) logger.info(line);
+        }
+    }
+
+    let terminalWriter = new TerminalStream();
+
+    const logger = winston.createLogger({
+        level: config.LOG_LEVEL,
+        format: combine(timestamp(), json()),
+        transports: [
+            new winston.transports.Console(),
+            new winston.transports.File({
+                filename: "combined.log",
+            }),
+        ],
+    });
+
+    morgan.token("json", function (req: any, res: any) {
+        return JSON.stringify({
+            url: req.originalUrl,
+            method: req.method,
+            httpVersion: req.httpVersion,
+            statusCode: res.statusCode,
+        });
+    });
+
+    server.use(morgan(":json", { stream: terminalWriter }));
+
+    // await mongoose.connect(config.MONGO_DB_URL+'/samples?retryWrites=true&w=majority');
+    // const connection = mongoose.connection;
+    // connection.once("open", function() {
+    //     console.log("MongoDB database connection established successfully");
+    // });
+
+    ConnectToDatabase();
+    console.log("API_VERSION_PREFIX_V1", process.env.API_VERSION_PREFIX_V1);
+    server.use(
+        "/" + process.env.API_VERSION_PREFIX_V1,
+        await new AppRoute().setRoutes()
+    );
+    server.listen(config.PORT, () =>
+        console.log("Running on http://localhost:" + config.PORT)
+    );
+    server.use(handleError);
+    server.use(handleNotFoundError);
+    // process.on('exit',()=>{
+    //   connection.close()
+    // })
+})();

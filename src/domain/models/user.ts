@@ -1,0 +1,43 @@
+export interface User {
+  id?: number;
+  name: string;
+  email: string;
+  phone?: string;
+  profile_picture_url?: string;
+  password: string;
+  is_active: boolean;                
+  role_id?: number;
+  createdAt?: Date;
+  updatedAt?: Date;
+}
+
+export interface CreateUserRequest {
+  name: string;
+  email: string;
+  password: string;
+  phone?: string;                   
+  profile_picture_url?: string;    
+  is_active?: boolean;              
+  role_id?: number;
+}
+
+export interface UserResponse {
+  id: number;
+  name: string;
+  email: string;
+  phone?: string;                    
+  profile_picture_url?: string;      
+  is_active: boolean;                
+  role_id?: number;
+  createdAt: Date;
+  updatedAt: Date;
+}
+
+export interface UpdateUserRequest {
+  name?: string;
+  email?: string;
+  phone?: string;
+  profile_picture_url?: string;
+  is_active?: boolean;
+  role_id?: number;
+}

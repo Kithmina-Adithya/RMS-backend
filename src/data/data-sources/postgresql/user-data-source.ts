@@ -1,0 +1,103 @@
+import { Repository } from "typeorm";
+import { UserEntity } from "../../../infrastructure/entities/user-entity";
+import { User, CreateUserRequest } from "../../../domain/models/user";
+import { UserDataSource } from "../../interfaces/user-entity-datasource";
+import * as bcrypt from 'bcryptjs';
+
+export class PostgreSQLUserDataSource implements UserDataSource {
+  private userRepository: Repository<UserEntity>;
+
+  constructor(userRepository: Repository<UserEntity>) {
+    this.userRepository = userRepository;
+  }
+
+  async create(userData: CreateUserRequest): Promise<User> {
+    // Hash password before saving
+    const saltRounds = 10;
+    const hashedPassword = await bcrypt.hash(userData.password, saltRounds);
+
+    const userEntity = this.userRepository.create({
+      name: userData.name,
+      email: userData.email,
+      password: hashedPassword,
+      phone: userData.phone,
+      profile_picture_url: userData.profile_picture_url,
+      is_active: userData.is_active ?? true,
+      role_id: userData.role_id,
+    });
+
+    const savedUser = await this.userRepository.save(userEntity);
+    
+    return {
+      id: savedUser.id,
+      name: savedUser.name,
+      email: savedUser.email,
+      password: savedUser.password,
+      phone: savedUser.phone,
+      profile_picture_url: savedUser.profile_picture_url,
+      is_active: savedUser.is_active,
+      role_id: savedUser.role_id,
+      createdAt: savedUser.createdAt,
+      updatedAt: savedUser.updatedAt,
+    };
+  }
+
+  async getAll(): Promise<User[]> {
+    const users = await this.userRepository.find({
+      select: ["id", "name", "email", "phone", "profile_picture_url", "is_active", "role_id", "createdAt", "updatedAt"]
+    });
+
+    return users.map(user => ({
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      password: "", // Don't return password
+      phone: user.phone,
+      profile_picture_url: user.profile_picture_url,
+      is_active: user.is_active,
+      role_id: user.role_id,
+      createdAt: user.createdAt,
+      updatedAt: user.updatedAt,
+    }));
+  }
+
+  async getOne(id: number): Promise<User | null> {
+    const user = await this.userRepository.findOne({
+      where: { id },
+      select: ["id", "name", "email", "phone", "profile_picture_url", "is_active", "role_id", "createdAt", "updatedAt"]
+    });
+
+    if (!user) return null;
+
+    return {
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      password: "",
+      phone: user.phone,
+      profile_picture_url: user.profile_picture_url,
+      is_active: user.is_active,
+      role_id: user.role_id,
+      createdAt: user.createdAt,
+      updatedAt: user.updatedAt,
+    };
+  }
+
+  async deleteOne(id: number): Promise<boolean> {
+    const result = await this.userRepository.delete({ id });
+    return (result.affected ?? 0) > 0;
+  }
+
+  async updateOne(id: number, userData: Partial<CreateUserRequest>): Promise<User | null> {
+    const updateData: any = { ...userData };
+
+    // Hash password if provided
+    if (userData.password) {
+      const saltRounds = 10;
+      updateData.password = await bcrypt.hash(userData.password, saltRounds);
+    }
+
+    await this.userRepository.update({ id }, updateData);
+    return this.getOne(id);
+  }
+}

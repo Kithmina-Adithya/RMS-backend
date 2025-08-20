@@ -1,0 +1,9 @@
+import { User, CreateUserRequest, UpdateUserRequest } from "../../models/user";
+
+export interface UserRepository {
+  create(user: CreateUserRequest): Promise<User>;
+  findAll(): Promise<User[]>;
+  findById(id: number): Promise<User | null>;
+  delete(id: number): Promise<boolean>;
+  update(id: number, userData: UpdateUserRequest): Promise<User | null>;
+}

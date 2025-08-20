@@ -1,0 +1,31 @@
+import { UserRepository } from "../interfaces/repositories/user-repository";
+import { UserDataSource } from '../../data/interfaces/user-entity-datasource';
+import { User, CreateUserRequest, UpdateUserRequest } from "../models/user";
+
+export class UserRepositoryImpl implements UserRepository {
+  userDataSource: UserDataSource;
+
+  constructor(userDataSource: UserDataSource) {
+    this.userDataSource = userDataSource;
+  }
+
+  async create(userData: CreateUserRequest): Promise<User> {
+    return await this.userDataSource.create(userData);
+  }
+
+  async findAll(): Promise<User[]> {
+    return await this.userDataSource.getAll();
+  }
+
+  async findById(id: number): Promise<User | null> {
+    return await this.userDataSource.getOne(id);
+  }
+
+  async delete(id: number): Promise<boolean> {
+    return await this.userDataSource.deleteOne(id);
+  }
+
+  async update(id: number, userData: UpdateUserRequest): Promise<User | null> {
+    return await this.userDataSource.updateOne(id, userData);
+  }
+}
