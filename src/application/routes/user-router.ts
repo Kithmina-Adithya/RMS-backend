@@ -1,8 +1,8 @@
 import express from "express";
 import { Request, Response } from "express";
-import { CreateUser } from "../../domain/use-cases/create-user";
-import { GetAllUsers } from "../../domain/use-cases/get-all-users";
-import { DeleteUser } from "../../domain/use-cases/delete-user";
+import { CreateUser } from "../../domain/use-cases/user_use-cases/create-user";
+import { GetAllUsers } from "../../domain/use-cases/user_use-cases/get-all-users";
+import { DeleteUser } from "../../domain/use-cases/user_use-cases/delete-user";
 import { UserRepositoryImpl } from "../../domain/repositories/user-repository";
 import { PostgreSQLUserDataSource } from "../../data/data-sources/postgresql/user-data-source";
 import { UserEntity } from "../../infrastructure/entities/user-entity";

@@ -1,15 +1,15 @@
 import { SampleEntityDatasource } from "../../data/data-sources/mysql/sample-data-source";
 import SampleEntityImpl from "../../infrastructure/mysql/sample-entity-impl";
 import { SampleRepositoryImpl } from "../../domain/repositories/sample-repository";
-
+import RoleRouter from "./role-router";
 import { Router } from "express";
-import SamplesRouter from "./sample-router";
+
 
 
 import { GetOneSample } from "../../domain/use-cases/get-one-sample";
 import { CreateSample } from "../../domain/use-cases/create-sample";
 import UserRouter from "./user-router";
-
+import SamplesRouter from "./sample-router";
 
 export default class AppRoute {
 
@@ -40,6 +40,7 @@ export default class AppRoute {
     const router: Router = Router();
 
     const userRouter = UserRouter();
+    const roleRouter = RoleRouter();
 
     router.get("/", (_req, res) => {
       res.send("Response from Sample Service");
@@ -47,6 +48,7 @@ export default class AppRoute {
 
     router.use("/samples", sampleRouter);
     router.use("/users", userRouter);
+    router.use("/roles", roleRouter);
 
     this.initializedRouter = router;
     return router;
