@@ -1,0 +1,61 @@
+import { LoginUseCase } from '../../interfaces/use-cases/auth/login-use-case';
+import { AuthRepository } from '../../interfaces/repositories/auth-repository';
+import { LoginRequest, LoginResponse, TokenPayload } from '../../models/auth';
+import jwt, { SignOptions } from 'jsonwebtoken';
+
+export class Login implements LoginUseCase {
+  constructor(
+    private authRepository: AuthRepository,
+    private jwtSecret: string,
+    private jwtExpiresIn: string = '24h'
+  ) {}
+
+  async execute(loginData: LoginRequest): Promise<LoginResponse> {
+    const { email, password } = loginData;
+
+    // Find user by email
+    const user = await this.authRepository.findUserByEmail(email);
+    if (!user) {
+      throw new Error('Invalid email or password');
+    }
+
+    // Check if user is active
+    if (!user.is_active) {
+      throw new Error('Account is deactivated');
+    }
+
+    // Validate password
+    const isPasswordValid = await this.authRepository.validatePassword(password, user.password);
+    if (!isPasswordValid) {
+      throw new Error('Invalid email or password');
+    }
+
+    // Create JWT token
+    const tokenPayload: TokenPayload = {
+      userId: user.id!,
+      email: user.email,
+      roleId: user.role_id
+    };
+
+    const signOptions = {
+      expiresIn: this.jwtExpiresIn
+    } as SignOptions;
+
+   const token = jwt.sign(tokenPayload, this.jwtSecret as jwt.Secret, signOptions);
+
+    // Return response without password
+    return {
+      user: {
+        id: user.id!,
+        name: user.name,
+        email: user.email,
+        phone: user.phone,
+        profile_picture_url: user.profile_picture_url,
+        role_id: user.role_id,
+        is_active: user.is_active
+      },
+      token,
+      expiresIn: this.jwtExpiresIn
+    };
+  }
+}
