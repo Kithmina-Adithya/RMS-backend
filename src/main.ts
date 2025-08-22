@@ -9,6 +9,7 @@ import handleNotFoundError from "./application/middlewares/notfounderror.middlew
 const { combine, timestamp, json } = winston.format;
 const morgan = require("morgan");
 const Writable = require("stream").Writable;
+import cors from "cors";
 require("dotenv").config();
 import 'dotenv/config';
 
@@ -18,6 +19,7 @@ import { ConnectToDatabase } from "./infrastructure/connection/index";
     const server = express();
     server.use(express.json());
     server.use(helmet());
+    server.use(cors());
     class TerminalStream extends Writable {
         write(data: any) {
             // Here you send the log line to wherever you need
@@ -65,7 +67,7 @@ import { ConnectToDatabase } from "./infrastructure/connection/index";
         await new AppRoute().setRoutes()
     );
     server.listen(config.PORT, () =>
-        console.log("Running on http://localhost:" + config.PORT)
+        console.log("Running on http://localhost:" + config.PORT + "/" + process.env.API_VERSION_PREFIX_V1)
     );
     server.use(handleError);
     server.use(handleNotFoundError);

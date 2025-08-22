@@ -1,5 +1,5 @@
 import { UserRepository } from "../../interfaces/repositories/user-repository";
-import { DeleteUserUseCase } from "../../interfaces/use-cases/sample/user/delete-user-use-case";
+import { DeleteUserUseCase } from "../../interfaces/use-cases/user/delete-user-use-case";
 
 export class DeleteUser implements DeleteUserUseCase {
   userRepository: UserRepository;

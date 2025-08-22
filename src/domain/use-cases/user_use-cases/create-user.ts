@@ -1,6 +1,6 @@
 import { User, CreateUserRequest } from '../../models/user';
 import { UserRepository } from '../../interfaces/repositories/user-repository';
-import { CreateUserUseCase } from '../../interfaces/use-cases/sample/user/create-user-use-case'; 
+import { CreateUserUseCase } from '../../interfaces/use-cases/user/create-user-use-case'; 
 
 export class CreateUser implements CreateUserUseCase {
     userRepository: UserRepository;
