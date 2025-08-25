@@ -1,9 +1,9 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, ManyToOne, JoinColumn } from "typeorm";
+import { Entity, PrimaryColumn, Column, CreateDateColumn, UpdateDateColumn, ManyToOne, JoinColumn } from "typeorm";
 import { RoleEntity } from "./role-entity";
 
 @Entity("users")
 export class UserEntity {
-  @PrimaryGeneratedColumn()
+  @PrimaryColumn({ type: "integer" }) 
   id!: number;
 
   @Column({ type: "varchar", length: 100 })

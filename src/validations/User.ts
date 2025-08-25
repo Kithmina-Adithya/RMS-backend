@@ -1,6 +1,12 @@
 import * as Joi from 'joi';
 
 export const createUserValidation = Joi.object({
+  id: Joi.number().integer().positive().required().messages({    // NEW VALIDATION
+    'number.base': 'ID must be a number',
+    'number.integer': 'ID must be an integer',
+    'number.positive': 'ID must be positive',
+    'any.required': 'ID is required'
+  }),
   name: Joi.string().min(2).max(100).required().messages({
     'string.empty': 'Name is required',
     'string.min': 'Name must be at least 2 characters long',

@@ -28,4 +28,8 @@ export class UserRepositoryImpl implements UserRepository {
   async update(id: number, userData: UpdateUserRequest): Promise<User | null> {
     return await this.userDataSource.updateOne(id, userData);
   }
+
+  async existsById(id: number): Promise<boolean> {
+    return await this.userDataSource.existsById(id);
+  }
 }
