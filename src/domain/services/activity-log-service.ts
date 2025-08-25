@@ -1,0 +1,35 @@
+import { ActivityLogRepository } from "../interfaces/repositories/activity-log-repository";
+import { ActivityLog } from "../models/activity-log";
+import { ActivityLogAction } from "../constants/activity-log-actions";
+import { ActivityLogEntity } from "../../infrastructure/entities/activity-log-entity";
+
+export class ActivityLogService {
+    private activityLogRepository: ActivityLogRepository;
+
+    constructor(activityLogRepository: ActivityLogRepository) {
+        this.activityLogRepository = activityLogRepository;
+    }
+
+    // Log general user activities
+    async logActivity(userId: number, action: ActivityLogAction, details?: string): Promise<void> {
+        try {
+            const actionString = details ? `${action}: ${details}` : action;
+            
+            //  create entity properly without constructor
+            const activityLog = new ActivityLogEntity();
+            activityLog.userId = userId;
+            activityLog.action = actionString;
+
+            await this.activityLogRepository.createActivityLog(activityLog);
+        } catch (error) {
+            console.error('Failed to log activity:', error);
+            // Don't throw error to avoid breaking the main flow
+        }
+    }
+
+    // Log user-specific actions
+    async logUserAction(performedByUserId: number, targetUserId: number, action: ActivityLogAction): Promise<void> {
+        const details = `for user ID: ${targetUserId}`;
+        await this.logActivity(performedByUserId, action, details);
+    }
+}

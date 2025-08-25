@@ -9,6 +9,10 @@ import { UserEntity } from "../../infrastructure/entities/user-entity";
 import { AppDataSource } from "../../infrastructure/connection/datasource";
 import { validationMiddleware } from "../middlewares/validation.middleware";
 import { createUserValidation, deleteUserValidation } from "../../validations/User";
+import { ActivityLogRepositoryImpl } from "../../domain/repositories/activity-log-repository";
+import { ActivityLogDataSourceImpl } from "../../data/data-sources/postgresql/activity-log-data-source";
+import { ActivityLogEntity } from "../../infrastructure/entities/activity-log-entity";
+import { ActivityLogService } from "../../domain/services/activity-log-service";
 
 export default function UserRouter() {
   const router = express.Router();
@@ -19,9 +23,15 @@ export default function UserRouter() {
   const userDataSource = new PostgreSQLUserDataSource(userRepository);
   const userRepositoryImpl = new UserRepositoryImpl(userDataSource);
 
+  // Activity Log setup
+  const activityLogRepository = AppDataSource.getRepository(ActivityLogEntity);
+  const activityLogDataSource = new ActivityLogDataSourceImpl(activityLogRepository);
+  const activityLogRepositoryImpl = new ActivityLogRepositoryImpl(activityLogDataSource);
+  const activityLogService = new ActivityLogService(activityLogRepositoryImpl);
+
   // Use cases
   // creating the objects for creating the user
-  const createUserUseCase = new CreateUser(userRepositoryImpl);
+  const createUserUseCase = new CreateUser(userRepositoryImpl, activityLogService);
   const getAllUsersUseCase = new GetAllUsers(userRepositoryImpl);
   const deleteUserUseCase = new DeleteUser(userRepositoryImpl);
 
@@ -32,7 +42,6 @@ export default function UserRouter() {
     async (req: Request, res: Response) => {
       try {
         const user = await createUserUseCase.execute(req.body);
-        
         // Remove password from response
         const { password, ...userResponse } = user;
         

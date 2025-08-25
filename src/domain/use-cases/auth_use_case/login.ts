@@ -2,12 +2,16 @@ import { LoginUseCase } from '../../interfaces/use-cases/auth/login-use-case';
 import { AuthRepository } from '../../interfaces/repositories/auth-repository';
 import { LoginRequest, LoginResponse, TokenPayload } from '../../models/auth';
 import jwt, { SignOptions } from 'jsonwebtoken';
+import { ActivityLogRepository } from '../../interfaces/repositories/activity-log-repository';
+import { ActivityLogService } from '../../services/activity-log-service';
+import { ACTIVITY_LOG_ACTIONS } from '../../constants/activity-log-actions';
 
 export class Login implements LoginUseCase {
   constructor(
     private authRepository: AuthRepository,
     private jwtSecret: string,
-    private jwtExpiresIn: string = '24h'
+    private jwtExpiresIn: string = '24h',
+    private activityLogService: ActivityLogService
   ) {}
 
   async execute(loginData: LoginRequest): Promise<LoginResponse> {
@@ -42,6 +46,19 @@ export class Login implements LoginUseCase {
     } as SignOptions;
 
    const token = jwt.sign(tokenPayload, this.jwtSecret as jwt.Secret, signOptions);
+
+    // log the activity - Add debugging
+    console.log('Logging activity for user ID:', user.id, 'Type:', typeof user.id);
+    if (!user.id) {
+      console.error('User ID is null or undefined!');
+    }
+    
+    try {
+      await this.activityLogService.logActivity(user.id, ACTIVITY_LOG_ACTIONS.LOGIN);
+    } catch (error) {
+      console.error('Failed to loggg activity:', error);
+      // Don't throw here to prevent login failure due to activity log issues
+    }
 
     // Return response without password
     return {

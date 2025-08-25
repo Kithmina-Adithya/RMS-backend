@@ -1,5 +1,6 @@
-import { Entity, PrimaryColumn, Column, CreateDateColumn, UpdateDateColumn, ManyToOne, JoinColumn } from "typeorm";
+import { Entity, PrimaryColumn, Column, CreateDateColumn, UpdateDateColumn, ManyToOne, JoinColumn, OneToMany } from "typeorm";
 import { RoleEntity } from "./role-entity";
+import { ActivityLogEntity } from "./activity-log-entity";
 
 @Entity("users")
 export class UserEntity {
@@ -36,4 +37,7 @@ export class UserEntity {
 
   @UpdateDateColumn()
   updatedAt!: Date;
+
+  @OneToMany(() => ActivityLogEntity, (activityLog) => activityLog.userId)
+  activityLogs!: ActivityLogEntity[];
 }

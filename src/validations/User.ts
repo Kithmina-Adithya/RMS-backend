@@ -31,7 +31,8 @@ export const createUserValidation = Joi.object({
     'number.base': 'Role ID must be a number',
     'number.integer': 'Role ID must be an integer',
     'number.positive': 'Role ID must be positive'
-  })
+  }),
+  performedByUserId: Joi.number().integer().positive().required()
 });
 
 export const updateUserValidation = Joi.object({
