@@ -16,6 +16,11 @@ import { AuthDataSourceImpl } from "../../data/data-sources/postgresql/auth-data
 import { authenticateToken } from "../middlewares/auth-middleware";
 import { AppDataSource } from "../../infrastructure/connection/datasource";
 
+import { ActivityLogEntity } from "../../infrastructure/entities/activity-log-entity";
+import { ActivityLogService } from "../../domain/services/activity-log-service";
+import { ActivityLogRepositoryImpl } from "../../domain/repositories/activity-log-repository";
+import { ActivityLogDataSourceImpl } from "../../data/data-sources/postgresql/activity-log-data-source";
+
 export default class AppRoute {
 
   private initializedRouter: Router | null = null;
@@ -44,10 +49,18 @@ export default class AppRoute {
     // initialize auth dependancies
     const authDataSource = new AuthDataSourceImpl(AppDataSource);
     const authRepository = new AuthRepositoryImpl(authDataSource);
+
+    // Initialize activity log dependencies
+    const activityLogRepository = AppDataSource.getRepository(ActivityLogEntity);
+    const activityLogDataSource = new ActivityLogDataSourceImpl(activityLogRepository);
+    const activityLogRepositoryImpl = new ActivityLogRepositoryImpl(activityLogDataSource);
+    const activityLogService = new ActivityLogService(activityLogRepositoryImpl);
+
     const loginUseCase = new Login(
       authRepository,
       process.env.JWT_SECRET || 'your-secrey-key',
-      process.env.JWT_EXPIRS_IN || '24h'
+      process.env.JWT_EXPIRS_IN || '24h',
+      activityLogService
     );
 
     const router: Router = Router();

@@ -3,6 +3,7 @@ import { SampleEntity } from "../entities/sample-entity";
 import 'dotenv/config';
 import { UserEntity } from "../entities/user-entity";
 import { RoleEntity } from "../entities/role-entity";
+import { ActivityLogEntity } from "../entities/activity-log-entity";
 
 export const AppDataSource = new DataSource({
   type: "postgres",
@@ -12,7 +13,12 @@ export const AppDataSource = new DataSource({
   password: process.env.DATABASE_PASSWORD || "postgre1143",
   database: process.env.DATABASE_NAME || "orel_rms",
   synchronize: false,
-  entities: [SampleEntity, UserEntity, RoleEntity],
+  entities: [
+    SampleEntity, 
+    UserEntity, 
+    RoleEntity, 
+    ActivityLogEntity
+  ],
   migrationsRun: true,
   migrations: ["src/infrastructure/database/migrations/*.ts"],
   migrationsTableName: "migrations",

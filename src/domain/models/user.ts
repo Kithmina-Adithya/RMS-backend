@@ -20,6 +20,7 @@ export interface CreateUserRequest {
   profile_picture_url?: string;    
   is_active?: boolean;              
   role_id?: number;
+  performedByUserId: number;
 }
 
 export interface UserResponse {

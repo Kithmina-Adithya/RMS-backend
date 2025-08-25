@@ -1,6 +1,14 @@
 import { Router, Request, Response } from 'express';
 import { LoginUseCase } from '../../domain/interfaces/use-cases/auth/login-use-case';
-import { loginSchema } from '../../validations/auth';
+import { loginSchema } from '../../validations/Auth';
+import { LogoutUseCaseImpl } from '../../domain/use-cases/auth_use_case/logout';
+import { ActivityLogRepositoryImpl } from '../../domain/repositories/activity-log-repository';
+import { ActivityLogDataSourceImpl } from '../../data/data-sources/postgresql/activity-log-data-source';
+import { AppDataSource } from '../../infrastructure/connection/datasource';
+import { ActivityLogEntity } from '../../infrastructure/entities/activity-log-entity';
+import { UserEntity } from '../../infrastructure/entities/user-entity';
+import { PostgreSQLUserDataSource } from '../../data/data-sources/postgresql/user-data-source';
+import { UserRepositoryImpl } from '../../domain/repositories/user-repository';
 
 export default function AuthRouter(loginUseCase: LoginUseCase): Router {
   const router = Router();
@@ -49,6 +57,50 @@ export default function AuthRouter(loginUseCase: LoginUseCase): Router {
       res.status(500).json({
         success: false,
         message: 'Internal server error'
+      });
+    }
+  });
+
+  router.get('/logout/:userId', async (req: Request, res: Response) => {
+    try {
+      const userId = parseInt(req.params.userId);
+
+      if (!userId || isNaN(userId)) {
+        return res.status(400).json({
+          success: false,
+          message: 'Invalid user ID provided'
+        });
+      }
+
+      // Initialize dependencies
+      const activityLogRepository = AppDataSource.getRepository(ActivityLogEntity);
+      const userRepository = AppDataSource.getRepository(UserEntity);
+      
+      const activityLogDataSource = new ActivityLogDataSourceImpl(activityLogRepository);
+      const userDataSource = new PostgreSQLUserDataSource(userRepository);
+      
+      const activityLogRepo = new ActivityLogRepositoryImpl(activityLogDataSource);
+      const userRepo = new UserRepositoryImpl(userDataSource);
+
+      const logoutUseCase = new LogoutUseCaseImpl(activityLogRepo, userRepo);
+
+      // Execute logout
+      const result = await logoutUseCase.execute(userId);
+
+      return res.status(200).json({
+        success: result.success,
+        message: result.message,
+        data: {
+          userId: userId,
+          loggedOutAt: new Date().toISOString()
+        }
+      });
+
+    } catch (error) {
+      console.error('Logout route error:', error);
+      return res.status(500).json({
+        success: false,
+        message: 'Internal server error during logout'
       });
     }
   });

@@ -1,12 +1,16 @@
 import { User, CreateUserRequest } from '../../models/user';
 import { UserRepository } from '../../interfaces/repositories/user-repository';
 import { CreateUserUseCase } from '../../interfaces/use-cases/user/create-user-use-case'; 
+import { ActivityLogService} from '../../services/activity-log-service';
+import { ACTIVITY_LOG_ACTIONS } from '../../constants/activity-log-actions';
 
 export class CreateUser implements CreateUserUseCase {
     userRepository: UserRepository;
+    activityLogService: ActivityLogService;
 
-    constructor(userRepository: UserRepository){
+    constructor(userRepository: UserRepository, activityLogService: ActivityLogService){
         this.userRepository = userRepository;
+        this.activityLogService = activityLogService;
     }
 
     async execute(userData: CreateUserRequest): Promise<User> {
@@ -31,6 +35,8 @@ export class CreateUser implements CreateUserUseCase {
     if (!emailRegex.test(userData.email)) {
       throw new Error("Invalid email format");
     }
+    
+    await this.activityLogService.logUserAction(userData.performedByUserId, userData.id, ACTIVITY_LOG_ACTIONS.USER_CREATED);
 
     return await this.userRepository.create(userData);
   }
