@@ -1,6 +1,6 @@
 import { Repository } from "typeorm";
 import { UserEntity } from "../../../infrastructure/entities/user-entity";
-import { User, CreateUserRequest } from "../../../domain/models/user";
+import { User, CreateUserRequest, UpdateUserRequest} from "../../../domain/models/user";
 import { UserDataSource } from "../../interfaces/user-entity-datasource";
 import * as bcrypt from 'bcryptjs';
 
@@ -12,11 +12,21 @@ export class PostgreSQLUserDataSource implements UserDataSource {
   }
 
   async create(userData: CreateUserRequest): Promise<User> {
+    // Check if user ID already exists
+    const existingUser = await this.userRepository.findOne({ 
+      where: { id: userData.id } 
+    });
+    
+    if (existingUser) {
+      throw new Error(`User with ID ${userData.id} already exists`);
+    }
+
     // Hash password before saving
     const saltRounds = 10;
     const hashedPassword = await bcrypt.hash(userData.password, saltRounds);
 
     const userEntity = this.userRepository.create({
+      id: userData.id,
       name: userData.name,
       email: userData.email,
       password: hashedPassword,
@@ -99,5 +109,10 @@ export class PostgreSQLUserDataSource implements UserDataSource {
 
     await this.userRepository.update({ id }, updateData);
     return this.getOne(id);
+  }
+
+  async existsById(id: number): Promise<boolean> {
+    const count = await this.userRepository.count({ where: { id } });
+    return count > 0;
   }
 }

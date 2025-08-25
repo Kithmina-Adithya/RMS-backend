@@ -11,8 +11,19 @@ export class CreateUser implements CreateUserUseCase {
 
     async execute(userData: CreateUserRequest): Promise<User> {
     // Basic validation
-    if (!userData.email || !userData.name || !userData.password) {
+    if (!userData.id || !userData.email || !userData.name || !userData.password) {
       throw new Error("Missing required fields");
+    }
+
+    // Validate ID format (should be a number like 300006)
+    if (userData.id <= 0 || !Number.isInteger(userData.id)) {
+      throw new Error("ID must be a positive integer");
+    }
+
+    // Check if ID already exists
+    const existingUser = await this.userRepository.existsById(userData.id);
+    if (existingUser) {
+      throw new Error(`User with ID ${userData.id} already exists`);
     }
 
     // Email format validation

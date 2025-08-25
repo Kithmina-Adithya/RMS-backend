@@ -42,6 +42,15 @@ export default function UserRouter() {
           data: userResponse
         });
       } catch (error: any) {
+        // handle duplicate ID error specifically
+        if (error.message.includes("already exists")) {
+          return res.status(409).json({
+            success: false,
+            message: error.message,
+            code: "DUPLICATE_ID"
+          });
+        }
+        
         res.status(400).json({
           success: false,
           message: error.message || "Failed to create user"

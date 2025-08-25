@@ -1,5 +1,5 @@
 export interface User {
-  id?: number;
+  id: number;
   name: string;
   email: string;
   phone?: string;
@@ -12,6 +12,7 @@ export interface User {
 }
 
 export interface CreateUserRequest {
+  id: number;
   name: string;
   email: string;
   password: string;

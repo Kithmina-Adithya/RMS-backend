@@ -6,4 +6,5 @@ export interface UserRepository {
   findById(id: number): Promise<User | null>;
   delete(id: number): Promise<boolean>;
   update(id: number, userData: UpdateUserRequest): Promise<User | null>;
+  existsById(id: number): Promise<boolean>;
 }
