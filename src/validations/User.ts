@@ -36,13 +36,20 @@ export const createUserValidation = Joi.object({
 });
 
 export const updateUserValidation = Joi.object({
+  id: Joi.number().integer().positive().required().messages({    // NEW VALIDATION
+    'number.base': 'ID must be a number',
+    'number.integer': 'ID must be an integer',
+    'number.positive': 'ID must be positive',
+    'any.required': 'ID is required'
+  }),
   name: Joi.string().min(2).max(100).optional(),
   email: Joi.string().email().optional(),
   password: Joi.string().min(6).optional(),
   phone: Joi.string().pattern(/^[\+]?[1-9][\d]{0,15}$/).optional(),
   profile_picture_url: Joi.string().uri().optional(),
   is_active: Joi.boolean().optional(),
-  role_id: Joi.number().integer().positive().optional().allow(null)
+  role_id: Joi.number().integer().positive().optional().allow(null),
+  performedByUserId: Joi.number().integer().positive().required()
 }).min(1).messages({
   'object.min': 'At least one field must be provided for update'
 });
