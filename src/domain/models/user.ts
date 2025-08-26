@@ -36,10 +36,13 @@ export interface UserResponse {
 }
 
 export interface UpdateUserRequest {
+  id: number;
   name?: string;
   email?: string;
   phone?: string;
+  password?: string;
   profile_picture_url?: string;
   is_active?: boolean;
   role_id?: number;
+  performedByUserId: number;
 }

@@ -5,6 +5,6 @@ export interface UserDataSource {
     getAll(): Promise<User[]>;
     getOne(id: number): Promise<User | null>;
     deleteOne(id: number): Promise<boolean>;
-    updateOne(id: number, userData: UpdateUserRequest): Promise<User | null>;
+    update(id: number, userData: UpdateUserRequest): Promise<User>;
     existsById(id: number): Promise<boolean>; 
 }

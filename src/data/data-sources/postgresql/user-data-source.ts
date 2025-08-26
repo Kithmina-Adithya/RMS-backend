@@ -3,6 +3,7 @@ import { UserEntity } from "../../../infrastructure/entities/user-entity";
 import { User, CreateUserRequest, UpdateUserRequest} from "../../../domain/models/user";
 import { UserDataSource } from "../../interfaces/user-entity-datasource";
 import * as bcrypt from 'bcryptjs';
+import { AppDataSource } from "../../../infrastructure/connection/datasource";
 
 export class PostgreSQLUserDataSource implements UserDataSource {
   private userRepository: Repository<UserEntity>;
@@ -98,17 +99,56 @@ export class PostgreSQLUserDataSource implements UserDataSource {
     return (result.affected ?? 0) > 0;
   }
 
-  async updateOne(id: number, userData: Partial<CreateUserRequest>): Promise<User | null> {
-    const updateData: any = { ...userData };
+  async update(id: number, userData: UpdateUserRequest): Promise<User> {
+    // Check if user exists
+    const existingUser = await this.userRepository.findOne({ 
+      where: { id } 
+    });
+    
+    if (!existingUser) {
+      throw new Error(`User with ID ${id} not found`);
+    }
 
-    // Hash password if provided
-    if (userData.password) {
+    // Prepare update data
+    const updateData: Partial<UserEntity> = {};
+
+    if (userData.name !== undefined) updateData.name = userData.name;
+    if (userData.email !== undefined) updateData.email = userData.email;
+    if (userData.phone !== undefined) updateData.phone = userData.phone;
+    if (userData.profile_picture_url !== undefined) updateData.profile_picture_url = userData.profile_picture_url;
+    if (userData.is_active !== undefined) updateData.is_active = userData.is_active;
+    if (userData.role_id !== undefined) updateData.role_id = userData.role_id;
+
+    // Hash password if it's being updated
+    if (userData.password !== undefined) {
       const saltRounds = 10;
       updateData.password = await bcrypt.hash(userData.password, saltRounds);
     }
 
-    await this.userRepository.update({ id }, updateData);
-    return this.getOne(id);
+    // Update the user
+    await this.userRepository.update(id, updateData);
+
+    // Fetch and return the updated user
+    const updatedUser = await this.userRepository.findOne({ 
+      where: { id } 
+    });
+
+    if (!updatedUser) {
+      throw new Error(`Failed to retrieve updated user with ID ${id}`);
+    }
+
+    return {
+      id: updatedUser.id,
+      name: updatedUser.name,
+      email: updatedUser.email,
+      password: updatedUser.password,
+      phone: updatedUser.phone,
+      profile_picture_url: updatedUser.profile_picture_url,
+      is_active: updatedUser.is_active,
+      role_id: updatedUser.role_id,
+      createdAt: updatedUser.createdAt,
+      updatedAt: updatedUser.updatedAt,
+    };
   }
 
   async existsById(id: number): Promise<boolean> {
