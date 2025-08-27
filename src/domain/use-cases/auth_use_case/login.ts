@@ -5,13 +5,16 @@ import jwt, { SignOptions } from 'jsonwebtoken';
 import { ActivityLogRepository } from '../../interfaces/repositories/activity-log-repository';
 import { ActivityLogService } from '../../services/activity-log-service';
 import { ACTIVITY_LOG_ACTIONS } from '../../constants/activity-log-actions';
+import { Feature } from '../../models/feature';
+import { FeatureRepository } from '../../interfaces/repositories/feature-repository';
 
 export class Login implements LoginUseCase {
   constructor(
     private authRepository: AuthRepository,
     private jwtSecret: string,
     private jwtExpiresIn: string = '24h',
-    private activityLogService: ActivityLogService
+    private activityLogService: ActivityLogService,
+    private featureRepository: FeatureRepository
   ) {}
 
   async execute(loginData: LoginRequest): Promise<LoginResponse> {
@@ -34,11 +37,18 @@ export class Login implements LoginUseCase {
       throw new Error('Invalid email or password');
     }
 
+    // Get featurres for the user's role
+    let features: Feature[] = [];
+    if (user.role_id) {
+      features = await this.featureRepository.getFeaturesByRoleId(user.role_id);
+    }
+
     // Create JWT token
     const tokenPayload: TokenPayload = {
       userId: user.id!,
       email: user.email,
-      roleId: user.role_id
+      roleId: user.role_id,
+      features: features.map(f => f.feature_name)
     };
 
     const signOptions = {
@@ -69,7 +79,11 @@ export class Login implements LoginUseCase {
         phone: user.phone,
         profile_picture_url: user.profile_picture_url,
         role_id: user.role_id,
-        is_active: user.is_active
+        is_active: user.is_active,
+        role: {
+          role_id: user.role_id || 0,
+          features: features
+        }
       },
       token,
       expiresIn: this.jwtExpiresIn

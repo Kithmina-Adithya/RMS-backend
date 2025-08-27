@@ -1,5 +1,6 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, OneToMany } from "typeorm";
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, OneToMany, ManyToMany, JoinTable } from "typeorm";
 import { UserEntity } from "./user-entity";
+import { FeatureEntity } from "./feature-entity";
 
 @Entity("roles")
 export class RoleEntity {
@@ -20,4 +21,18 @@ export class RoleEntity {
 
   @OneToMany(() => UserEntity, user => user.role_id)
   users!: UserEntity[];
+
+ @ManyToMany(() => FeatureEntity, feature => feature.roles)
+    @JoinTable({
+        name: 'feature_role',
+        joinColumn: {
+            name: 'role_id',
+            referencedColumnName: 'role_id'
+        },
+        inverseJoinColumn: {
+            name: 'feature_id',
+            referencedColumnName: 'feature_id'
+        }
+    })
+    features!: FeatureEntity[];
 }

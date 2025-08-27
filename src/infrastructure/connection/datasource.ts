@@ -4,6 +4,7 @@ import 'dotenv/config';
 import { UserEntity } from "../entities/user-entity";
 import { RoleEntity } from "../entities/role-entity";
 import { ActivityLogEntity } from "../entities/activity-log-entity";
+import { FeatureEntity } from "../entities/feature-entity";
 
 export const AppDataSource = new DataSource({
   type: "postgres",
@@ -17,7 +18,8 @@ export const AppDataSource = new DataSource({
     SampleEntity, 
     UserEntity, 
     RoleEntity, 
-    ActivityLogEntity
+    ActivityLogEntity,
+    FeatureEntity
   ],
   migrationsRun: true,
   migrations: ["src/infrastructure/database/migrations/*.ts"],

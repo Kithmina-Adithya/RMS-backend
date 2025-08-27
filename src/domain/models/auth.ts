@@ -1,3 +1,4 @@
+import { Feature } from "./feature";
 import { ExceptionHandler } from "winston";
 
 export interface LoginRequest {
@@ -14,6 +15,10 @@ export interface LoginResponse {
     profile_picture_url?: string;
     role_id?: number;
     is_active: boolean;
+    role: {
+      role_id: number;
+      features: Feature[];
+    }
   };
   token: string;
   expiresIn: string;
@@ -23,4 +28,5 @@ export interface TokenPayload {
     userId: number;
     email: string;
     roleId?: number;
+    features: string[];
 }
