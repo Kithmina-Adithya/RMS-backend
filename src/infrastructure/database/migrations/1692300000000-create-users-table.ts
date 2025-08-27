@@ -63,13 +63,13 @@ export class CreateUsersTable1692300000000 implements MigrationInterface {
                         isNullable: true
                     },
                     {
-                        name: "created_at",
+                        name: "createdAt",
                         type: "timestamp",
                         default: "CURRENT_TIMESTAMP",
                         isNullable: false,
                     },
                     {
-                        name: "updated_at",
+                        name: "updatedAt",
                         type: "timestamp",
                         default: "CURRENT_TIMESTAMP",
                         onUpdate: "CURRENT_TIMESTAMP",
