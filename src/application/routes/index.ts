@@ -21,6 +21,13 @@ import { ActivityLogService } from "../../domain/services/activity-log-service";
 import { ActivityLogRepositoryImpl } from "../../domain/repositories/activity-log-repository";
 import { ActivityLogDataSourceImpl } from "../../data/data-sources/postgresql/activity-log-data-source";
 
+import { FeatureRepositoryImpl } from "../../domain/repositories/feature-repository";
+import { FeatureDataSourceImpl } from "../../data/data-sources/postgresql/feature-data-source";
+import { GetFeaturesByRole } from "../../domain/use-cases/feature_use_cases/get-feature-by-role";
+import { AssignFeaturesToRole } from "../../domain/use-cases/feature_use_cases/assign-feature-to-role";
+import { GetAllFeatures } from "../../domain/use-cases/feature_use_cases/get-all-features";
+import FeatureRouter from "./feature-router";
+
 export default class AppRoute {
 
   private initializedRouter: Router | null = null;
@@ -56,11 +63,21 @@ export default class AppRoute {
     const activityLogRepositoryImpl = new ActivityLogRepositoryImpl(activityLogDataSource);
     const activityLogService = new ActivityLogService(activityLogRepositoryImpl);
 
+    // Initialize feature dependencies
+    const featureDataSource = new FeatureDataSourceImpl();
+    const featureRepository = new FeatureRepositoryImpl(featureDataSource);
+
+    // Initialize use cases
+    const getFeaturesUseCase = new GetFeaturesByRole(featureRepository);
+    const assignFeaturesUseCase = new AssignFeaturesToRole(featureRepository);
+    const getAllFeaturesUseCase = new GetAllFeatures(featureRepository);
+
     const loginUseCase = new Login(
       authRepository,
       process.env.JWT_SECRET || 'your-secrey-key',
       process.env.JWT_EXPIRS_IN || '24h',
-      activityLogService
+      activityLogService,
+      featureRepository
     );
 
     const router: Router = Router();
@@ -72,6 +89,11 @@ export default class AppRoute {
     // Protected Routes
     const userRouter = UserRouter();
     const roleRouter = RoleRouter();
+    const featureRouter = FeatureRouter(
+      getFeaturesUseCase,
+      assignFeaturesUseCase,
+      getAllFeaturesUseCase
+    );
 
     router.get("/", (_req, res) => {
       res.send("Response from Sample Service");
@@ -82,6 +104,7 @@ export default class AppRoute {
     // router.use("/samples", authMiddleware, sampleRouter);gi
     router.use("/users", authMiddleware, userRouter);
     router.use("/roles", authMiddleware, roleRouter);
+    router.use("/features", authMiddleware, featureRouter);
 
     this.initializedRouter = router;
     return router;

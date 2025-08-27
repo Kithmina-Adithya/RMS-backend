@@ -1,0 +1,106 @@
+import { Repository } from "typeorm";
+import { FeatureDataSource } from "../../interfaces/feature-datasource";
+import { Feature } from "../../../domain/models/feature";
+import { FeatureEntity } from "../../../infrastructure/entities/feature-entity";
+import { RoleEntity } from "../../../infrastructure/entities/role-entity";
+import { AppDataSource } from "../../../infrastructure/connection/datasource";
+
+export class FeatureDataSourceImpl implements FeatureDataSource {
+    private featureRepository: Repository<FeatureEntity>;
+    private roleRepository: Repository<RoleEntity>;
+
+    constructor(){
+        this.featureRepository = AppDataSource.getRepository(FeatureEntity);
+        this.roleRepository = AppDataSource.getRepository(RoleEntity); 
+    }
+
+    async getFeaturesByRoleId(roleId: number): Promise<Feature[]> {
+        const role = await this.roleRepository.findOne({
+            where: { role_id: roleId },
+            relations: ['features']
+        });
+
+        if (!role) {
+            return [];
+        }
+
+        return role.features
+            .filter(feature => feature.is_active)
+            .map(feature => new Feature(
+                feature.feature_id,
+                feature.feature_name,
+                feature.is_active,
+                feature.createdAt,
+                feature.updatedAt
+            ));
+    }
+
+    async getAllFeatures(): Promise<Feature[]> {
+        const features = await this.featureRepository.find({
+            where: { is_active: true }
+        });
+
+        return features.map(feature => new Feature(
+            feature.feature_id,
+            feature.feature_name,
+            feature.is_active,
+            feature.createdAt,
+            feature.updatedAt
+        ));
+    }
+
+    async createFeature(feature: Omit<Feature, 'feature_id' | 'createdAt' | 'updatedAt'>): Promise<Feature> {
+        const newFeature = this.featureRepository.create({
+            feature_name: feature.feature_name,
+            is_active: feature.is_active
+        });
+
+        const savedFeature = await this.featureRepository.save(newFeature);
+
+        return new Feature(
+            savedFeature.feature_id,
+            savedFeature.feature_name,
+            savedFeature.is_active,
+            savedFeature.createdAt,
+            savedFeature.updatedAt
+        );
+    }
+
+    async assignFeaturesToRole(roleId: number, featureIds: number[]): Promise<void> {
+        const role = await this.roleRepository.findOne({
+            where: { role_id: roleId },
+            relations: ['features']
+        });
+
+        if (!role) {
+            throw new Error(`Role with id ${roleId} not found`);
+        }
+
+        const features = await this.featureRepository.findByIds(featureIds);
+        
+        if (features.length !== featureIds.length) {
+            throw new Error('Some features not found');
+        }
+
+        // Add new features to existing ones (avoid duplicates)
+        const existingFeatureIds = role.features.map(f => f.feature_id);
+        const newFeatures = features.filter(f => !existingFeatureIds.includes(f.feature_id));
+        
+        role.features = [...role.features, ...newFeatures];
+        await this.roleRepository.save(role);
+    }
+
+    async removeFeatureFromRole(roleId: number, featureId: number): Promise<void> {
+        const role = await this.roleRepository.findOne({
+            where: { role_id: roleId },
+            relations: ['features']
+        });
+
+        if (!role) {
+            throw new Error(`Role with id ${roleId} not found`);
+        }
+
+        role.features = role.features.filter(feature => feature.feature_id !== featureId);
+        await this.roleRepository.save(role);
+    }
+}

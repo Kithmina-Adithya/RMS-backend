@@ -1,0 +1,47 @@
+export class Feature{
+    feature_id: number;
+    feature_name: string;
+    is_active: boolean;
+    createdAt: Date;
+    updatedAt: Date;
+
+    constructor(
+        feature_id: number,
+        feature_name: string,
+        is_active: boolean,
+        createdAt: Date,
+        updatedAt: Date
+    ) {
+        this.feature_id = feature_id;
+        this.feature_name = feature_name;
+        this.is_active = is_active;
+        this.createdAt = createdAt;
+        this.updatedAt = updatedAt;
+    }
+}
+
+export interface GetFeaturesByRoleRequest {
+    roleId: number;
+}
+
+export interface GetFeaturesByRoleResponse {
+    success: boolean;
+    message: string;
+    data?: Feature[];
+}
+
+export interface AssignFeaturesToRoleRequest {
+    roleId: number;
+    featureIds: number[];
+}
+
+export interface AssignFeaturesToRoleResponse {
+    success: boolean;
+    message: string;
+}
+
+export interface GetAllFeaturesResponse {
+    success: boolean;
+    message: string;
+    data?: Feature[]
+}
