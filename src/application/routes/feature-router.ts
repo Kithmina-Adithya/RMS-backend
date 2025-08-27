@@ -24,7 +24,7 @@ export default function FeatureRouter(
 
     // GET /features - Get all features
     // should change to '/'
-    router.get('/features', async (req, res) => {
+    router.get('/', async (req, res) => {
         try {
             const result = await getAllFeaturesUseCase.execute();
             

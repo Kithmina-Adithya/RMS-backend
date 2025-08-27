@@ -5,6 +5,8 @@ import { UserEntity } from "../entities/user-entity";
 import { RoleEntity } from "../entities/role-entity";
 import { ActivityLogEntity } from "../entities/activity-log-entity";
 import { FeatureEntity } from "../entities/feature-entity";
+import { JobProfileEntity } from "../entities/job-profile-entity";
+import { DepartmentEntity } from "../entities/department-entity";
 
 export const AppDataSource = new DataSource({
   type: "postgres",
@@ -19,7 +21,9 @@ export const AppDataSource = new DataSource({
     UserEntity, 
     RoleEntity, 
     ActivityLogEntity,
-    FeatureEntity
+    FeatureEntity,
+    JobProfileEntity,
+    DepartmentEntity
   ],
   migrationsRun: true,
   migrations: ["src/infrastructure/database/migrations/*.ts"],

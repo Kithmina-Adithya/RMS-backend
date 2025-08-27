@@ -1,6 +1,8 @@
-import { MigrationInterface, QueryRunner, Table, Index } from "typeorm";
+import { MigrationInterface, QueryRunner, Table } from "typeorm";
 
-export class CreateRoleTable1692520000000 implements MigrationInterface {
+export class CreateRolesTable1692000000000 implements MigrationInterface {
+    name = 'CreateRolesTable1692000000000'
+
     public async up(queryRunner: QueryRunner): Promise<void> {
         await queryRunner.createTable(
             new Table({
@@ -8,7 +10,7 @@ export class CreateRoleTable1692520000000 implements MigrationInterface {
                 columns: [
                     {
                         name: "role_id",
-                        type: "int",
+                        type: "integer",
                         isPrimary: true,
                         isGenerated: true,
                         generationStrategy: "increment",
@@ -25,12 +27,12 @@ export class CreateRoleTable1692520000000 implements MigrationInterface {
                         default: true,
                     },
                     {
-                        name: "createdAt",
+                        name: "created_at",
                         type: "timestamp",
                         default: "CURRENT_TIMESTAMP",
                     },
                     {
-                        name: "updatedAt",
+                        name: "updated_at",
                         type: "timestamp",
                         default: "CURRENT_TIMESTAMP",
                         onUpdate: "CURRENT_TIMESTAMP",

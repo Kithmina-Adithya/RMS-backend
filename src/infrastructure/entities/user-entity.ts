@@ -1,6 +1,7 @@
 import { Entity, PrimaryColumn, Column, CreateDateColumn, UpdateDateColumn, ManyToOne, JoinColumn, OneToMany } from "typeorm";
 import { RoleEntity } from "./role-entity";
 import { ActivityLogEntity } from "./activity-log-entity";
+import { JobProfileEntity } from "./job-profile-entity";
 
 @Entity("users")
 export class UserEntity {
@@ -28,6 +29,9 @@ export class UserEntity {
   @Column({ type: "integer", nullable: true })
   role_id?: number;
 
+  @Column({ type: "integer", nullable: true }) 
+  job_profile_id?: number;
+
   @ManyToOne(() => RoleEntity, role => role.users)
   @JoinColumn({ name: "role_id" })
   role!: RoleEntity;
@@ -40,4 +44,8 @@ export class UserEntity {
 
   @OneToMany(() => ActivityLogEntity, (activityLog) => activityLog.userId)
   activityLogs!: ActivityLogEntity[];
+
+  @ManyToOne(() => JobProfileEntity, jobProfile => jobProfile.users)
+  @JoinColumn({ name: "job_profile_id" })
+  jobProfile!: JobProfileEntity;
 }

@@ -1,7 +1,7 @@
-// src/infrastructure/database/migrations/createFeaturesAndFeatureRoleTables.ts
-import { MigrationInterface, QueryRunner, Table, Index } from 'typeorm';
+import { MigrationInterface, QueryRunner, Table } from 'typeorm';
 
-export class CreateFeaturesAndFeatureRoleTables1700000000000 implements MigrationInterface {
+export class CreateFeaturesTable1692100000000 implements MigrationInterface {
+    name = 'CreateFeaturesTable1692100000000'
     
     public async up(queryRunner: QueryRunner): Promise<void> {
         // Create features table
@@ -11,8 +11,10 @@ export class CreateFeaturesAndFeatureRoleTables1700000000000 implements Migratio
                 columns: [
                     {
                         name: 'feature_id',
-                        type: 'serial',
+                        type: 'integer',
                         isPrimary: true,
+                        isGenerated: true,
+                        generationStrategy: 'increment',
                     },
                     {
                         name: 'feature_name',
@@ -28,61 +30,22 @@ export class CreateFeaturesAndFeatureRoleTables1700000000000 implements Migratio
                         isNullable: false,
                     },
                     {
-                        name: 'createdAt',
+                        name: 'created_at',
                         type: 'timestamp',
                         default: 'CURRENT_TIMESTAMP',
                         isNullable: false,
                     },
                     {
-                        name: 'updatedAt',
+                        name: 'updated_at',
                         type: 'timestamp',
                         default: 'CURRENT_TIMESTAMP',
+                        onUpdate: 'CURRENT_TIMESTAMP',
                         isNullable: false,
                     },
                 ],
-            })
+            }),
+            true
         );
-
-        // Create feature_role junction table
-        await queryRunner.createTable(
-            new Table({
-                name: 'feature_role',
-                columns: [
-                    {
-                        name: 'feature_id',
-                        type: 'integer',
-                        isNullable: false,
-                    },
-                    {
-                        name: 'role_id',
-                        type: 'integer',
-                        isNullable: false,
-                    },
-                ],
-            })
-        );
-
-        // Add foreign key constraints
-        await queryRunner.query(`
-            ALTER TABLE feature_role 
-            ADD CONSTRAINT fk_feature_role_feature_id 
-            FOREIGN KEY (feature_id) REFERENCES features(feature_id) 
-            ON DELETE CASCADE ON UPDATE CASCADE
-        `);
-
-        await queryRunner.query(`
-            ALTER TABLE feature_role 
-            ADD CONSTRAINT fk_feature_role_role_id 
-            FOREIGN KEY (role_id) REFERENCES roles(role_id) 
-            ON DELETE CASCADE ON UPDATE CASCADE
-        `);
-
-        // Add composite primary key
-        await queryRunner.query(`
-            ALTER TABLE feature_role 
-            ADD CONSTRAINT pk_feature_role 
-            PRIMARY KEY (feature_id, role_id)
-        `);
 
         // Insert hardcoded features
         await queryRunner.query(`
@@ -100,7 +63,6 @@ export class CreateFeaturesAndFeatureRoleTables1700000000000 implements Migratio
     }
 
     public async down(queryRunner: QueryRunner): Promise<void> {
-        await queryRunner.dropTable('feature_role');
         await queryRunner.dropTable('features');
     }
 }
