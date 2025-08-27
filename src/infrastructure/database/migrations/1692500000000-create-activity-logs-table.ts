@@ -6,17 +6,17 @@ export class CreateActivityLogsTable1692500000000 implements MigrationInterface 
     public async up(queryRunner: QueryRunner): Promise<void> {
         await queryRunner.createTable(
             new Table({
-                name: 'activity_logs',
+                name: 'activitylogs',
                 columns: [
                     {
-                        name: 'log_id',
+                        name: 'loggedId',
                         type: 'integer',
                         isPrimary: true,
                         isGenerated: true,
                         generationStrategy: 'increment',
                     },
                     {
-                        name: 'user_id',
+                        name: 'userId',
                         type: 'integer',
                         isNullable: false,
                     },
@@ -39,9 +39,9 @@ export class CreateActivityLogsTable1692500000000 implements MigrationInterface 
 
         // Create foreign key constraint
         await queryRunner.createForeignKey(
-            'activity_logs',
+            'activitylogs',
             new TableForeignKey({
-                columnNames: ['user_id'],
+                columnNames: ['userId'],
                 referencedColumnNames: ['id'],
                 referencedTableName: 'users',
                 onDelete: 'CASCADE',
@@ -52,9 +52,9 @@ export class CreateActivityLogsTable1692500000000 implements MigrationInterface 
     }
 
     public async down(queryRunner: QueryRunner): Promise<void> {
-        await queryRunner.dropForeignKey('activity_logs', 'FK_activity_logs_user');
-        await queryRunner.dropIndex('activity_logs', 'IDX_ACTIVITY_LOGS_USER_ID');
-        await queryRunner.dropIndex('activity_logs', 'IDX_ACTIVITY_LOGS_ACTION');
-        await queryRunner.dropTable('activity_logs');
+        await queryRunner.dropForeignKey('activitylogs', 'FK_activity_logs_user');
+        await queryRunner.dropIndex('activitylogs', 'IDX_ACTIVITY_LOGS_USER_ID');
+        await queryRunner.dropIndex('activitylogs', 'IDX_ACTIVITY_LOGS_ACTION');
+        await queryRunner.dropTable('activitylogs');
     }
 }
