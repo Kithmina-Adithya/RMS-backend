@@ -30,13 +30,13 @@ export class CreateFeaturesTable1692100000000 implements MigrationInterface {
                         isNullable: false,
                     },
                     {
-                        name: 'created_at',
+                        name: 'createdAt',
                         type: 'timestamp',
                         default: 'CURRENT_TIMESTAMP',
                         isNullable: false,
                     },
                     {
-                        name: 'updated_at',
+                        name: 'updatedAt',
                         type: 'timestamp',
                         default: 'CURRENT_TIMESTAMP',
                         onUpdate: 'CURRENT_TIMESTAMP',

@@ -27,12 +27,12 @@ export class CreateRolesTable1692000000000 implements MigrationInterface {
                         default: true,
                     },
                     {
-                        name: "created_at",
+                        name: "createdAt",
                         type: "timestamp",
                         default: "CURRENT_TIMESTAMP",
                     },
                     {
-                        name: "updated_at",
+                        name: "updatedAt",
                         type: "timestamp",
                         default: "CURRENT_TIMESTAMP",
                         onUpdate: "CURRENT_TIMESTAMP",
