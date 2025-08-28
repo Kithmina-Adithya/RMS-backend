@@ -25,7 +25,7 @@ export class CreateFeatureRoleTable1692200000000 implements MigrationInterface {
         );
 
         // Add composite primary key
-        await queryRunner.createPrimaryKey('feature_role', ['feature_id', 'role_id']);
+        // await queryRunner.createPrimaryKey('feature_role', ['feature_id', 'role_id']);
 
         // Add foreign key constraints
         await queryRunner.createForeignKey('feature_role', new TableForeignKey({

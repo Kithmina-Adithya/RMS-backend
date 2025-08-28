@@ -45,3 +45,8 @@ export interface GetAllFeaturesResponse {
     message: string;
     data?: Feature[]
 }
+
+export interface FeatureResponse{
+    feature_id: number;
+    feature_name: string;
+}

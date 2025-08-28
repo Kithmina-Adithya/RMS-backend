@@ -9,6 +9,7 @@ import { ActivityLogEntity } from '../../infrastructure/entities/activity-log-en
 import { UserEntity } from '../../infrastructure/entities/user-entity';
 import { PostgreSQLUserDataSource } from '../../data/data-sources/postgresql/user-data-source';
 import { UserRepositoryImpl } from '../../domain/repositories/user-repository';
+import { FeatureResponse } from '../../domain/models/feature';
 
 export default function AuthRouter(loginUseCase: LoginUseCase): Router {
   const router = Router();
@@ -29,6 +30,15 @@ export default function AuthRouter(loginUseCase: LoginUseCase): Router {
       // Execute login use case
       const result = await loginUseCase.execute(value);
 
+      // Clean up feature objects (is_active, createdAt, updatedAt )
+      const features = result.user.role.features;
+      const cleanedFeatures: FeatureResponse[] = features.map(({ feature_id, feature_name }) => ({
+        feature_id,
+        feature_name,
+      }));
+      result.user.role.features = cleanedFeatures as any;
+
+      // send the response
       res.status(200).json({
         success: true,
         message: 'Login successful',

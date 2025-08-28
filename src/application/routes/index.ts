@@ -27,6 +27,7 @@ import { GetFeaturesByRole } from "../../domain/use-cases/feature_use_cases/get-
 import { AssignFeaturesToRole } from "../../domain/use-cases/feature_use_cases/assign-feature-to-role";
 import { GetAllFeatures } from "../../domain/use-cases/feature_use_cases/get-all-features";
 import FeatureRouter from "./feature-router";
+import JobProfileRouter from "./job-profile-router";
 
 export default class AppRoute {
 
@@ -94,6 +95,7 @@ export default class AppRoute {
       assignFeaturesUseCase,
       getAllFeaturesUseCase
     );
+    const jobProfileRouter = JobProfileRouter();
 
     router.get("/", (_req, res) => {
       res.send("Response from Sample Service");
@@ -105,6 +107,7 @@ export default class AppRoute {
     router.use("/users", authMiddleware, userRouter);
     router.use("/roles", authMiddleware, roleRouter);
     router.use("/features", authMiddleware, featureRouter);
+    router.use("/job-profiles", authMiddleware, jobProfileRouter);
 
     this.initializedRouter = router;
     return router;

@@ -7,6 +7,7 @@ import { ActivityLogService } from '../../services/activity-log-service';
 import { ACTIVITY_LOG_ACTIONS } from '../../constants/activity-log-actions';
 import { Feature } from '../../models/feature';
 import { FeatureRepository } from '../../interfaces/repositories/feature-repository';
+import { JobProfileDataSource } from '../../interfaces/repositories/job-profile-repository';
 
 export class Login implements LoginUseCase {
   constructor(
@@ -48,6 +49,7 @@ export class Login implements LoginUseCase {
       userId: user.id!,
       email: user.email,
       roleId: user.role_id,
+      job_profile_id: user.job_profile_id,
       features: features.map(f => f.feature_name)
     };
 
@@ -66,7 +68,7 @@ export class Login implements LoginUseCase {
     try {
       await this.activityLogService.logActivity(user.id, ACTIVITY_LOG_ACTIONS.LOGIN);
     } catch (error) {
-      console.error('Failed to loggg activity:', error);
+      console.error('Failed to log activity:', error);
       // Don't throw here to prevent login failure due to activity log issues
     }
 
@@ -80,6 +82,7 @@ export class Login implements LoginUseCase {
         profile_picture_url: user.profile_picture_url,
         role_id: user.role_id,
         is_active: user.is_active,
+        job_profile_id: user.job_profile_id,
         role: {
           role_id: user.role_id || 0,
           features: features

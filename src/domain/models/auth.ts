@@ -15,6 +15,7 @@ export interface LoginResponse {
     profile_picture_url?: string;
     role_id?: number;
     is_active: boolean;
+    job_profile_id?: number | null;
     role: {
       role_id: number;
       features: Feature[];
@@ -28,5 +29,6 @@ export interface TokenPayload {
     userId: number;
     email: string;
     roleId?: number;
+    job_profile_id?: number;
     features: string[];
 }
