@@ -15,7 +15,7 @@ export class CreateUser implements CreateUserUseCase {
 
     async execute(userData: CreateUserRequest): Promise<User> {
     // Basic validation
-    if (!userData.id || !userData.email || !userData.name || !userData.password) {
+    if (!userData.id || !userData.email || !userData.name || !userData.password || !userData.job_profile_id) {
       throw new Error("Missing required fields");
     }
 

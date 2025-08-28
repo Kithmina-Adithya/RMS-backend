@@ -32,6 +32,11 @@ export const createUserValidation = Joi.object({
     'number.integer': 'Role ID must be an integer',
     'number.positive': 'Role ID must be positive'
   }),
+  job_profile_id: Joi.number().integer().positive().optional().allow(null).messages({
+    'number.base': 'Job Profile ID must be a number',
+    'number.integer': 'Job Profile ID must be an integer',
+    'number.positive': 'Job Profile ID must be positive'
+  }),
   performedByUserId: Joi.number().integer().positive().required()
 });
 
@@ -49,6 +54,7 @@ export const updateUserValidation = Joi.object({
   profile_picture_url: Joi.string().uri().optional(),
   is_active: Joi.boolean().optional(),
   role_id: Joi.number().integer().positive().optional().allow(null),
+  job_profile_id: Joi.number().integer().positive().optional().allow(null),
   performedByUserId: Joi.number().integer().positive().required()
 }).min(1).messages({
   'object.min': 'At least one field must be provided for update'
