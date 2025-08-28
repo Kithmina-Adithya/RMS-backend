@@ -58,7 +58,13 @@ export class CreateFeaturesTable1692100000000 implements MigrationInterface {
         //     ('UPDATE_ROLE', true),
         //     ('DELETE_ROLE', true),
         //     ('VIEW_ROLES', true),
-        //     ('VIEW_ACTIVITY_LOGS', true)
+        //     ('VIEW_ACTIVITY_LOGS', true),
+        //     ('DASHBOARD', true),
+        //     ('USER_MANAGEMENT', true),
+        //     ('DEPARTMENT_MANAGEMENT', true),
+        //     ('JOB_PROFILE_MANAGEMENT', true),
+        //     ('CANDIDATE_MANAGEMENT', true),
+        //     ('SYSTEM_MANAGEMENT', true)
         // `);
     }
 
