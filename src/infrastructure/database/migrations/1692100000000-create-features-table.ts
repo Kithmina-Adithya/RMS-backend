@@ -50,21 +50,21 @@ export class CreateFeaturesTable1692100000000 implements MigrationInterface {
         // Insert hardcoded features
         // await queryRunner.query(`
         //     INSERT INTO features (feature_name, is_active) VALUES 
-        //     ('CREATE_USER', true),
-        //     ('UPDATE_USER', true),
-        //     ('DELETE_USER', true),
-        //     ('VIEW_USERS', true),
-        //     ('CREATE_ROLE', true),
-        //     ('UPDATE_ROLE', true),
-        //     ('DELETE_ROLE', true),
-        //     ('VIEW_ROLES', true),
-        //     ('VIEW_ACTIVITY_LOGS', true),
-        //     ('DASHBOARD', true),
-        //     ('USER_MANAGEMENT', true),
-        //     ('DEPARTMENT_MANAGEMENT', true),
-        //     ('JOB_PROFILE_MANAGEMENT', true),
-        //     ('CANDIDATE_MANAGEMENT', true),
-        //     ('SYSTEM_MANAGEMENT', true)
+        //     ('Create user', true),
+        //     ('Update user', true),
+        //     ('Delete user', true),
+        //     ('View users', true),
+        //     ('Create role', true),
+        //     ('Update role', true),
+        //     ('Delete role', true),
+        //     ('View roles', true),
+        //     ('View activity logs', true),
+        //     ('Dashboard', true),
+        //     ('User management', true),
+        //     ('Department management', true),
+        //     ('Job profile management', true),
+        //     ('Candidate management', true),
+        //     ('System management', true)
         // `);
     }
 
