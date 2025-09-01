@@ -38,6 +38,12 @@ export class PostgreSQLUserDataSource implements UserDataSource {
     });
 
     const savedUser = await this.userRepository.save(userEntity);
+
+    // Fetch the created user with relations to get role, job profile, and department names
+    const userWithRelations = await this.userRepository.findOne({
+      where: { id: savedUser.id },
+      relations: ["role", "jobProfile", "jobProfile.department"]
+    });
     
     return {
       id: savedUser.id,
@@ -46,10 +52,11 @@ export class PostgreSQLUserDataSource implements UserDataSource {
       password: savedUser.password,
       profile_picture_url: savedUser.profile_picture_url,
       job_profile_id: savedUser.job_profile_id,
+      job_profile_name: userWithRelations?.jobProfile?.job_title,
+      department_name: userWithRelations?.jobProfile?.department?.department_name,
       is_active: savedUser.is_active,
       role_id: savedUser.role_id,
-      createdAt: savedUser.createdAt,
-      updatedAt: savedUser.updatedAt,
+      role_name: userWithRelations?.role?.role_name,
     };
   }
 
@@ -70,8 +77,7 @@ export class PostgreSQLUserDataSource implements UserDataSource {
       role_name: user.role?.role_name,
       job_profile_id: user.job_profile_id,
       job_profile_name: user.jobProfile?.job_title,
-      createdAt: user.createdAt,
-      updatedAt: user.updatedAt,
+      department_name: user.jobProfile?.department?.department_name,
     }));
   }
 
@@ -95,8 +101,7 @@ export class PostgreSQLUserDataSource implements UserDataSource {
       role_name: user.role?.role_name,
       job_profile_id: user.job_profile_id,
       job_profile_name: user.jobProfile?.job_title,
-      createdAt: user.createdAt,
-      updatedAt: user.updatedAt,
+      department_name: user.jobProfile?.department?.department_name,
     };
   }
 
@@ -136,7 +141,8 @@ export class PostgreSQLUserDataSource implements UserDataSource {
 
     // Fetch and return the updated user
     const updatedUser = await this.userRepository.findOne({ 
-      where: { id } 
+      where: { id },
+      relations: ["role", "jobProfile", "jobProfile.department"]
     });
 
     if (!updatedUser) {
@@ -151,9 +157,10 @@ export class PostgreSQLUserDataSource implements UserDataSource {
       profile_picture_url: updatedUser.profile_picture_url,
       is_active: updatedUser.is_active,
       role_id: updatedUser.role_id,
+      role_name: updatedUser.role?.role_name,
       job_profile_id: updatedUser.job_profile_id,
-      createdAt: updatedUser.createdAt,
-      updatedAt: updatedUser.updatedAt,
+      job_profile_name: updatedUser.jobProfile?.job_title,
+      department_name: updatedUser.jobProfile?.department?.department_name,
     };
   }
 

@@ -114,8 +114,7 @@ export default function UserRouter() {
         role_name: user.role_name,
         job_profile_id: user.job_profile_id,
         job_profile_name: user.job_profile_name,
-        createdAt: user.createdAt,
-        updatedAt: user.updatedAt
+        department_name: user.department_name
       }));
 
       res.status(200).json({

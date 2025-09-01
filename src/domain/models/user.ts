@@ -9,6 +9,7 @@ export interface User {
   role_name?: string;
   job_profile_id?: number;
   job_profile_name?: string;
+  department_name?: string;
   createdAt?: Date;
   updatedAt?: Date;
 }
@@ -35,8 +36,7 @@ export interface UserResponse {
   role_name?: string;
   job_profile_id?: number;
   job_profile_name?: string;
-  createdAt: Date;
-  updatedAt: Date;
+  department_name?: string;
 }
 
 export interface UpdateUserRequest {
