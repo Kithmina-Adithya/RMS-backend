@@ -102,11 +102,27 @@ export default function UserRouter() {
   router.get("/", async (req: Request, res: Response) => {
     try {
       const users = await getAllUsersUseCase.execute();
+
+      // Map to response format excluding password and including role/job profile names
+      const userResponses = users.map(user => ({
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        profile_picture_url: user.profile_picture_url,
+        is_active: user.is_active,
+        role_id: user.role_id,
+        role_name: user.role_name,
+        job_profile_id: user.job_profile_id,
+        job_profile_name: user.job_profile_name,
+        createdAt: user.createdAt,
+        updatedAt: user.updatedAt
+      }));
+
       res.status(200).json({
         success: true,
         message: "Users retrieved successfully",
-        data: users,
-        count: users.length
+        data: userResponses,
+        count: userResponses.length
       });
     } catch (error: any) {
       res.status(500).json({

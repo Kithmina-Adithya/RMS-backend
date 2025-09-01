@@ -6,7 +6,9 @@ export interface User {
   password: string;
   is_active: boolean;                
   role_id?: number;
+  role_name?: string;
   job_profile_id?: number;
+  job_profile_name?: string;
   createdAt?: Date;
   updatedAt?: Date;
 }
@@ -30,7 +32,9 @@ export interface UserResponse {
   profile_picture_url?: string;      
   is_active: boolean;                
   role_id?: number;
+  role_name?: string;
   job_profile_id?: number;
+  job_profile_name?: string;
   createdAt: Date;
   updatedAt: Date;
 }

@@ -55,7 +55,8 @@ export class PostgreSQLUserDataSource implements UserDataSource {
 
   async getAll(): Promise<User[]> {
     const users = await this.userRepository.find({
-      select: ["id", "name", "email", "profile_picture_url", "is_active", "role_id", "job_profile_id", "createdAt", "updatedAt"]
+      select: ["id", "name", "email", "profile_picture_url", "is_active", "role_id", "job_profile_id", "createdAt", "updatedAt"],
+      relations: ["role", "jobProfile", "jobProfile.department"]
     });
 
     return users.map(user => ({
@@ -66,7 +67,9 @@ export class PostgreSQLUserDataSource implements UserDataSource {
       profile_picture_url: user.profile_picture_url,
       is_active: user.is_active,
       role_id: user.role_id,
+      role_name: user.role?.role_name,
       job_profile_id: user.job_profile_id,
+      job_profile_name: user.jobProfile?.job_title,
       createdAt: user.createdAt,
       updatedAt: user.updatedAt,
     }));
@@ -75,7 +78,8 @@ export class PostgreSQLUserDataSource implements UserDataSource {
   async getOne(id: number): Promise<User | null> {
     const user = await this.userRepository.findOne({
       where: { id },
-      select: ["id", "name", "email", "profile_picture_url", "is_active", "role_id", "job_profile_id", "createdAt", "updatedAt"]
+      select: ["id", "name", "email", "profile_picture_url", "is_active", "role_id", "job_profile_id", "createdAt", "updatedAt"],
+      relations: ["role", "jobProfile", "jobProfile.department"]
     });
 
     if (!user) return null;
@@ -88,7 +92,9 @@ export class PostgreSQLUserDataSource implements UserDataSource {
       profile_picture_url: user.profile_picture_url,
       is_active: user.is_active,
       role_id: user.role_id,
+      role_name: user.role?.role_name,
       job_profile_id: user.job_profile_id,
+      job_profile_name: user.jobProfile?.job_title,
       createdAt: user.createdAt,
       updatedAt: user.updatedAt,
     };
