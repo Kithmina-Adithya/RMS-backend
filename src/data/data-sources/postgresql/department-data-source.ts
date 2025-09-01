@@ -34,6 +34,15 @@ export class DepartmentDataSourceImpl implements DepartmentDataSource {
     }
 
     async create(department: CreateDepartmentRequest): Promise<DepartmentResponse> {
+
+        // check if the user ID already exists
+        const existingDepartment = await this.departmentRepository.findOne({
+            where: { department_name: department.department_name }
+        });
+        if (existingDepartment) {
+            throw new Error("Department already exists");
+        }
+
         const entity = this.departmentRepository.create({
             department_name: department.department_name,
             is_active: department.is_active ?? true

@@ -20,4 +20,8 @@ export class DepartmentRepositoryImpl implements DepartmentRepository {
   async delete(department_id: number): Promise<boolean> {
     return this.dataSource.delete(department_id);
   }
+
+  async create(data: CreateDepartmentRequest): Promise<Department> {
+    return this.dataSource.create(data);
+  }
 }

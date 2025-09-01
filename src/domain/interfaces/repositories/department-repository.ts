@@ -5,4 +5,5 @@ export interface DepartmentRepository {
   findById(department_id: number): Promise<Department | null>;
   update(department_id: number, data: UpdateDepartmentRequest): Promise<Department | null>;
   delete(department_id: number): Promise<boolean>;
+  create(data: CreateDepartmentRequest): Promise<Department>;
 }

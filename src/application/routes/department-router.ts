@@ -7,6 +7,9 @@ import { DepartmentRepositoryImpl } from "../../domain/repositories/department-r
 import { GetAllDepartments } from "../../domain/use-cases/department_use_cases/get-all-depts";
 import { UpdateDepartment } from "../../domain/use-cases/department_use_cases/update-depts";
 import { DeleteDepartment } from "../../domain/use-cases/department_use_cases/delete-depts";
+import { CreateDepartment } from "../../domain/use-cases/department_use_cases/create-depts";
+import { validationMiddleware } from "../middlewares/validation.middleware";
+import { createDepartmentValidation } from "../../validations/Department";
 
 export default function DepartmentRouter(){
     const router = express.Router();
@@ -20,6 +23,7 @@ export default function DepartmentRouter(){
     const getAllDepartments =  new GetAllDepartments(deptRepositoryImpl);
     const updateDepartment = new UpdateDepartment(deptRepositoryImpl);
     const deleteDepartment = new DeleteDepartment(deptRepositoryImpl);
+    const createDepartment = new CreateDepartment(deptRepositoryImpl);
 
     // Get all departments
     router.get("/", async (req: Request, res: Response) => {
@@ -114,6 +118,33 @@ export default function DepartmentRouter(){
                 success: false,
                 message: error.message || "Failed to delete department"
             });
+        }
+    });
+
+    // add departments
+    router.post("/", 
+        validationMiddleware(createDepartmentValidation), 
+        async (req: Request, res: Response) => {
+        try {
+            const newDepartment = await createDepartment.execute(req.body);
+            res.status(201).json({
+                success: true,
+                message: "Department created successfully",
+                data: newDepartment
+            });
+        } catch (error: any) {
+            if (error.message.includes("already exists")) {
+                return res.status(409).json({
+                    success: false,
+                    message: error.message,
+                    code: "DUPLICATE_ID"
+                });
+            } else {
+                res.status(400).json({
+                    success: false,
+                    message: error.message || "Failed to create department"
+                });
+            }
         }
     });
 
