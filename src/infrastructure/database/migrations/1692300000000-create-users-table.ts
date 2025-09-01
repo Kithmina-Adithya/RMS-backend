@@ -35,12 +35,6 @@ export class CreateUsersTable1692300000000 implements MigrationInterface {
                         isNullable: false,
                     },
                     {
-                        name: "phone",
-                        type: "varchar",
-                        length: "20",
-                        isNullable: true,
-                    },
-                    {
                         name: "profile_picture_url",
                         type: "varchar",
                         length: "500",

@@ -20,8 +20,8 @@ export class GetJobProfileByIdUseCase {
 export class GetJobProfilesByDepartmentUseCase {
   constructor(private jobProfileRepository: JobProfileDataSource) {}
 
-  async execute(departmentId: number): Promise<JobProfileResponse[]> {
-    return await this.jobProfileRepository.findByDepartmentId(departmentId);
+  async execute(department_id: number): Promise<JobProfileResponse[]> {
+    return await this.jobProfileRepository.findByDepartmentId(department_id);
   }
 }
 

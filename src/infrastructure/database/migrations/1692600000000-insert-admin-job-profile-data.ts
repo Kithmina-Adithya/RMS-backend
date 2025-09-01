@@ -10,9 +10,9 @@ export class InsertAdminJobProfileData1692600000000 implements MigrationInterfac
             SELECT department_id FROM departments WHERE department_name = 'Information Technology' LIMIT 1
         `);
         
-        const departmentId = departmentResult[0]?.department_id;
+        const department_id = departmentResult[0]?.department_id;
 
-        if (!departmentId) {
+        if (!department_id) {
             throw new Error('Information Technology Department not found. Please run the department migration first.');
         }
 
@@ -43,7 +43,7 @@ export class InsertAdminJobProfileData1692600000000 implements MigrationInterfac
                 CURRENT_TIMESTAMP,
                 CURRENT_TIMESTAMP
             )
-        `, [departmentId]);
+        `, [department_id]);
     }
 
     public async down(queryRunner: QueryRunner): Promise<void> {

@@ -1,0 +1,121 @@
+import express, { Request, Response } from "express";
+import { CreateDepartmentRequest, UpdateDepartmentRequest } from "../../domain/models/department";
+import { AppDataSource } from "../../infrastructure/connection/datasource";
+import { DepartmentEntity } from "../../infrastructure/entities/department-entity";
+import { DepartmentDataSourceImpl } from "../../data/data-sources/postgresql/department-data-source";
+import { DepartmentRepositoryImpl } from "../../domain/repositories/department-repository";
+import { GetAllDepartments } from "../../domain/use-cases/department_use_cases/get-all-depts";
+import { UpdateDepartment } from "../../domain/use-cases/department_use_cases/update-depts";
+import { DeleteDepartment } from "../../domain/use-cases/department_use_cases/delete-depts";
+
+export default function DepartmentRouter(){
+    const router = express.Router();
+
+    // Dependency Injection
+    const deptRepository = AppDataSource.getRepository(DepartmentEntity);
+    const deptDataSource = new DepartmentDataSourceImpl(deptRepository);
+    const deptRepositoryImpl = new DepartmentRepositoryImpl(deptDataSource);
+
+    // Use Cases
+    const getAllDepartments =  new GetAllDepartments(deptRepositoryImpl);
+    const updateDepartment = new UpdateDepartment(deptRepositoryImpl);
+    const deleteDepartment = new DeleteDepartment(deptRepositoryImpl);
+
+    // Get all departments
+    router.get("/", async (req: Request, res: Response) => {
+        try {
+            const departments = await getAllDepartments.execute();
+            res.status(200).json({
+                success: true,
+                message: "Departments retrieved successfully",
+                data: departments,
+                count: departments.length
+            });
+        } catch (error: any) {
+            res.status(500).json({
+                success: false,
+                message: error.message || "Failed to retrieve departments"
+            });
+        }
+    });
+
+    // Get department by ID
+    router.get("/:id", async (req: Request, res: Response) => {
+        const department_id = parseInt(req.params.id);
+        try {
+            const department = await getAllDepartments.executeById(department_id);
+            if (department) {
+                res.status(200).json({
+                    success: true,
+                    message: "Department retrieved successfully",
+                    data: department
+                });
+            } else {
+                res.status(404).json({
+                    success: false,
+                    message: "Department not found"
+                });
+            }
+        } catch (error: any) {
+            res.status(500).json({
+                success: false,
+                message: error.message || "Failed to retrieve department"
+            });
+        }
+    });
+
+    // update department
+    router.put("/:id", async (req: Request, res: Response) => {
+        try {
+            const updatedDepartment = await updateDepartment.execute(req.body);
+
+            if (updatedDepartment) {
+                res.status(200).json({
+                    success: true,
+                    message: "Department updated successfully",
+                    data: updatedDepartment
+                });
+            } else {
+                res.status(404).json({
+                    success: false,
+                    message: "Department not found"
+                });
+            }
+        } catch (error: any) {
+            res.status(500).json({
+                success: false,
+                message: error.message || "Failed to update department"
+            });
+        }
+    });
+
+    // Delete a department
+    router.delete("/:id", async (req: Request, res: Response) => {
+        try {
+            const department_id = parseInt(req.params.id);
+
+            // validate ID will added lately
+
+            const result = await deleteDepartment.execute(department_id);
+            if (result) {
+                res.status(200).json({
+                    success: true,
+                    message: "Department deleted successfully"
+                });
+            } else {
+                res.status(404).json({
+                    success: false,
+                    message: "Department not found"
+                });
+            }
+
+        } catch (error: any) {
+            res.status(400).json({
+                success: false,
+                message: error.message || "Failed to delete department"
+            });
+        }
+    });
+
+    return router;
+}

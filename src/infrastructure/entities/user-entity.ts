@@ -17,9 +17,6 @@ export class UserEntity {
   @Column({ type: "varchar", length: 255 })
   password!: string;
 
-  @Column({ type: "varchar", length: 20, nullable: true })
-  phone?: string;
-
   @Column({ type: "varchar", length: 500, nullable: true })
   profile_picture_url?: string;
 

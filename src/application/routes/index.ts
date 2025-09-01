@@ -1,12 +1,8 @@
 import { SampleEntityDatasource } from "../../data/data-sources/mysql/sample-data-source";
 import SampleEntityImpl from "../../infrastructure/mysql/sample-entity-impl";
-import { SampleRepositoryImpl } from "../../domain/repositories/sample-repository";
 import RoleRouter from "./role-router";
 import { Router } from "express";
-import { GetOneSample } from "../../domain/use-cases/get-one-sample";
-import { CreateSample } from "../../domain/use-cases/create-sample";
 import UserRouter from "./user-router";
-import SamplesRouter from "./sample-router";
 
 // import auth repositories
 import AuthRouter from "./auth-router";
@@ -28,6 +24,7 @@ import { AssignFeaturesToRole } from "../../domain/use-cases/feature_use_cases/a
 import { GetAllFeatures } from "../../domain/use-cases/feature_use_cases/get-all-features";
 import FeatureRouter from "./feature-router";
 import JobProfileRouter from "./job-profile-router";
+import DepartmentRouter from "./department-router";
 
 export default class AppRoute {
 
@@ -44,15 +41,6 @@ export default class AppRoute {
       console.log('already initializee')
       return this.initializedRouter;
     }
-
-    // const sampleEntityImpl = new SampleEntityImpl();
-    // const sampleDatasource = new SampleEntityDatasource(sampleEntityImpl);
-    // const sampleRepository = new SampleRepositoryImpl(sampleDatasource);
-
-    // const sampleRouter = SamplesRouter(
-    //   new GetOneSample(sampleRepository),
-    //   new CreateSample(sampleRepository)
-    // );
 
     // initialize auth dependancies
     const authDataSource = new AuthDataSourceImpl(AppDataSource);
@@ -96,6 +84,7 @@ export default class AppRoute {
       getAllFeaturesUseCase
     );
     const jobProfileRouter = JobProfileRouter();
+    const departmentRouter = DepartmentRouter();
 
     router.get("/", (_req, res) => {
       res.send("Response from Sample Service");
@@ -108,6 +97,7 @@ export default class AppRoute {
     router.use("/roles", authMiddleware, roleRouter);
     router.use("/features", authMiddleware, featureRouter);
     router.use("/job-profiles", authMiddleware, jobProfileRouter);
+    router.use("/departments", authMiddleware, departmentRouter);
 
     this.initializedRouter = router;
     return router;

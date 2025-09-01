@@ -78,7 +78,6 @@ export class Login implements LoginUseCase {
         id: user.id!,
         name: user.name,
         email: user.email,
-        phone: user.phone,
         profile_picture_url: user.profile_picture_url,
         role_id: user.role_id,
         is_active: user.is_active,

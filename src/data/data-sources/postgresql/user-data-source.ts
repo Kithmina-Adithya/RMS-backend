@@ -31,7 +31,6 @@ export class PostgreSQLUserDataSource implements UserDataSource {
       name: userData.name,
       email: userData.email,
       password: hashedPassword,
-      phone: userData.phone,
       profile_picture_url: userData.profile_picture_url,
       job_profile_id: userData.job_profile_id,
       is_active: userData.is_active ?? true,
@@ -45,7 +44,6 @@ export class PostgreSQLUserDataSource implements UserDataSource {
       name: savedUser.name,
       email: savedUser.email,
       password: savedUser.password,
-      phone: savedUser.phone,
       profile_picture_url: savedUser.profile_picture_url,
       job_profile_id: savedUser.job_profile_id,
       is_active: savedUser.is_active,
@@ -57,7 +55,7 @@ export class PostgreSQLUserDataSource implements UserDataSource {
 
   async getAll(): Promise<User[]> {
     const users = await this.userRepository.find({
-      select: ["id", "name", "email", "phone", "profile_picture_url", "is_active", "role_id", "job_profile_id", "createdAt", "updatedAt"]
+      select: ["id", "name", "email", "profile_picture_url", "is_active", "role_id", "job_profile_id", "createdAt", "updatedAt"]
     });
 
     return users.map(user => ({
@@ -65,7 +63,6 @@ export class PostgreSQLUserDataSource implements UserDataSource {
       name: user.name,
       email: user.email,
       password: "", // Don't return password
-      phone: user.phone,
       profile_picture_url: user.profile_picture_url,
       is_active: user.is_active,
       role_id: user.role_id,
@@ -78,7 +75,7 @@ export class PostgreSQLUserDataSource implements UserDataSource {
   async getOne(id: number): Promise<User | null> {
     const user = await this.userRepository.findOne({
       where: { id },
-      select: ["id", "name", "email", "phone", "profile_picture_url", "is_active", "role_id", "job_profile_id", "createdAt", "updatedAt"]
+      select: ["id", "name", "email", "profile_picture_url", "is_active", "role_id", "job_profile_id", "createdAt", "updatedAt"]
     });
 
     if (!user) return null;
@@ -88,7 +85,6 @@ export class PostgreSQLUserDataSource implements UserDataSource {
       name: user.name,
       email: user.email,
       password: "",
-      phone: user.phone,
       profile_picture_url: user.profile_picture_url,
       is_active: user.is_active,
       role_id: user.role_id,
@@ -118,7 +114,6 @@ export class PostgreSQLUserDataSource implements UserDataSource {
 
     if (userData.name !== undefined) updateData.name = userData.name;
     if (userData.email !== undefined) updateData.email = userData.email;
-    if (userData.phone !== undefined) updateData.phone = userData.phone;
     if (userData.profile_picture_url !== undefined) updateData.profile_picture_url = userData.profile_picture_url;
     if (userData.is_active !== undefined) updateData.is_active = userData.is_active;
     if (userData.role_id !== undefined) updateData.role_id = userData.role_id;
@@ -147,7 +142,6 @@ export class PostgreSQLUserDataSource implements UserDataSource {
       name: updatedUser.name,
       email: updatedUser.email,
       password: updatedUser.password,
-      phone: updatedUser.phone,
       profile_picture_url: updatedUser.profile_picture_url,
       is_active: updatedUser.is_active,
       role_id: updatedUser.role_id,

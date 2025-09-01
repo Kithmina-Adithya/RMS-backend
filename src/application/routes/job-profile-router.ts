@@ -61,12 +61,12 @@ export default function JobProfileRouter() {
     });
 
     // Get job profiles by department
-    jobProfileRouter.get("/department/:departmentId", async (req: Request, res: Response) => {
+    jobProfileRouter.get("/department/:department_id", async (req: Request, res: Response) => {
     try {
-        const departmentId = parseInt(req.params.departmentId);
+        const department_id = parseInt(req.params.department_id);
         const useCase = new GetJobProfilesByDepartmentUseCase(jobProfileRepository);
-        const jobProfiles = await useCase.execute(departmentId);
-        
+        const jobProfiles = await useCase.execute(department_id);
+
         res.status(200).json({
         success: true,
         message: "Job profiles retrieved successfully",

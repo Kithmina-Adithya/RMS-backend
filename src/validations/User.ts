@@ -20,9 +20,6 @@ export const createUserValidation = Joi.object({
     'string.empty': 'Password is required',
     'string.min': 'Password must be at least 6 characters long'
   }),
-  phone: Joi.string().pattern(/^[\+]?[1-9][\d]{0,15}$/).optional().messages({
-    'string.pattern.base': 'Phone number must be a valid format'
-  }),
   profile_picture_url: Joi.string().uri().optional().messages({
     'string.uri': 'Profile picture URL must be a valid URL'
   }),
@@ -50,7 +47,6 @@ export const updateUserValidation = Joi.object({
   name: Joi.string().min(2).max(100).optional(),
   email: Joi.string().email().optional(),
   password: Joi.string().min(6).optional(),
-  phone: Joi.string().pattern(/^[\+]?[1-9][\d]{0,15}$/).optional(),
   profile_picture_url: Joi.string().uri().optional(),
   is_active: Joi.boolean().optional(),
   role_id: Joi.number().integer().positive().optional().allow(null),

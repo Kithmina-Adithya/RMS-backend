@@ -11,7 +11,6 @@ export interface LoginResponse {
     id: number;
     name: string;
     email: string;
-    phone?: string;
     profile_picture_url?: string;
     role_id?: number;
     is_active: boolean;

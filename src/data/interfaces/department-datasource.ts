@@ -1,0 +1,10 @@
+import { Department, CreateDepartmentRequest, DepartmentResponse } from "../../domain/models/department";
+
+export interface DepartmentDataSource {
+  findAll(): Promise<DepartmentResponse[]>;
+  findById(id: number): Promise<DepartmentResponse | null>;
+  findActiveDepartments(): Promise<DepartmentResponse[]>;
+  create(data: CreateDepartmentRequest): Promise<DepartmentResponse>;
+  update(id: number, data: Partial<Department>): Promise<DepartmentResponse | null>;
+  delete(id: number): Promise<boolean>;
+}

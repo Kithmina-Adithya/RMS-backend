@@ -10,7 +10,7 @@ export class AuthDataSourceImpl implements AuthDataSource {
     const userRepository = this.dataSource.getRepository(UserEntity);
     const userEntity = await userRepository.findOne({
       where: { email },
-      select: ['id', 'name', 'email', 'phone', 'profile_picture_url', 'password', 'is_active', 'role_id', 'createdAt', 'updatedAt', 'job_profile_id']
+      select: ['id', 'name', 'email', 'profile_picture_url', 'password', 'is_active', 'role_id', 'createdAt', 'updatedAt', 'job_profile_id']
     });
 
     if (!userEntity) {
@@ -21,7 +21,6 @@ export class AuthDataSourceImpl implements AuthDataSource {
       id: userEntity.id,
       name: userEntity.name,
       email: userEntity.email,
-      phone: userEntity.phone,
       profile_picture_url: userEntity.profile_picture_url,
       password: userEntity.password,
       is_active: userEntity.is_active,
