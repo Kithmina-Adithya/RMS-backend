@@ -81,18 +81,18 @@ export default function FeatureRouter(
                 
             }
 
-            // validate that all featureIds are numbers
-            const validateFeatureIds = featureIds.every(id => !isNaN(parseInt(id)));
-            if (!validateFeatureIds) {
+            // Validate roleId is a number
+            const parsedRoleId = parseInt(roleId);
+            if (isNaN(parsedRoleId)) {
                 return res.status(400).json({
                     success: false,
-                    message: 'All feature IDs must be numbers'
+                    message: 'Role ID must be a valid number'
                 });
             }
 
             const result = await assignFeaturesUseCase.execute({
-                roleId: parseInt(roleId),
-                featureIds: featureIds.map((id: any) => parseInt(id))
+                roleId: parsedRoleId,
+                featureIds: featureIds.map((id: any) => id.trim())
             });
             
             if (result.success) {

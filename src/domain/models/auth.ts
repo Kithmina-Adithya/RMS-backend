@@ -17,7 +17,7 @@ export interface LoginResponse {
     job_profile_id?: number | null;
     role: {
       role_id: number;
-      features: Feature[];
+      feature_ids: string[];
     }
   };
   token: string;

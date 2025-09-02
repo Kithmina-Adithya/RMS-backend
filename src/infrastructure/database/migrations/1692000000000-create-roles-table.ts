@@ -43,13 +43,13 @@ export class CreateRolesTable1692000000000 implements MigrationInterface {
         );
 
         // // Insert default roles
-        // await queryRunner.query(`
-        //     INSERT INTO roles (role_name, is_active) VALUES 
-        //     ('Admin', true),
-        //     ('HR', true),
-        //     ('Department_Head', true),
-        //     ('Department_User', true)
-        // `);
+        await queryRunner.query(`
+            INSERT INTO roles (role_name, is_active) VALUES 
+            ('Admin', true),
+            ('HR', true),
+            ('Department_Head', true),
+            ('Department_User', true)
+        `);
     }
 
     public async down(queryRunner: QueryRunner): Promise<void> {

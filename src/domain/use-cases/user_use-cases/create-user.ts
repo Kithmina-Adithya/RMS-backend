@@ -38,6 +38,8 @@ export class CreateUser implements CreateUserUseCase {
     
     await this.activityLogService.logUserAction(userData.performedByUserId, userData.id, ACTIVITY_LOG_ACTIONS.USER_CREATED);
 
+    // EMAIL 
+
     return await this.userRepository.create(userData);
   }
 }

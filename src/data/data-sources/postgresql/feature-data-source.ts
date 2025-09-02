@@ -1,4 +1,5 @@
 import { Repository } from "typeorm";
+import { In } from 'typeorm';
 import { FeatureDataSource } from "../../interfaces/feature-datasource";
 import { Feature } from "../../../domain/models/feature";
 import { FeatureEntity } from "../../../infrastructure/entities/feature-entity";
@@ -66,7 +67,7 @@ export class FeatureDataSourceImpl implements FeatureDataSource {
         );
     }
 
-    async assignFeaturesToRole(roleId: number, featureIds: number[]): Promise<void> {
+    async assignFeaturesToRole(roleId: number, featureIds: string[]): Promise<void> {
         const role = await this.roleRepository.findOne({
             where: { role_id: roleId },
             relations: ['features']
@@ -75,9 +76,10 @@ export class FeatureDataSourceImpl implements FeatureDataSource {
         if (!role) {
             throw new Error(`Role with id ${roleId} not found`);
         }
-
-        // fetch the features to be assigned
-        const features = await this.featureRepository.findByIds(featureIds);
+        
+        const features = await this.featureRepository.find({
+            where: { feature_id: In(featureIds) }
+        });
         
         if (features.length !== featureIds.length) {
             throw new Error('Some features not found');
@@ -87,7 +89,7 @@ export class FeatureDataSourceImpl implements FeatureDataSource {
         await this.roleRepository.save(role);
     }
 
-    async removeFeatureFromRole(roleId: number, featureId: number): Promise<void> {
+    async removeFeatureFromRole(roleId: number, featureId: string): Promise<void> {
         const role = await this.roleRepository.findOne({
             where: { role_id: roleId },
             relations: ['features']
@@ -99,5 +101,23 @@ export class FeatureDataSourceImpl implements FeatureDataSource {
 
         role.features = role.features.filter(feature => feature.feature_id !== featureId);
         await this.roleRepository.save(role);
+    }
+
+    async findById(featureId: string): Promise<Feature | null> {
+        const features = await this.featureRepository.find({
+            where: { feature_id: In([featureId]) }
+        });
+
+        if (!features || features.length === 0) {
+            return null;
+        }
+
+        return new Feature(
+            features[0].feature_id,
+            features[0].feature_name,
+            features[0].is_active,
+            features[0].createdAt,
+            features[0].updatedAt
+        );
     }
 }

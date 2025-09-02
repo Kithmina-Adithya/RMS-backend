@@ -23,7 +23,7 @@ export const AppDataSource = new DataSource({
     ActivityLogEntity,
     FeatureEntity,
     JobProfileEntity,
-    DepartmentEntity
+    DepartmentEntity,
   ],
   migrationsRun: true,
   migrations: ["src/infrastructure/database/migrations/*.ts"],

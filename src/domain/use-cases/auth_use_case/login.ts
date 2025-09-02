@@ -8,6 +8,7 @@ import { ACTIVITY_LOG_ACTIONS } from '../../constants/activity-log-actions';
 import { Feature } from '../../models/feature';
 import { FeatureRepository } from '../../interfaces/repositories/feature-repository';
 import { JobProfileDataSource } from '../../interfaces/repositories/job-profile-repository';
+import { features } from 'process';
 
 export class Login implements LoginUseCase {
   constructor(
@@ -38,10 +39,11 @@ export class Login implements LoginUseCase {
       throw new Error('Invalid email or password');
     }
 
-    // Get featurres for the user's role
-    let features: Feature[] = [];
+    // Get features for the user's role
+    let feature_ids: string[] = [];
     if (user.role_id) {
-      features = await this.featureRepository.getFeaturesByRoleId(user.role_id);
+      const features = await this.featureRepository.getFeaturesByRoleId(user.role_id);
+      feature_ids = features.map(feature => feature.feature_id);
     }
 
     // Create JWT token
@@ -50,7 +52,7 @@ export class Login implements LoginUseCase {
       email: user.email,
       roleId: user.role_id,
       job_profile_id: user.job_profile_id,
-      features: features.map(f => f.feature_name)
+      features: feature_ids
     };
 
     const signOptions = {
@@ -84,7 +86,7 @@ export class Login implements LoginUseCase {
         job_profile_id: user.job_profile_id,
         role: {
           role_id: user.role_id || 0,
-          features: features
+          feature_ids: feature_ids
         }
       },
       token,

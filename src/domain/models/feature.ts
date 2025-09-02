@@ -1,12 +1,12 @@
 export class Feature{
-    feature_id: number;
+    feature_id: string;
     feature_name: string;
     is_active: boolean;
     createdAt: Date;
     updatedAt: Date;
 
     constructor(
-        feature_id: number,
+        feature_id: string,
         feature_name: string,
         is_active: boolean,
         createdAt: Date,
@@ -32,7 +32,7 @@ export interface GetFeaturesByRoleResponse {
 
 export interface AssignFeaturesToRoleRequest {
     roleId: number;
-    featureIds: number[];
+    featureIds: string[];
 }
 
 export interface AssignFeaturesToRoleResponse {
@@ -47,6 +47,6 @@ export interface GetAllFeaturesResponse {
 }
 
 export interface FeatureResponse{
-    feature_id: number;
+    feature_id: string;
     feature_name: string;
 }

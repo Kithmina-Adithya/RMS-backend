@@ -1,7 +1,7 @@
 import { MigrationInterface, QueryRunner, Table, TableForeignKey } from 'typeorm';
 
-export class CreateFeatureRoleTable1692200000000 implements MigrationInterface {
-    name = 'CreateFeatureRoleTable1692200000000'
+export class CreateFeatureRoleTable1692670000000 implements MigrationInterface {
+    name = 'CreateFeatureRoleTable1692670000000'
 
     public async up(queryRunner: QueryRunner): Promise<void> {
         // Create feature_role junction table
@@ -11,21 +11,21 @@ export class CreateFeatureRoleTable1692200000000 implements MigrationInterface {
                 columns: [
                     {
                         name: 'feature_id',
-                        type: 'integer',
+                        type: 'varchar',
+                        length: '10',
+                        isPrimary: true,
                         isNullable: false,
                     },
                     {
                         name: 'role_id',
                         type: 'integer',
+                        isPrimary: true,
                         isNullable: false,
                     },
                 ],
             }),
             true
         );
-
-        // Add composite primary key
-        // await queryRunner.createPrimaryKey('feature_role', ['feature_id', 'role_id']);
 
         // Add foreign key constraints
         await queryRunner.createForeignKey('feature_role', new TableForeignKey({
@@ -47,22 +47,22 @@ export class CreateFeatureRoleTable1692200000000 implements MigrationInterface {
         }));
 
         // add the initial data
-        // await queryRunner.query(`
-        //     INSERT INTO feature_role (feature_id, role_id) VALUES 
-        //     (1, 1),
-        //     (2, 1),
-        //     (3, 1),
-        //     (4, 1),
-        //     (5, 1),
-        //     (6, 1),
-        //     (7, 1),
-        //     (8, 1),
-        //     (9, 1),
-        //     (10, 1),
-        //     (11, 1),
-        //     (12, 1),
-        //     (15, 1)
-        // `);
+        await queryRunner.query(`
+            INSERT INTO feature_role (feature_id, role_id) VALUES 
+            ('UA001', 1),
+            ('UA002', 1),
+            ('UA003', 1),
+            ('UA004', 1),
+            ('RA001', 1),
+            ('RA002', 1),
+            ('RA003', 1),
+            ('RA004', 1),
+            ('AL001', 1),
+            ('DA001', 1),
+            ('UM001', 1),
+            ('DM001', 1),
+            ('JP001', 1)
+        `);
     }
 
     public async down(queryRunner: QueryRunner): Promise<void> {

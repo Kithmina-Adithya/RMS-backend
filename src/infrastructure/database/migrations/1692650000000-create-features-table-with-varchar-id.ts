@@ -1,20 +1,20 @@
 import { MigrationInterface, QueryRunner, Table } from 'typeorm';
 
-export class CreateFeaturesTable1692100000000 implements MigrationInterface {
-    name = 'CreateFeaturesTable1692100000000'
+export class CreateFeaturesTableWithVarcharId1692650000000 implements MigrationInterface {
+    name = 'CreateFeaturesTableWithVarcharId1692650000000'
     
     public async up(queryRunner: QueryRunner): Promise<void> {
-        // Create features table
+        // Create features table with VARCHAR primary key
         await queryRunner.createTable(
             new Table({
                 name: 'features',
                 columns: [
                     {
                         name: 'feature_id',
-                        type: 'integer',
+                        type: 'varchar',
+                        length: '10',
                         isPrimary: true,
-                        isGenerated: true,
-                        generationStrategy: 'increment',
+                        isNullable: false,
                     },
                     {
                         name: 'feature_name',
@@ -47,25 +47,25 @@ export class CreateFeaturesTable1692100000000 implements MigrationInterface {
             true
         );
 
-        // Insert hardcoded features
-        // await queryRunner.query(`
-        //     INSERT INTO features (feature_name, is_active) VALUES 
-        //     ('Create user', true),
-        //     ('Update user', true),
-        //     ('Delete user', true),
-        //     ('View users', true),
-        //     ('Create role', true),
-        //     ('Update role', true),
-        //     ('Delete role', true),
-        //     ('View roles', true),
-        //     ('View activity logs', true),
-        //     ('Dashboard', true),
-        //     ('User management', true),
-        //     ('Department management', true),
-        //     ('Job profile management', true),
-        //     ('Candidate management', true),
-        //     ('System management', true)
-        // `);
+        // Insert initial features with string IDs
+        await queryRunner.query(`
+            INSERT INTO features (feature_id, feature_name, is_active) VALUES 
+            ('UA001', 'Create user', true),
+            ('UA002', 'Update user', true),
+            ('UA003', 'Delete user', true),
+            ('UA004', 'View users', true),
+            ('RA001', 'Create role', true),
+            ('RA002', 'Update role', true),
+            ('RA003', 'Delete role', true),
+            ('RA004', 'View roles', true),
+            ('AL001', 'View activity logs', true),
+            ('DA001', 'Dashboard', true),
+            ('UM001', 'User management', true),
+            ('DM001', 'Department management', true),
+            ('JP001', 'Job profile management', true),
+            ('CM001', 'Candidate management', true),
+            ('SM001', 'System management', true)
+        `);
     }
 
     public async down(queryRunner: QueryRunner): Promise<void> {
