@@ -50,3 +50,34 @@ export interface FeatureResponse{
     feature_id: string;
     feature_name: string;
 }
+
+// add custom features
+export interface GetFeaturesByUserRequest {
+    userId: number;
+}
+
+export interface GetFeaturesByUserResponse {
+    success: boolean;
+    message: string;
+    data?: Feature[];
+}
+
+export interface AssignFeaturesToUserRequest {
+    userId: number;
+    featureIds: string[];
+}
+
+export interface AssignFeaturesToUserResponse {
+    success: boolean;
+    message: string;
+}
+
+export interface RemoveFeatureFromUserRequest {
+    userId: number;
+    featureId: string;
+}
+
+export interface RemoveFeatureFromUserResponse {
+    success: boolean;
+    message: string;
+}

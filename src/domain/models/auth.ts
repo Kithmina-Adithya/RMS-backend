@@ -15,10 +15,7 @@ export interface LoginResponse {
     role_id?: number;
     is_active: boolean;
     job_profile_id?: number | null;
-    role: {
-      role_id: number;
-      feature_ids: string[];
-    }
+    feature_ids: string[];
   };
   token: string;
   expiresIn: string;

@@ -42,7 +42,7 @@ export class Login implements LoginUseCase {
     // Get features for the user's role
     let feature_ids: string[] = [];
     if (user.role_id) {
-      const features = await this.featureRepository.getFeaturesByRoleId(user.role_id);
+      const features = await this.featureRepository.getFeaturesByUserId(user.id);
       feature_ids = features.map(feature => feature.feature_id);
     }
 
@@ -84,10 +84,7 @@ export class Login implements LoginUseCase {
         role_id: user.role_id,
         is_active: user.is_active,
         job_profile_id: user.job_profile_id,
-        role: {
-          role_id: user.role_id || 0,
-          feature_ids: feature_ids
-        }
+        feature_ids: feature_ids
       },
       token,
       expiresIn: this.jwtExpiresIn
