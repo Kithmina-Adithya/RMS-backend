@@ -1,5 +1,6 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, OneToMany } from "typeorm";
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, OneToMany, JoinColumn, ManyToOne } from "typeorm";
 import { JobProfileEntity } from "./job-profile-entity";
+import { UserEntity } from "./user-entity";
 
 @Entity("departments")
 export class DepartmentEntity {
@@ -12,6 +13,9 @@ export class DepartmentEntity {
   @Column({ type: "boolean", default: true })
   is_active!: boolean;
 
+  @Column({ type: "integer", nullable: true })
+  department_head_id?: number;
+
   @CreateDateColumn()
   created_at!: Date;
 
@@ -20,4 +24,8 @@ export class DepartmentEntity {
 
   @OneToMany(() => JobProfileEntity, jobProfile => jobProfile.department)
   jobProfiles!: JobProfileEntity[];
+
+  @ManyToOne(() => UserEntity, user => user.headedDepartments)
+  @JoinColumn({ name: "department_head_id" })
+  departmentHead?: UserEntity;
 }

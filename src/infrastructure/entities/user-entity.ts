@@ -3,6 +3,7 @@ import { RoleEntity } from "./role-entity";
 import { ActivityLogEntity } from "./activity-log-entity";
 import { JobProfileEntity } from "./job-profile-entity";
 import { FeatureEntity } from "./feature-entity";
+import { DepartmentEntity } from "./department-entity";
 
 @Entity("users")
 export class UserEntity {
@@ -60,4 +61,7 @@ export class UserEntity {
       }
   })
   customFeatures!: FeatureEntity[];
+
+  @OneToMany(() => DepartmentEntity, department => department.departmentHead)
+  headedDepartments!: DepartmentEntity[];
 }
