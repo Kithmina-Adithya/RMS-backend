@@ -49,22 +49,14 @@ export class CreateFeaturesTableWithVarcharId1692650000000 implements MigrationI
 
         // Insert initial features with string IDs
         await queryRunner.query(`
-            INSERT INTO features (feature_id, feature_name, is_active) VALUES 
-            ('UA001', 'Create user', true),
-            ('UA002', 'Update user', true),
-            ('UA003', 'Delete user', true),
-            ('UA004', 'View users', true),
-            ('RA001', 'Create role', true),
-            ('RA002', 'Update role', true),
-            ('RA003', 'Delete role', true),
-            ('RA004', 'View roles', true),
-            ('AL001', 'View activity logs', true),
-            ('DA001', 'Dashboard', true),
-            ('UM001', 'User management', true),
-            ('DM001', 'Department management', true),
-            ('JP001', 'Job profile management', true),
-            ('CM001', 'Candidate management', true),
-            ('SM001', 'System management', true)
+            INSERT INTO features (feature_id, feature_name, is_active) VALUES
+            ('UM001', 'View User', true),
+            ('UM002', 'Add User', true),
+            ('UM003', 'Edit User', true),
+            ('UM004', 'Active/ deactive User', true),
+            ('UM005', 'Customize Features', true),
+            ('UM006', 'Reset Password', true),
+            ('DM001', 'View Department', true)
         `);
     }
 

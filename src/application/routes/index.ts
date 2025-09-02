@@ -22,6 +22,9 @@ import { FeatureDataSourceImpl } from "../../data/data-sources/postgresql/featur
 import { GetFeaturesByRole } from "../../domain/use-cases/feature_use_cases/get-feature-by-role";
 import { AssignFeaturesToRole } from "../../domain/use-cases/feature_use_cases/assign-feature-to-role";
 import { GetAllFeatures } from "../../domain/use-cases/feature_use_cases/get-all-features";
+import { GetFeaturesByUser } from "../../domain/use-cases/feature_use_cases/get-features-by-user";
+import { AssignFeaturesToUser } from "../../domain/use-cases/feature_use_cases/assign-features-to-user";
+import { RemoveFeatureFromUser } from "../../domain/use-cases/feature_use_cases/remove-feature-from-user";
 import FeatureRouter from "./feature-router";
 import JobProfileRouter from "./job-profile-router";
 import DepartmentRouter from "./department-router";
@@ -58,7 +61,10 @@ export default class AppRoute {
 
     // Initialize use cases
     const getFeaturesUseCase = new GetFeaturesByRole(featureRepository);
+    const getFeaturesByUserUseCase = new GetFeaturesByUser(featureRepository);
     const assignFeaturesUseCase = new AssignFeaturesToRole(featureRepository);
+    const assignFeaturesToUserUseCase = new AssignFeaturesToUser(featureRepository);
+    const removeFeatureFromUserUseCase = new RemoveFeatureFromUser(featureRepository);
     const getAllFeaturesUseCase = new GetAllFeatures(featureRepository);
 
     const loginUseCase = new Login(
@@ -80,7 +86,10 @@ export default class AppRoute {
     const roleRouter = RoleRouter();
     const featureRouter = FeatureRouter(
       getFeaturesUseCase,
+      getFeaturesByUserUseCase,
       assignFeaturesUseCase,
+      assignFeaturesToUserUseCase,
+      removeFeatureFromUserUseCase,
       getAllFeaturesUseCase
     );
     const jobProfileRouter = JobProfileRouter();

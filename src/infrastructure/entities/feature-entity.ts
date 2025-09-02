@@ -1,5 +1,6 @@
 import { Entity, PrimaryGeneratedColumn, Column, ManyToMany } from "typeorm";
 import { RoleEntity } from "./role-entity";
+import { UserEntity } from "./user-entity";
 
 @Entity('features')
 export class FeatureEntity {
@@ -20,4 +21,7 @@ export class FeatureEntity {
 
     @ManyToMany(() => RoleEntity, role => role.features)
     roles!: RoleEntity[];
+
+    @ManyToMany(() => UserEntity, user => user.customFeatures)
+    users!: UserEntity[];
 }

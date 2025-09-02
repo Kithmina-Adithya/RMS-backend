@@ -5,22 +5,20 @@ import { FeatureDataSourceImpl } from "../../data/data-sources/postgresql/featur
 import { GetFeaturesByRole } from "../../domain/use-cases/feature_use_cases/get-feature-by-role";
 import { AssignFeaturesToRole } from "../../domain/use-cases/feature_use_cases/assign-feature-to-role";
 import { GetAllFeatures } from "../../domain/use-cases/feature_use_cases/get-all-features";
+import { GetFeaturesByUser } from "../../domain/use-cases/feature_use_cases/get-features-by-user";
+import { AssignFeaturesToUser } from "../../domain/use-cases/feature_use_cases/assign-features-to-user";
+import { RemoveFeatureFromUser } from "../../domain/use-cases/feature_use_cases/remove-feature-from-user";
 
 
 export default function FeatureRouter(
     getFeaturesUseCase: GetFeaturesByRole,
+    getFeaturesByUserUseCase: GetFeaturesByUser,
     assignFeaturesUseCase: AssignFeaturesToRole,
+    assignFeaturesToUserUseCase: AssignFeaturesToUser,
+    removeFeatureFromUserUseCase: RemoveFeatureFromUser,
     getAllFeaturesUseCase: GetAllFeatures
 ): Router {
     const router = express.Router();
-
-    // // initialize dependencies
-    // const featureDataSource = new FeatureDataSourceImpl();
-    // const featureRepository = new FeatureRepositoryImpl(featureDataSource);
-
-    // const getFeaturesByRole = new GetFeaturesByRole(featureRepository);
-    // const assignFeaturesToRole = new AssignFeaturesToRole(featureRepository);
-    // const getAllFeatures = new GetAllFeatures(featureRepository);
 
     // GET /features - Get all features
     // should change to '/'
@@ -68,8 +66,35 @@ export default function FeatureRouter(
         }
     });
 
+    // GET /features/user/:userId - Get custom features by user ID
+    router.get('/user/:userId', async (req, res) => {
+        try {
+            const userId = parseInt(req.params.userId);
+            
+            if (isNaN(userId)) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Invalid user ID'
+                });
+            }
+
+            const result = await getFeaturesByUserUseCase.execute({ userId });
+
+            if (result.success) {
+                res.status(200).json(result);
+            } else {
+                res.status(400).json(result);
+            }
+        } catch (error) {
+            res.status(500).json({
+                success: false,
+                message: 'Internal server error'
+            });
+        }
+    });
+
     // POST /features/assign - Assign features to role
-    router.post('/assign', async (req, res) => {
+    router.post('/assign/role', async (req, res) => {
         try {
             const { roleId, featureIds } = req.body;
 
@@ -95,6 +120,82 @@ export default function FeatureRouter(
                 featureIds: featureIds.map((id: any) => id.trim())
             });
             
+            if (result.success) {
+                res.status(200).json(result);
+            } else {
+                res.status(400).json(result);
+            }
+        } catch (error) {
+            res.status(500).json({
+                success: false,
+                message: 'Internal server error'
+            });
+        }
+    });
+
+    // POST /features/assign/user - Assign custom features to user
+    router.post('/assign/user', async (req, res) => {
+        try {
+            const { userId, featureIds } = req.body;
+
+            if (!userId || !featureIds || !Array.isArray(featureIds)) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'User ID and feature IDs array are required'
+                });
+            }
+
+            const parsedUserId = parseInt(userId);
+            if (isNaN(parsedUserId)) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'User ID must be a valid number'
+                });
+            }
+
+            const result = await assignFeaturesToUserUseCase.execute({
+                userId: parsedUserId,
+                featureIds: featureIds.map((id: any) => id.trim())
+            });
+            
+            if (result.success) {
+                res.status(200).json(result);
+            } else {
+                res.status(400).json(result);
+            }
+        } catch (error) {
+            res.status(500).json({
+                success: false,
+                message: 'Internal server error'
+            });
+        }
+    });
+
+    // DELETE /features/user/:userId/feature/:featureId - Remove custom feature from user
+    router.delete('/user/:userId/feature/:featureId', async (req, res) => {
+        try {
+            const userId = parseInt(req.params.userId);
+            const featureId = req.params.featureId;
+            
+            if (isNaN(userId)) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Invalid user ID'
+                });
+            }
+
+            if (!featureId || featureId.trim().length === 0) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Valid feature ID is required'
+                });
+            }
+
+            const result = await removeFeatureFromUserUseCase.execute({
+                userId,
+                featureId: featureId.trim()
+            });
+
             if (result.success) {
                 res.status(200).json(result);
             } else {

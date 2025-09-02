@@ -1,7 +1,8 @@
-import { Entity, PrimaryColumn, Column, CreateDateColumn, UpdateDateColumn, ManyToOne, JoinColumn, OneToMany } from "typeorm";
+import { Entity, PrimaryColumn, Column, CreateDateColumn, UpdateDateColumn, ManyToOne, JoinColumn, OneToMany, ManyToMany, JoinTable } from "typeorm";
 import { RoleEntity } from "./role-entity";
 import { ActivityLogEntity } from "./activity-log-entity";
 import { JobProfileEntity } from "./job-profile-entity";
+import { FeatureEntity } from "./feature-entity";
 
 @Entity("users")
 export class UserEntity {
@@ -45,4 +46,18 @@ export class UserEntity {
   @ManyToOne(() => JobProfileEntity, jobProfile => jobProfile.users)
   @JoinColumn({ name: "job_profile_id" })
   jobProfile!: JobProfileEntity;
+
+  @ManyToMany(() => FeatureEntity, feature => feature.users)
+  @JoinTable({
+      name: 'feature_user',
+      joinColumn: {
+          name: 'user_id',
+          referencedColumnName: 'id'
+      },
+      inverseJoinColumn: {
+          name: 'feature_id',
+          referencedColumnName: 'feature_id'
+      }
+  })
+  customFeatures!: FeatureEntity[];
 }

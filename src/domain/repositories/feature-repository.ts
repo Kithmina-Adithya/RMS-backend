@@ -13,6 +13,10 @@ export class FeatureRepositoryImpl implements FeatureRepository {
         return await this.featureDataSource.getFeaturesByRoleId(roleId);
     }
 
+    async getFeaturesByUserId(userId: number): Promise<Feature[]> {
+        return await this.featureDataSource.getFeaturesByUserId(userId);
+    }
+
     async getAllFeatures(): Promise<Feature[]> {
         return await this.featureDataSource.getAllFeatures();
     }
@@ -25,8 +29,16 @@ export class FeatureRepositoryImpl implements FeatureRepository {
         return await this.featureDataSource.assignFeaturesToRole(roleId, featureIds);
     }
 
+    async assignFeaturesToUser(userId: number, featureIds: string[]): Promise<void> {
+        return await this.featureDataSource.assignFeaturesToUser(userId, featureIds);
+    }
+
     async removeFeatureFromRole(roleId: number, featureId: string): Promise<void> {
         return await this.featureDataSource.removeFeatureFromRole(roleId, featureId);
+    }
+
+    async removeFeatureFromUser(userId: number, featureId: string): Promise<void> {
+        return await this.featureDataSource.removeFeatureFromUser(userId, featureId);
     }
 
     async findById(featureId: string): Promise<Feature | null> {
