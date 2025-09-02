@@ -84,12 +84,8 @@ export class FeatureDataSourceImpl implements FeatureDataSource {
         if (features.length !== featureIds.length) {
             throw new Error('Some features not found');
         }
-
-        // Add new features to existing ones (avoid duplicates)
-        const existingFeatureIds = role.features.map(f => f.feature_id);
-        const newFeatures = features.filter(f => !existingFeatureIds.includes(f.feature_id));
         
-        role.features = [...role.features, ...newFeatures];
+        role.features = features;
         await this.roleRepository.save(role);
     }
 
