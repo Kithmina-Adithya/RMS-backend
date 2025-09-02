@@ -21,11 +21,15 @@ export class FeatureRepositoryImpl implements FeatureRepository {
         return await this.featureDataSource.createFeature(feature);
     }
 
-    async assignFeaturesToRole(roleId: number, featureIds: number[]): Promise<void> {
+    async assignFeaturesToRole(roleId: number, featureIds: string[]): Promise<void> {
         return await this.featureDataSource.assignFeaturesToRole(roleId, featureIds);
     }
 
-    async removeFeatureFromRole(roleId: number, featureId: number): Promise<void> {
+    async removeFeatureFromRole(roleId: number, featureId: string): Promise<void> {
         return await this.featureDataSource.removeFeatureFromRole(roleId, featureId);
+    }
+
+    async findById(featureId: string): Promise<Feature | null> {
+        return await this.featureDataSource.findById(featureId);
     }
 }

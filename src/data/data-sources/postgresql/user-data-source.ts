@@ -39,6 +39,8 @@ export class PostgreSQLUserDataSource implements UserDataSource {
 
     const savedUser = await this.userRepository.save(userEntity);
 
+    // Add email notification
+
     // Fetch the created user with relations to get role, job profile, and department names
     const userWithRelations = await this.userRepository.findOne({
       where: { id: savedUser.id },

@@ -26,16 +26,25 @@ export class AssignFeaturesToRole implements AssignFeaturesToRoleUseCase{
                 };
             }
 
-            // Validate all feature IDs are positive numbers
-            const invalidFeatureIds = request.featureIds.filter(id => !id || id <= 0);
+            // Validate all feature IDs are non-empty strings and follow expected format
+            const invalidFeatureIds = request.featureIds.filter(id => {
+                // Check if it's a non-empty string
+                if (!id || typeof id !== 'string' || id.trim().length === 0) {
+                    return true;
+                }
+                return false;
+            });
+
             if (invalidFeatureIds.length > 0) {
                 return {
                     success: false,
-                    message: 'All feature IDs must be valid positive numbers'
+                    message: 'All feature IDs must be valid non-empty strings'
                 };
             }
 
-            await this.featureRepository.assignFeaturesToRole(request.roleId, request.featureIds);
+            const uniqueFeatureIds = [...new Set(request.featureIds.map(id => id.trim()))];
+
+            await this.featureRepository.assignFeaturesToRole(request.roleId, uniqueFeatureIds);
 
             return {
                 success: true,

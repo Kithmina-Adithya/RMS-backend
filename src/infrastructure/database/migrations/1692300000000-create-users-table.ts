@@ -74,6 +74,25 @@ export class CreateUsersTable1692300000000 implements MigrationInterface {
             true
         );
 
+        // add admin manually
+        // INSERT INTO users (
+        //     name,
+        //     email,
+        //     password,
+        //     profile_picture_url,
+        //     is_active,
+        //     role_id,
+        //     job_profile_id
+        // ) VALUES (
+        //     'Samoda Wijesooriya',
+        //     'samodawijesooriya@gmail.com',
+        //     'samoda123',
+        //     'https://example.com/profile.jpg',
+        //     true,
+        //     1,
+        //     1
+        // );
+
         // Add foreign key to roles
         await queryRunner.createForeignKey("users", new TableForeignKey({
             columnNames: ["role_id"],
