@@ -3,6 +3,7 @@ import { Request, Response } from "express";
 import { CreateUser } from "../../domain/use-cases/user_use-cases/create-user";
 import { UpdateUser } from "../../domain/use-cases/user_use-cases/update-user";
 import { GetAllUsers } from "../../domain/use-cases/user_use-cases/get-all-users";
+import { GetUser } from "../../domain/use-cases/user_use-cases/get-user";
 import { DeleteUser } from "../../domain/use-cases/user_use-cases/delete-user";
 import { UserRepositoryImpl } from "../../domain/repositories/user-repository";
 import { PostgreSQLUserDataSource } from "../../data/data-sources/postgresql/user-data-source";
@@ -36,6 +37,7 @@ export default function UserRouter() {
   const getAllUsersUseCase = new GetAllUsers(userRepositoryImpl);
   const deleteUserUseCase = new DeleteUser(userRepositoryImpl);
   const updateUserUseCase = new UpdateUser(userRepositoryImpl, activityLogService);
+  const getUserUseCase = new GetUser(userRepositoryImpl);
 
   // POST /api/users - Create a new user
   router.post(
@@ -127,6 +129,31 @@ export default function UserRouter() {
       res.status(500).json({
         success: false,
         message: error.message || "Failed to retrieve users"
+      });
+    }
+  });
+
+  // GET /api/user/:id - Get user details by giving the id
+  router.get("/:id", async (req: Request, res: Response) => {
+    try {
+      const user = await getUserUseCase.execute(parseInt(req.params.id));
+      
+      if (user) {
+        res.status(200).json({
+          success: true,
+          message: "User retrieved successfully",
+          data: user
+        });
+      } else {
+        res.status(404).json({
+          success: false,
+          message: "User not found"
+        });
+      }
+    } catch (error: any) {
+      res.status(500).json({
+        success: false,
+        message: error.message || "Failed to retrieve user"
       });
     }
   });

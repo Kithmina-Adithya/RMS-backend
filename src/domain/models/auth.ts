@@ -1,6 +1,3 @@
-import { Feature } from "./feature";
-import { ExceptionHandler } from "winston";
-
 export interface LoginRequest {
   email: string;
   password: string;
