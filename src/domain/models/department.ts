@@ -22,6 +22,15 @@ export interface DepartmentResponse {
   department_head_name?: string;
 }
 
+export interface DepartmentListResponse {
+  department_id: number;
+  department_name: string;
+  department_head_name?: string;
+  job_profiles_count: number;
+  users_count: number;
+  is_active: boolean;
+}
+
 export interface UpdateDepartmentRequest {
   department_id: number;
   department_name?: string;

@@ -1,7 +1,7 @@
 import { Repository } from "typeorm";
 import { DepartmentEntity } from "../../../infrastructure/entities/department-entity";
 import { DepartmentDataSource } from "../../interfaces/department-datasource";
-import { Department, CreateDepartmentRequest, DepartmentResponse } from "../../../domain/models/department";
+import { Department, CreateDepartmentRequest, DepartmentResponse, DepartmentListResponse } from "../../../domain/models/department";
 import { AppDataSource } from "../../../infrastructure/connection/datasource";
 
 export class DepartmentDataSourceImpl implements DepartmentDataSource {
@@ -17,6 +17,37 @@ export class DepartmentDataSourceImpl implements DepartmentDataSource {
             order: { created_at: 'DESC' }
         });
         return departments.map(this.mapToResponse);
+    }
+
+    async findAllWithCounts(): Promise<DepartmentListResponse[]> {
+        // Get all departments with department heads
+        const departments = await this.departmentRepository.find({
+            relations: ['departmentHead'],
+            order: { created_at: 'DESC' }
+        });
+
+        // Get counts for each department using Promise.all for efficiency
+        const departmentsWithCounts = await Promise.all(
+            departments.map(async (dept) => {
+                // Count job profiles in this department
+                const jobProfilesCount = await this.departmentRepository.manager
+                    .getRepository('JobProfileEntity')
+                    .count({ where: { department_id: dept.department_id } });
+
+                // Count users assigned to job profiles in this department
+                const usersCount = await this.departmentRepository.manager
+                    .createQueryBuilder()
+                    .select('COUNT(DISTINCT u.id)', 'count')
+                    .from('UserEntity', 'u')
+                    .innerJoin('JobProfileEntity', 'jp', 'u.job_profile_id = jp.job_profile_id')
+                    .where('jp.department_id = :deptId', { deptId: dept.department_id })
+                    .getRawOne();
+
+                return this.mapToListResponse(dept, jobProfilesCount, parseInt(usersCount.count) || 0);
+            })
+        );
+
+        return departmentsWithCounts;
     }
 
     async findById(department_id: number): Promise<DepartmentResponse | null> {
@@ -110,6 +141,17 @@ export class DepartmentDataSourceImpl implements DepartmentDataSource {
             is_active: entity.is_active,
             department_head_id: entity.department_head_id,
             department_head_name: entity.departmentHead?.name
+        };
+    }
+
+    private mapToListResponse(entity: DepartmentEntity, jobProfilesCount: number, usersCount: number): DepartmentListResponse {
+        return {
+            department_id: entity.department_id,
+            department_name: entity.department_name,
+            department_head_name: entity.departmentHead?.name || 'Not Assigned',
+            job_profiles_count: jobProfilesCount || 0,
+            users_count: usersCount || 0,
+            is_active: entity.is_active
         };
     }
 }

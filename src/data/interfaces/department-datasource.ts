@@ -1,7 +1,8 @@
-import { Department, CreateDepartmentRequest, DepartmentResponse } from "../../domain/models/department";
+import { Department, CreateDepartmentRequest, DepartmentResponse, DepartmentListResponse } from "../../domain/models/department";
 
 export interface DepartmentDataSource {
   findAll(): Promise<DepartmentResponse[]>;
+  findAllWithCounts(): Promise<DepartmentListResponse[]>;
   findById(id: number): Promise<DepartmentResponse | null>;
   findActiveDepartments(): Promise<DepartmentResponse[]>;
   create(data: CreateDepartmentRequest): Promise<DepartmentResponse>;

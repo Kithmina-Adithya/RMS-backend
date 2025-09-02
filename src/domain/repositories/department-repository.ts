@@ -1,6 +1,6 @@
 import { DepartmentRepository } from "../interfaces/repositories/department-repository";
 import { DepartmentDataSource } from "../../data/interfaces/department-datasource";
-import { Department, CreateDepartmentRequest, UpdateDepartmentRequest } from "../models/department";
+import { Department, CreateDepartmentRequest, UpdateDepartmentRequest, DepartmentListResponse } from "../models/department";
 
 export class DepartmentRepositoryImpl implements DepartmentRepository {
   constructor(private dataSource: DepartmentDataSource) {}
@@ -23,5 +23,9 @@ export class DepartmentRepositoryImpl implements DepartmentRepository {
 
   async create(data: CreateDepartmentRequest): Promise<Department> {
     return this.dataSource.create(data);
+  }
+
+  async findAllWithCounts(): Promise<DepartmentListResponse[]> {
+    return this.dataSource.findAllWithCounts();
   }
 }

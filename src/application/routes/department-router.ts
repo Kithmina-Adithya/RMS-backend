@@ -10,6 +10,7 @@ import { DeleteDepartment } from "../../domain/use-cases/department_use_cases/de
 import { CreateDepartment } from "../../domain/use-cases/department_use_cases/create-depts";
 import { validationMiddleware } from "../middlewares/validation.middleware";
 import { createDepartmentValidation } from "../../validations/Department";
+import { GetAllDepartmentsWithCounts } from "../../domain/use-cases/department_use_cases/get-all-list-dept";
 
 export default function DepartmentRouter(){
     const router = express.Router();
@@ -24,6 +25,7 @@ export default function DepartmentRouter(){
     const updateDepartment = new UpdateDepartment(deptRepositoryImpl);
     const deleteDepartment = new DeleteDepartment(deptRepositoryImpl);
     const createDepartment = new CreateDepartment(deptRepositoryImpl);
+    const getDepartmentsWithCounts = new GetAllDepartmentsWithCounts(deptRepositoryImpl);
 
     // Get all departments
     router.get("/", async (req: Request, res: Response) => {
@@ -64,6 +66,23 @@ export default function DepartmentRouter(){
             res.status(500).json({
                 success: false,
                 message: error.message || "Failed to retrieve department"
+            });
+        }
+    });
+
+    router.get('/list/all', async (req: Request, res: Response) => {
+        try {
+            const departments = await getDepartmentsWithCounts.execute();
+            res.status(200).json({
+                success: true,
+                message: "Departments retrieved successfully",
+                data: departments,
+                count: departments.length
+            });
+        } catch (error: any) {
+            res.status(500).json({
+                success: false,
+                message: error.message || "Failed to retrieve departments"
             });
         }
     });

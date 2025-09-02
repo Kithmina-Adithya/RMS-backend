@@ -1,7 +1,8 @@
-import { Department, CreateDepartmentRequest, UpdateDepartmentRequest } from "../../models/department";
+import { Department, CreateDepartmentRequest, UpdateDepartmentRequest, DepartmentListResponse } from "../../models/department";
 
 export interface DepartmentRepository {
   findAll(): Promise<Department[]>;
+  findAllWithCounts(): Promise<DepartmentListResponse[]>;
   findById(department_id: number): Promise<Department | null>;
   update(department_id: number, data: UpdateDepartmentRequest): Promise<Department | null>;
   delete(department_id: number): Promise<boolean>;
