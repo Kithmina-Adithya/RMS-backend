@@ -15,6 +15,11 @@ import { ActivityLogRepositoryImpl } from "../../domain/repositories/activity-lo
 import { ActivityLogDataSourceImpl } from "../../data/data-sources/postgresql/activity-log-data-source";
 import { ActivityLogEntity } from "../../infrastructure/entities/activity-log-entity";
 import { ActivityLogService } from "../../domain/services/activity-log-service";
+import { EmailService } from "../../domain/services/email-service";
+import { NodemailerEmailProvider } from "../../infrastructure/services/nodemailer-email-provider"; 
+import { JobProfileRepositoryImpl } from "../../data/data-sources/postgresql/job-profile-data-source";
+import { RoleEntity } from "../../infrastructure/entities/role-entity";
+import { PostgreSQLRoleDataSource } from "../../data/data-sources/postgresql/role-data-source";
 
 export default function UserRouter() {
   const router = express.Router();
@@ -31,12 +36,20 @@ export default function UserRouter() {
   const activityLogRepositoryImpl = new ActivityLogRepositoryImpl(activityLogDataSource);
   const activityLogService = new ActivityLogService(activityLogRepositoryImpl);
 
+  const jobProfileRepository = new JobProfileRepositoryImpl();
+  const roleRepository = AppDataSource.getRepository(RoleEntity);
+  const roleDataSource = new PostgreSQLRoleDataSource(roleRepository);
+
+  // Email service setup
+  const emailProvider = new NodemailerEmailProvider();
+  const emailService = new EmailService(emailProvider, jobProfileRepository, roleDataSource);
+
   // Use cases
   // creating the objects for creating the user
-  const createUserUseCase = new CreateUser(userRepositoryImpl, activityLogService);
+  const createUserUseCase = new CreateUser(userRepositoryImpl, activityLogService, emailService);
   const getAllUsersUseCase = new GetAllUsers(userRepositoryImpl);
   const deleteUserUseCase = new DeleteUser(userRepositoryImpl);
-  const updateUserUseCase = new UpdateUser(userRepositoryImpl, activityLogService);
+  const updateUserUseCase = new UpdateUser(userRepositoryImpl, activityLogService, emailService);
   const getUserUseCase = new GetUser(userRepositoryImpl);
 
   // POST /api/users - Create a new user
