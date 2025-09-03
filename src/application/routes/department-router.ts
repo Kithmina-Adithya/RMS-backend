@@ -11,6 +11,11 @@ import { CreateDepartment } from "../../domain/use-cases/department_use_cases/cr
 import { validationMiddleware } from "../middlewares/validation.middleware";
 import { createDepartmentValidation } from "../../validations/Department";
 import { GetAllDepartmentsWithCounts } from "../../domain/use-cases/department_use_cases/get-all-list-dept";
+import { ActivityLogEntity } from "../../infrastructure/entities/activity-log-entity";
+import { ActivityLogService } from "../../domain/services/activity-log-service";
+import { ActivityLogRepositoryImpl } from "../../domain/repositories/activity-log-repository";
+import { ActivityLogDataSource } from "../../data/interfaces/activity-log-datasource";
+import { ActivityLogDataSourceImpl } from "../../data/data-sources/postgresql/activity-log-data-source";
 
 export default function DepartmentRouter(){
     const router = express.Router();
@@ -20,11 +25,17 @@ export default function DepartmentRouter(){
     const deptDataSource = new DepartmentDataSourceImpl(deptRepository);
     const deptRepositoryImpl = new DepartmentRepositoryImpl(deptDataSource);
 
+    // Activity log dependency injection
+    const activityLogRepository = AppDataSource.getRepository(ActivityLogEntity);
+    const activityLogDataSource = new ActivityLogDataSourceImpl(activityLogRepository);
+    const activityLogRepositoryImpl = new ActivityLogRepositoryImpl(activityLogDataSource);
+    const activityLogService = new ActivityLogService(activityLogRepositoryImpl);
+
     // Use Cases
     const getAllDepartments =  new GetAllDepartments(deptRepositoryImpl);
-    const updateDepartment = new UpdateDepartment(deptRepositoryImpl);
+    const updateDepartment = new UpdateDepartment(deptRepositoryImpl, activityLogService);
     const deleteDepartment = new DeleteDepartment(deptRepositoryImpl);
-    const createDepartment = new CreateDepartment(deptRepositoryImpl);
+    const createDepartment = new CreateDepartment(deptRepositoryImpl, activityLogService);
     const getDepartmentsWithCounts = new GetAllDepartmentsWithCounts(deptRepositoryImpl);
 
     // Get all departments

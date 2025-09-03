@@ -1,12 +1,16 @@
 import { FeatureRepository } from "../../interfaces/repositories/feature-repository";
 import { AssignFeaturesToUserUseCase } from "../../interfaces/use-cases/features/get-features-use-case";
 import { AssignFeaturesToUserRequest, AssignFeaturesToUserResponse } from "../../models/feature";
+import { ActivityLogService } from "../../services/activity-log-service";
+import { ACTIVITY_LOG_ACTIONS } from "../../constants/activity-log-actions";
 
 export class AssignFeaturesToUser implements AssignFeaturesToUserUseCase {
     private featureRepository: FeatureRepository;
+    private activityLogService: ActivityLogService;
 
-    constructor(featureRepository: FeatureRepository) {
+    constructor(featureRepository: FeatureRepository, activityLogService: ActivityLogService) {
         this.featureRepository = featureRepository;
+        this.activityLogService = activityLogService;
     }
 
     async execute(request: AssignFeaturesToUserRequest): Promise<AssignFeaturesToUserResponse> {
@@ -44,6 +48,9 @@ export class AssignFeaturesToUser implements AssignFeaturesToUserUseCase {
             const uniqueFeatureIds = [...new Set(request.featureIds.map(id => id.trim()))];
 
             await this.featureRepository.assignFeaturesToUser(request.userId, uniqueFeatureIds);
+
+            // add the activity logs for this
+            await this.activityLogService.logActivity(request.performedByUserId, ACTIVITY_LOG_ACTIONS.FEATURES_ASSIGNED_TO_USER, `Assigned features ${uniqueFeatureIds.join(", ")} to user ${request.userId}`);
 
             return {
                 success: true,

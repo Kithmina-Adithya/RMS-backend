@@ -33,6 +33,7 @@ export interface GetFeaturesByRoleResponse {
 export interface AssignFeaturesToRoleRequest {
     roleId: number;
     featureIds: string[];
+    performedByUserId: number;
 }
 
 export interface AssignFeaturesToRoleResponse {
@@ -65,6 +66,7 @@ export interface GetFeaturesByUserResponse {
 export interface AssignFeaturesToUserRequest {
     userId: number;
     featureIds: string[];
+    performedByUserId: number;
 }
 
 export interface AssignFeaturesToUserResponse {
@@ -75,6 +77,7 @@ export interface AssignFeaturesToUserResponse {
 export interface RemoveFeatureFromUserRequest {
     userId: number;
     featureId: string;
+    performedByUserId: number;
 }
 
 export interface RemoveFeatureFromUserResponse {

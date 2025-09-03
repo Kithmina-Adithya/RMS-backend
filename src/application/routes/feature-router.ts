@@ -96,7 +96,7 @@ export default function FeatureRouter(
     // POST /features/assign - Assign features to role
     router.post('/assign/role', async (req, res) => {
         try {
-            const { roleId, featureIds } = req.body;
+            const { roleId, featureIds, performedByUserId } = req.body;
 
             if (!roleId || !featureIds || !Array.isArray(featureIds)) {
                 return res.status(400).json({
@@ -117,7 +117,8 @@ export default function FeatureRouter(
 
             const result = await assignFeaturesUseCase.execute({
                 roleId: parsedRoleId,
-                featureIds: featureIds.map((id: any) => id.trim())
+                featureIds: featureIds.map((id: any) => id.trim()),
+                performedByUserId: performedByUserId
             });
             
             if (result.success) {
@@ -136,7 +137,7 @@ export default function FeatureRouter(
     // POST /features/assign/user - Assign custom features to user
     router.post('/assign/user', async (req, res) => {
         try {
-            const { userId, featureIds } = req.body;
+            const { userId, featureIds, performedByUserId } = req.body;
 
             if (!userId || !featureIds || !Array.isArray(featureIds)) {
                 return res.status(400).json({
@@ -155,7 +156,8 @@ export default function FeatureRouter(
 
             const result = await assignFeaturesToUserUseCase.execute({
                 userId: parsedUserId,
-                featureIds: featureIds.map((id: any) => id.trim())
+                featureIds: featureIds.map((id: any) => id.trim()),
+                performedByUserId: performedByUserId
             });
             
             if (result.success) {
@@ -176,6 +178,7 @@ export default function FeatureRouter(
         try {
             const userId = parseInt(req.params.userId);
             const featureId = req.params.featureId;
+            const performedByUserId = parseInt(req.body.performedByUserId);
             
             if (isNaN(userId)) {
                 return res.status(400).json({
@@ -193,7 +196,8 @@ export default function FeatureRouter(
 
             const result = await removeFeatureFromUserUseCase.execute({
                 userId,
-                featureId: featureId.trim()
+                featureId: featureId.trim(),
+                performedByUserId
             });
 
             if (result.success) {

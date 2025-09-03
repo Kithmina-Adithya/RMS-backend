@@ -33,14 +33,6 @@ export class UpdateUser implements UpdateUserUseCase {
             throw new Error(`User with ID ${userData.id} not found`);
         }
 
-        // Email format validation if email is being updated
-        if (userData.email) {
-            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-            if (!emailRegex.test(userData.email)) {
-                throw new Error("Invalid email format");
-            }
-        }
-
         await this.activityLogService.logUserAction(userData.performedByUserId, userData.id, ACTIVITY_LOG_ACTIONS.USER_UPDATED);
 
         return await this.userRepository.update(userData.id, userData) as User;

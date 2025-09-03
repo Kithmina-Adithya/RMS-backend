@@ -12,10 +12,12 @@ export const createUserValidation = Joi.object({
     'string.min': 'Name must be at least 2 characters long',
     'string.max': 'Name must be less than 100 characters long'
   }),
+  // email should have the @orelit.com domain
   email: Joi.string().email().required().messages({
     'string.empty': 'Email is required',
-    'string.email': 'Email must be a valid email address'
-  }),
+    'string.email': 'Email must be a valid email address',
+    'string.pattern.base': 'Email must be a valid @orelit.com email address'
+  }).pattern(/@orelit\.com$/),
   password: Joi.string().min(6).required().messages({
     'string.empty': 'Password is required',
     'string.min': 'Password must be at least 6 characters long'
@@ -45,7 +47,6 @@ export const updateUserValidation = Joi.object({
     'any.required': 'ID is required'
   }),
   name: Joi.string().min(2).max(100).optional(),
-  email: Joi.string().email().optional(),
   password: Joi.string().min(6).optional(),
   profile_picture_url: Joi.string().uri().optional(),
   is_active: Joi.boolean().optional(),

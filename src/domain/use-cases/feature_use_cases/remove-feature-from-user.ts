@@ -1,12 +1,17 @@
+import { Import } from "lucide-react";
+import { ACTIVITY_LOG_ACTIONS } from "../../constants/activity-log-actions";
 import { FeatureRepository } from "../../interfaces/repositories/feature-repository";
 import { RemoveFeatureFromUserUseCase } from "../../interfaces/use-cases/features/get-features-use-case";
 import { RemoveFeatureFromUserRequest, RemoveFeatureFromUserResponse } from "../../models/feature";
+import { ActivityLogService } from "../../services/activity-log-service";
 
 export class RemoveFeatureFromUser implements RemoveFeatureFromUserUseCase {
     private featureRepository: FeatureRepository;
+    private activityLogService: ActivityLogService;
 
-    constructor(featureRepository: FeatureRepository) {
+    constructor(featureRepository: FeatureRepository, activityLogService: ActivityLogService) {
         this.featureRepository = featureRepository;
+        this.activityLogService = activityLogService;
     }
 
     async execute(request: RemoveFeatureFromUserRequest): Promise<RemoveFeatureFromUserResponse> {
@@ -26,6 +31,9 @@ export class RemoveFeatureFromUser implements RemoveFeatureFromUserUseCase {
             }
 
             await this.featureRepository.removeFeatureFromUser(request.userId, request.featureId.trim());
+
+            // add activity logs
+            await this.activityLogService.logActivity(request.performedByUserId, ACTIVITY_LOG_ACTIONS.FEATURE_REMOVED_FROM_USER, `Removed feature ${request.featureId.trim()} from user ${request.userId}`);
 
             return {
                 success: true,

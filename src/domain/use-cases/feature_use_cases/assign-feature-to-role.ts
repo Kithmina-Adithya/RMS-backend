@@ -1,12 +1,16 @@
 import { FeatureRepository } from "../../interfaces/repositories/feature-repository";
 import { AssignFeaturesToRoleUseCase } from "../../interfaces/use-cases/features/get-features-use-case";
 import { AssignFeaturesToRoleRequest, AssignFeaturesToRoleResponse } from "../../models/feature";
+import { ActivityLogService } from "../../services/activity-log-service";
+import { ACTIVITY_LOG_ACTIONS } from "../../constants/activity-log-actions";
 
 export class AssignFeaturesToRole implements AssignFeaturesToRoleUseCase{
     private featureRepository: FeatureRepository;
+    private activityLogService: ActivityLogService;
 
-    constructor(featureRepository: FeatureRepository) {
+    constructor(featureRepository: FeatureRepository, activityLogService: ActivityLogService) {
         this.featureRepository = featureRepository;
+        this.activityLogService = activityLogService;
     }
 
     async execute(request: AssignFeaturesToRoleRequest): Promise<AssignFeaturesToRoleResponse> {
@@ -43,8 +47,11 @@ export class AssignFeaturesToRole implements AssignFeaturesToRoleUseCase{
             }
 
             const uniqueFeatureIds = [...new Set(request.featureIds.map(id => id.trim()))];
-
+                        
             await this.featureRepository.assignFeaturesToRole(request.roleId, uniqueFeatureIds);
+
+            // need to add the activity logs for this
+            await this.activityLogService.logActivity(request.performedByUserId, ACTIVITY_LOG_ACTIONS.FEATURES_ASSIGNED_TO_ROLE, `Assigned features ${uniqueFeatureIds.join(", ")} to role ${request.roleId}`);
 
             return {
                 success: true,

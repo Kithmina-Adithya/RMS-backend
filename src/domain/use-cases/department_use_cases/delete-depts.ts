@@ -17,7 +17,7 @@ export class DeleteDepartment implements DeleteDepartmentUseCase{
         if (!department) {
             throw new Error("Department not found");
         }
-
+        
         const deleted = await this.departmentRepository.delete(department_id);
         return deleted;
     }
