@@ -31,6 +31,12 @@ export class CreateUser implements CreateUserUseCase {
     }
 
     // Email format validation
+    // check the email is matching the @orelit.com domain
+    const emailDomain = userData.email.split("@")[1];
+    if (emailDomain !== "orelit.com") {
+      throw new Error("Email must be from the @orelit.com domain");
+    }
+
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(userData.email)) {
       throw new Error("Invalid email format");
