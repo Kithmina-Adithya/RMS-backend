@@ -62,9 +62,9 @@ export default class AppRoute {
     // Initialize use cases
     const getFeaturesUseCase = new GetFeaturesByRole(featureRepository);
     const getFeaturesByUserUseCase = new GetFeaturesByUser(featureRepository);
-    const assignFeaturesUseCase = new AssignFeaturesToRole(featureRepository);
-    const assignFeaturesToUserUseCase = new AssignFeaturesToUser(featureRepository);
-    const removeFeatureFromUserUseCase = new RemoveFeatureFromUser(featureRepository);
+    const assignFeaturesUseCase = new AssignFeaturesToRole(featureRepository, activityLogService);
+    const assignFeaturesToUserUseCase = new AssignFeaturesToUser(featureRepository, activityLogService);
+    const removeFeatureFromUserUseCase = new RemoveFeatureFromUser(featureRepository, activityLogService);
     const getAllFeaturesUseCase = new GetAllFeatures(featureRepository);
 
     const loginUseCase = new Login(
