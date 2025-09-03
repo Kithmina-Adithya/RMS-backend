@@ -3,14 +3,17 @@ import { UserRepository } from '../../interfaces/repositories/user-repository';
 import { CreateUserUseCase } from '../../interfaces/use-cases/user/create-user-use-case'; 
 import { ActivityLogService} from '../../services/activity-log-service';
 import { ACTIVITY_LOG_ACTIONS } from '../../constants/activity-log-actions';
+import { EmailService } from '../../services/email-service';
 
 export class CreateUser implements CreateUserUseCase {
     userRepository: UserRepository;
     activityLogService: ActivityLogService;
+    emailService: EmailService;
 
-    constructor(userRepository: UserRepository, activityLogService: ActivityLogService){
+    constructor(userRepository: UserRepository, activityLogService: ActivityLogService, emailService: EmailService){
         this.userRepository = userRepository;
         this.activityLogService = activityLogService;
+        this.emailService = emailService;
     }
 
     async execute(userData: CreateUserRequest): Promise<User> {
@@ -32,10 +35,10 @@ export class CreateUser implements CreateUserUseCase {
 
     // Email format validation
     // check the email is matching the @orelit.com domain
-    const emailDomain = userData.email.split("@")[1];
-    if (emailDomain !== "orelit.com") {
-      throw new Error("Email must be from the @orelit.com domain");
-    }
+    // const emailDomain = userData.email.split("@")[1];
+    // if (emailDomain !== "orelit.com") {
+    //   throw new Error("Email must be from the @orelit.com domain");
+    // }
 
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!emailRegex.test(userData.email)) {
@@ -44,8 +47,25 @@ export class CreateUser implements CreateUserUseCase {
     
     await this.activityLogService.logUserAction(userData.performedByUserId, userData.id, ACTIVITY_LOG_ACTIONS.USER_CREATED);
 
-    // EMAIL 
+    const createdUser = await this.userRepository.create(userData);
 
-    return await this.userRepository.create(userData);
+    // Send welcome email after successful user creation
+    try {
+        const emailSent = await this.emailService.sendWelcomeEmail(
+            userData.email,
+            userData.name,
+            userData.password
+        );
+
+        if (!emailSent) {
+            console.warn(`Failed to send welcome email to ${userData.email}`);
+        } else {
+            console.log(`Welcome email sent successfully to ${userData.email}`);
+        }
+    } catch (emailError) {
+        console.error('Error sending welcome email:', emailError);
+    }
+
+    return createdUser;
   }
 }
