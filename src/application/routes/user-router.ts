@@ -20,6 +20,9 @@ import { NodemailerEmailProvider } from "../../infrastructure/services/nodemaile
 import { JobProfileRepositoryImpl } from "../../data/data-sources/postgresql/job-profile-data-source";
 import { RoleEntity } from "../../infrastructure/entities/role-entity";
 import { PostgreSQLRoleDataSource } from "../../data/data-sources/postgresql/role-data-source";
+import { upload } from "../../infrastructure/services/multer";
+import { cloudinary } from "../../infrastructure/connection/cloudinary";
+import fs from 'fs';
 
 export default function UserRouter() {
   const router = express.Router();
@@ -205,6 +208,75 @@ export default function UserRouter() {
       });
     }
   });
-  
+
+  router.post('/:id/profileUpload', upload.single('profilePicture'), async (req: Request, res: Response) => {
+    try {
+      const userId = parseInt(req.params.id);
+
+      if (!req.file) {
+        return res.status(400).json({
+          success: false,
+          message: "No file uploaded"
+        });
+      }
+
+      // Check if user exists
+      const userExists = await userRepositoryImpl.existsById(userId);
+      if (!userExists) {
+        // Clean up uploaded file
+        if (fs.existsSync(req.file.path)) {
+          fs.unlinkSync(req.file.path);
+        }
+        return res.status(404).json({
+          success: false,
+          message: "User not found"
+        });
+      }
+
+      // Get file extension
+      const fileExtension = req.file.originalname.split('.').pop();
+      const customFileName = `user_${userId}_profile.${fileExtension}`;
+
+      // Upload to cloudinary with custom filename
+      const result = await cloudinary.uploader.upload(req.file.path, {
+        folder: 'profilePictures',
+        public_id: `profile_pictures/user_${userId}_profile`,
+        overwrite: true,
+        resource_type: "auto"
+      });
+
+      // Update user's profile_picture_url in database
+      await userRepositoryImpl.update(userId, { 
+        id: userId,
+        profile_picture_url: result.secure_url,
+        performedByUserId: userId 
+      });
+
+      // Clean up temporary file
+      if (fs.existsSync(req.file.path)) {
+        fs.unlinkSync(req.file.path);
+      }
+
+      res.status(200).json({
+        success: true,
+        message: "Profile picture uploaded and updated successfully",
+        data: {
+          url: result.secure_url,
+          public_id: result.public_id
+        }
+      });
+    } catch (error: any) {
+      // Clean up temporary file in case of error
+      if (req.file && fs.existsSync(req.file.path)) {
+        fs.unlinkSync(req.file.path);
+      }
+      
+      res.status(500).json({
+        success: false,
+        message: error.message || "Failed to upload profile picture"
+      });
+    }
+  });
+
   return router;
 }

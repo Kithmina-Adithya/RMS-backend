@@ -170,4 +170,11 @@ export class PostgreSQLUserDataSource implements UserDataSource {
     const count = await this.userRepository.count({ where: { id } });
     return count > 0;
   }
+
+  async updateProfilePicture(id: number, profilePictureUrl: string): Promise<boolean> {
+    const result = await this.userRepository.update(id, { 
+      profile_picture_url: profilePictureUrl 
+    });
+    return (result.affected ?? 0) > 0;
+  }
 }

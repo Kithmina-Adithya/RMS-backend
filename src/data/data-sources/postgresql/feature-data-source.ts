@@ -141,11 +141,8 @@ export class FeatureDataSourceImpl implements FeatureDataSource {
             throw new Error('Some features not found');
         }
 
-        // Add new features to existing ones (avoid duplicates)
-        const existingFeatureIds = user.customFeatures?.map(f => f.feature_id) || [];
-        const newFeatures = features.filter(f => !existingFeatureIds.includes(f.feature_id));
-        
-        user.customFeatures = [...(user.customFeatures || []), ...newFeatures];
+        // set custom features replace existing ones
+        user.customFeatures = features;
         await this.userRepository.save(user);
     }
 
