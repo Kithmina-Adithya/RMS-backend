@@ -19,6 +19,7 @@ export class ActivityLogService {
             const activityLog = new ActivityLogEntity();
             activityLog.userId = userId;
             activityLog.action = actionString;
+            console.log('Logging activity:', activityLog);
 
             await this.activityLogRepository.createActivityLog(activityLog);
         } catch (error) {

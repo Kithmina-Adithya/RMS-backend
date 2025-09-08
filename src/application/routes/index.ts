@@ -59,14 +59,7 @@ export default class AppRoute {
     const featureDataSource = new FeatureDataSourceImpl();
     const featureRepository = new FeatureRepositoryImpl(featureDataSource);
 
-    // Initialize use cases
-    const getFeaturesUseCase = new GetFeaturesByRole(featureRepository);
-    const getFeaturesByUserUseCase = new GetFeaturesByUser(featureRepository);
-    const assignFeaturesUseCase = new AssignFeaturesToRole(featureRepository, activityLogService);
-    const assignFeaturesToUserUseCase = new AssignFeaturesToUser(featureRepository, activityLogService);
-    const removeFeatureFromUserUseCase = new RemoveFeatureFromUser(featureRepository, activityLogService);
-    const getAllFeaturesUseCase = new GetAllFeatures(featureRepository);
-
+  
     const loginUseCase = new Login(
       authRepository,
       process.env.JWT_SECRET || 'your-secrey-key',
@@ -84,14 +77,7 @@ export default class AppRoute {
     // Protected Routes
     const userRouter = UserRouter();
     const roleRouter = RoleRouter();
-    const featureRouter = FeatureRouter(
-      getFeaturesUseCase,
-      getFeaturesByUserUseCase,
-      assignFeaturesUseCase,
-      assignFeaturesToUserUseCase,
-      removeFeatureFromUserUseCase,
-      getAllFeaturesUseCase
-    );
+    const featureRouter = FeatureRouter();
     const jobProfileRouter = JobProfileRouter();
     const departmentRouter = DepartmentRouter();
 

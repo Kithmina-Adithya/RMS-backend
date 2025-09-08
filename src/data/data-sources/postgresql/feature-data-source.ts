@@ -84,6 +84,20 @@ export class FeatureDataSourceImpl implements FeatureDataSource {
         ));
     }
 
+    async getFeaturesByIds(featureIds: string[]): Promise<Feature[]> {
+        const features = await this.featureRepository.find({
+            where: { feature_id: In(featureIds), is_active: true }
+        });
+
+        return features.map(feature => new Feature(
+            feature.feature_id,
+            feature.feature_name,
+            feature.is_active,
+            feature.createdAt,
+            feature.updatedAt
+        ));
+    }
+
     async createFeature(feature: Omit<Feature, 'feature_id' | 'createdAt' | 'updatedAt'>): Promise<Feature> {
         const newFeature = this.featureRepository.create({
             feature_name: feature.feature_name,
@@ -141,11 +155,8 @@ export class FeatureDataSourceImpl implements FeatureDataSource {
             throw new Error('Some features not found');
         }
 
-        // Add new features to existing ones (avoid duplicates)
-        const existingFeatureIds = user.customFeatures?.map(f => f.feature_id) || [];
-        const newFeatures = features.filter(f => !existingFeatureIds.includes(f.feature_id));
-        
-        user.customFeatures = [...(user.customFeatures || []), ...newFeatures];
+        // set custom features replace existing ones
+        user.customFeatures = features;
         await this.userRepository.save(user);
     }
 
