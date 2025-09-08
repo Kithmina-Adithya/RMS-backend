@@ -5,7 +5,7 @@ export const createUserValidation = Joi.object({
     'number.base': 'ID must be a number',
     'number.integer': 'ID must be an integer',
     'number.positive': 'ID must be positive',
-    'any.required': 'ID is required'
+    'any.required': 'Some thing is required'
   }),
   name: Joi.string().min(2).max(100).required().messages({
     'string.empty': 'Name is required',

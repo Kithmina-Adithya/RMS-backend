@@ -7,4 +7,5 @@ export interface UserDataSource {
     deleteOne(id: number): Promise<boolean>;
     update(id: number, userData: UpdateUserRequest): Promise<User>;
     existsById(id: number): Promise<boolean>; 
+    existsByEmail(email: string): Promise<boolean>;
 }

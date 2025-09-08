@@ -33,6 +33,12 @@ export class CreateUser implements CreateUserUseCase {
       throw new Error(`User with ID ${userData.id} already exists`);
     }
 
+    // Check if email already exists
+    const existingEmail = await this.userRepository.existsByEmail(userData.email);
+    if (existingEmail) {
+      throw new Error(`User with email ${userData.email} already exists`);
+    }
+
     // Email format validation
     // check the email is matching the @orelit.com domain
     // const emailDomain = userData.email.split("@")[1];

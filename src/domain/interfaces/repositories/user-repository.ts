@@ -7,4 +7,5 @@ export interface UserRepository {
   delete(id: number): Promise<boolean>;
   update(id: number, userData: UpdateUserRequest): Promise<User | null>;
   existsById(id: number): Promise<boolean>;
+  existsByEmail(email: string): Promise<boolean>;
 }
