@@ -26,7 +26,7 @@ export class AssignFeaturesToRole implements AssignFeaturesToRoleUseCase{
             if (!request.featureIds || !Array.isArray(request.featureIds) || request.featureIds.length === 0) {
                 return {
                     success: false,
-                    message: 'At least one feature ID is required'
+                    message: 'At least one feature is required'
                 };
             }
 

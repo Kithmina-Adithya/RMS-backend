@@ -170,4 +170,9 @@ export class PostgreSQLUserDataSource implements UserDataSource {
     const count = await this.userRepository.count({ where: { id } });
     return count > 0;
   }
+
+  async existsByEmail(email: string): Promise<boolean> {
+    const count = await this.userRepository.count({ where: { email } });
+    return count > 0;
+  }
 }

@@ -23,12 +23,13 @@ export class AssignFeaturesToUser implements AssignFeaturesToUserUseCase {
                 };
             }
 
-            if (!request.featureIds || !Array.isArray(request.featureIds) || request.featureIds.length === 0) {
-                return {
-                    success: false,
-                    message: 'At least one feature ID is required'
-                };
-            }
+            // custom features can be an empty array to remove all features from the user
+            // if (!request.featureIds || !Array.isArray(request.featureIds) || request.featureIds.length === 0) {
+            //     return {
+            //         success: false,
+            //         message: 'At least one feature is required'
+            //     };
+            // }
 
             // Validate all feature IDs are non-empty strings
             const invalidFeatureIds = request.featureIds.filter(id => {
