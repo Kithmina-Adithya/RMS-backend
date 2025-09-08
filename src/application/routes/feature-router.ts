@@ -8,17 +8,46 @@ import { GetAllFeatures } from "../../domain/use-cases/feature_use_cases/get-all
 import { GetFeaturesByUser } from "../../domain/use-cases/feature_use_cases/get-features-by-user";
 import { AssignFeaturesToUser } from "../../domain/use-cases/feature_use_cases/assign-features-to-user";
 import { RemoveFeatureFromUser } from "../../domain/use-cases/feature_use_cases/remove-feature-from-user";
+import { NodemailerEmailProvider } from "../../infrastructure/services/nodemailer-email-provider";
+import { FeatureEmailService } from "../../domain/services/feature-email-service";
+import { AppDataSource } from "../../infrastructure/connection/datasource";
+import { ActivityLogEntity } from "../../infrastructure/entities/activity-log-entity";
+import { ActivityLogService } from "../../domain/services/activity-log-service";
+import { ActivityLogRepositoryImpl } from "../../domain/repositories/activity-log-repository";
+import { ActivityLogDataSourceImpl } from "../../data/data-sources/postgresql/activity-log-data-source";
+import { UserEntity } from "../../infrastructure/entities/user-entity";
+import { PostgreSQLUserDataSource } from "../../data/data-sources/postgresql/user-data-source";
+import { UserRepositoryImpl } from "../../domain/repositories/user-repository";
 
-
-export default function FeatureRouter(
-    getFeaturesUseCase: GetFeaturesByRole,
-    getFeaturesByUserUseCase: GetFeaturesByUser,
-    assignFeaturesUseCase: AssignFeaturesToRole,
-    assignFeaturesToUserUseCase: AssignFeaturesToUser,
-    removeFeatureFromUserUseCase: RemoveFeatureFromUser,
-    getAllFeaturesUseCase: GetAllFeatures
-): Router {
+export default function FeatureRouter() {
     const router = express.Router();
+
+    // Initialize feature dependencies
+    const featureDataSource = new FeatureDataSourceImpl();
+    const featureRepository = new FeatureRepositoryImpl(featureDataSource);
+
+    // Initialize email service dependencies
+    const emailProvider = new NodemailerEmailProvider();
+    const featureEmailService = new FeatureEmailService(emailProvider);
+
+    // Initialize activity log dependencies
+    const activityLogRepository = AppDataSource.getRepository(ActivityLogEntity);
+    const activityLogDataSource = new ActivityLogDataSourceImpl(activityLogRepository);
+    const activityLogRepositoryImpl = new ActivityLogRepositoryImpl(activityLogDataSource);
+    const activityLogService = new ActivityLogService(activityLogRepositoryImpl);
+
+    // Initialize user dependencies
+    const userRepository = AppDataSource.getRepository(UserEntity);
+    const userDataSource = new PostgreSQLUserDataSource(userRepository);
+    const userRepositoryImpl = new UserRepositoryImpl(userDataSource);
+
+    // Initialize use cases
+    const getFeaturesUseCase = new GetFeaturesByRole(featureRepository);
+    const getFeaturesByUserUseCase = new GetFeaturesByUser(featureRepository);
+    const assignFeaturesUseCase = new AssignFeaturesToRole(featureRepository, activityLogService);
+    const assignFeaturesToUserUseCase = new AssignFeaturesToUser(featureRepository, activityLogService, featureEmailService, userRepositoryImpl);
+    const removeFeatureFromUserUseCase = new RemoveFeatureFromUser(featureRepository, activityLogService);
+    const getAllFeaturesUseCase = new GetAllFeatures(featureRepository);
 
     // GET /features - Get all features
     // should change to '/'

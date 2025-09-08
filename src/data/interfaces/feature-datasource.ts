@@ -4,6 +4,7 @@ export interface FeatureDataSource{
     getFeaturesByRoleId(roleId: number): Promise<Feature[]>;
     getFeaturesByUserId(userId: number): Promise<Feature[]>;
     getAllFeatures(): Promise<Feature[]>;
+    getFeaturesByIds(featureIds: string[]): Promise<Feature[]>;
     findById(featureId: string): Promise<Feature | null>;
 
     createFeature(feature: Omit<Feature, 'feature_id' | 'createdAt' | 'updatedAt'>): Promise<Feature>;

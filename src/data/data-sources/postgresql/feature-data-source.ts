@@ -84,6 +84,20 @@ export class FeatureDataSourceImpl implements FeatureDataSource {
         ));
     }
 
+    async getFeaturesByIds(featureIds: string[]): Promise<Feature[]> {
+        const features = await this.featureRepository.find({
+            where: { feature_id: In(featureIds), is_active: true }
+        });
+
+        return features.map(feature => new Feature(
+            feature.feature_id,
+            feature.feature_name,
+            feature.is_active,
+            feature.createdAt,
+            feature.updatedAt
+        ));
+    }
+
     async createFeature(feature: Omit<Feature, 'feature_id' | 'createdAt' | 'updatedAt'>): Promise<Feature> {
         const newFeature = this.featureRepository.create({
             feature_name: feature.feature_name,
