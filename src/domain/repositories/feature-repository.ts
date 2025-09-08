@@ -21,6 +21,10 @@ export class FeatureRepositoryImpl implements FeatureRepository {
         return await this.featureDataSource.getAllFeatures();
     }
 
+    async getFeaturesByIds(featureIds: string[]): Promise<Feature[]> {
+        return await this.featureDataSource.getFeaturesByIds(featureIds);
+    }
+
     async createFeature(feature: Omit<Feature, 'feature_id' | 'createdAt' | 'updatedAt'>): Promise<Feature> {
         return await this.featureDataSource.createFeature(feature);
     }
