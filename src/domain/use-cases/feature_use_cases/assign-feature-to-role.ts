@@ -23,12 +23,13 @@ export class AssignFeaturesToRole implements AssignFeaturesToRoleUseCase{
                 };
             }
 
-            if (!request.featureIds || !Array.isArray(request.featureIds) || request.featureIds.length === 0) {
-                return {
-                    success: false,
-                    message: 'At least one feature is required'
-                };
-            }
+            // features can be an empty array to remove all features from a role
+            // if (!request.featureIds || !Array.isArray(request.featureIds) || request.featureIds.length === 0) {
+            //     return {
+            //         success: false,
+            //         message: 'At least one feature is required'
+            //     };
+            // }
 
             // Validate all feature IDs are non-empty strings and follow expected format
             const invalidFeatureIds = request.featureIds.filter(id => {
