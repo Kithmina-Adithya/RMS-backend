@@ -2,7 +2,6 @@ import { Repository } from "typeorm";
 import { DepartmentEntity } from "../../../infrastructure/entities/department-entity";
 import { DepartmentDataSource } from "../../interfaces/department-datasource";
 import { Department, CreateDepartmentRequest, DepartmentResponse, DepartmentListResponse } from "../../../domain/models/department";
-import { AppDataSource } from "../../../infrastructure/connection/datasource";
 
 export class DepartmentDataSourceImpl implements DepartmentDataSource {
     private departmentRepository: Repository<DepartmentEntity>;
@@ -108,9 +107,16 @@ export class DepartmentDataSourceImpl implements DepartmentDataSource {
     }
 
     async update(department_id: number, department: Partial<Department>): Promise<DepartmentResponse | null> {
-        // If department_head_id is being updated, validate that the user exists
-        if (department.department_head_id !== undefined) {
-            if (department.department_head_id !== null) {
+        // Prepare the update data
+        const updateData: Partial<DepartmentEntity> = {};
+
+        // Handle department_head_id updates (including removal)
+        if ('department_head_id' in department) {
+            if (department.department_head_id === null || department.department_head_id === undefined) {
+                // Explicitly removing department head - set to null
+                updateData.department_head_id = null;
+            } else {
+                // Setting a new department head - validate the user exists
                 const userExists = await this.departmentRepository.manager
                     .getRepository('UserEntity')
                     .findOne({ where: { id: department.department_head_id } });
@@ -118,10 +124,21 @@ export class DepartmentDataSourceImpl implements DepartmentDataSource {
                 if (!userExists) {
                     throw new Error("Invalid department head user ID");
                 }
+                updateData.department_head_id = department.department_head_id;
             }
         }
 
-        await this.departmentRepository.update(department_id, department);
+        // Handle other fields
+        if ('department_name' in department) {
+            updateData.department_name = department.department_name;
+        }
+        if ('is_active' in department) {
+            updateData.is_active = department.is_active;
+        }
+
+        // Perform the update with explicit data
+        await this.departmentRepository.update(department_id, updateData);
+        
         const updatedEntity = await this.departmentRepository.findOne({
             where: { department_id: department_id },
             relations: ['departmentHead']
@@ -153,5 +170,21 @@ export class DepartmentDataSourceImpl implements DepartmentDataSource {
             users_count: usersCount || 0,
             is_active: entity.is_active
         };
+    }
+
+    async findByDepartmentHeadId(department_head_id: number): Promise<DepartmentResponse | null> {
+        const department = await this.departmentRepository.findOne({
+            where: { department_head_id: department_head_id },
+            relations: ['departmentHead']
+        });
+        return department ? this.mapToResponse(department) : null;
+    }
+
+    async findByName(department_name: string): Promise<DepartmentResponse | null> {
+        const department = await this.departmentRepository.findOne({
+            where: { department_name: department_name },
+            relations: ['departmentHead']
+        });
+        return department ? this.mapToResponse(department) : null;
     }
 }

@@ -3,14 +3,20 @@ import { CreateDepartmentUseCase } from "../../interfaces/use-cases/department/c
 import { DepartmentRepository } from "../../interfaces/repositories/department-repository";
 import { ACTIVITY_LOG_ACTIONS } from "../../constants/activity-log-actions";
 import { ActivityLogService } from "../../services/activity-log-service";
+import { UserRepository } from "../../interfaces/repositories/user-repository";
+import { DepartmentEmailService } from "../../services/department-email-service";
 
 export class CreateDepartment implements CreateDepartmentUseCase{
     departmentRepository: DepartmentRepository;
     activityLogService: ActivityLogService;
+    userRepository: UserRepository;
+    departmentEmailService: DepartmentEmailService;    
 
-    constructor( departmentRepository: DepartmentRepository, activityLogService: ActivityLogService) {
+    constructor(departmentRepository: DepartmentRepository, activityLogService: ActivityLogService, userRepository: UserRepository, departmentEmailService: DepartmentEmailService) {
         this.departmentRepository = departmentRepository;
         this.activityLogService = activityLogService;
+        this.userRepository = userRepository;
+        this.departmentEmailService = departmentEmailService;
     }
 
     async execute(deptData: CreateDepartmentRequest): Promise<Department> {
@@ -20,6 +26,30 @@ export class CreateDepartment implements CreateDepartmentUseCase{
         }
 
         // find any exiting department in the database
+        const existingDept = await this.departmentRepository.findByName(deptData.department_name);
+        if(existingDept){
+            throw new Error("Department with this name already exists");
+        }
+
+        // if the department head is being assigned, ensure the head is not already heading another department
+        if(deptData.department_head_id){
+            const existingDeptWithHead = await this.departmentRepository.findByDepartmentHeadId(deptData.department_head_id);
+            if(existingDeptWithHead){
+                throw new Error("Department head is already heading another department");
+            }   
+        }
+
+        // Send the email for the user assigned as the department head
+        if (deptData.department_head_id) {
+            try {
+                const headUser = await this.userRepository.findById(deptData.department_head_id);
+                if (headUser) {
+                    await this.departmentEmailService.sendDepartmentHeadAssignmentEmail(headUser.email, deptData.department_name);
+                }
+            } catch (emailError) {
+                console.error('Error sending assignment email:', emailError);
+            }
+        }
 
         // activity logs
         // add the details with the department name for the details argument

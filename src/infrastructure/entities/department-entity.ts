@@ -14,7 +14,7 @@ export class DepartmentEntity {
   is_active!: boolean;
 
   @Column({ type: "integer", nullable: true })
-  department_head_id?: number;
+  department_head_id?: number | null;
 
   @CreateDateColumn()
   created_at!: Date;

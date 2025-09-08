@@ -2,7 +2,7 @@ export interface Department {
   department_id: number;
   department_name: string;
   is_active: boolean;
-  department_head_id?: number;
+  department_head_id?: number | null;
   created_at?: Date;
   updated_at?: Date;
 }
@@ -18,7 +18,7 @@ export interface DepartmentResponse {
   department_id: number;
   department_name: string;
   is_active: boolean;
-  department_head_id?: number;
+  department_head_id?: number | null;
   department_head_name?: string;
 }
 
@@ -35,6 +35,6 @@ export interface UpdateDepartmentRequest {
   department_id: number;
   department_name?: string;
   is_active?: boolean;
-  department_head_id?: number;
+  department_head_id?: number | null;
   performedByUserId: number;
 }

@@ -28,4 +28,12 @@ export class DepartmentRepositoryImpl implements DepartmentRepository {
   async findAllWithCounts(): Promise<DepartmentListResponse[]> {
     return this.dataSource.findAllWithCounts();
   }
+
+  async findByDepartmentHeadId(department_head_id: number): Promise<Department | null> {
+    return this.dataSource.findByDepartmentHeadId(department_head_id);
+  }
+
+  async findByName(department_name: string): Promise<Department | null> {
+    return this.dataSource.findByName(department_name);
+  }
 }

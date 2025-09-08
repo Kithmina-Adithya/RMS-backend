@@ -16,6 +16,11 @@ import { ActivityLogService } from "../../domain/services/activity-log-service";
 import { ActivityLogRepositoryImpl } from "../../domain/repositories/activity-log-repository";
 import { ActivityLogDataSource } from "../../data/interfaces/activity-log-datasource";
 import { ActivityLogDataSourceImpl } from "../../data/data-sources/postgresql/activity-log-data-source";
+import { NodemailerEmailProvider } from "../../infrastructure/services/nodemailer-email-provider";
+import { DepartmentEmailService } from "../../domain/services/department-email-service";
+import { UserEntity } from "../../infrastructure/entities/user-entity";
+import { PostgreSQLUserDataSource } from "../../data/data-sources/postgresql/user-data-source";
+import { UserRepositoryImpl } from "../../domain/repositories/user-repository";
 
 export default function DepartmentRouter(){
     const router = express.Router();
@@ -31,11 +36,20 @@ export default function DepartmentRouter(){
     const activityLogRepositoryImpl = new ActivityLogRepositoryImpl(activityLogDataSource);
     const activityLogService = new ActivityLogService(activityLogRepositoryImpl);
 
+    // Email service dependency injection
+    const emailProvider = new NodemailerEmailProvider();
+    const emailService = new DepartmentEmailService(emailProvider);
+
+    // User injection
+    const userRepository = AppDataSource.getRepository(UserEntity);
+    const userDataSource = new PostgreSQLUserDataSource(userRepository);
+    const userRepositoryImpl = new UserRepositoryImpl(userDataSource);
+
     // Use Cases
     const getAllDepartments =  new GetAllDepartments(deptRepositoryImpl);
-    const updateDepartment = new UpdateDepartment(deptRepositoryImpl, activityLogService);
+    const updateDepartment = new UpdateDepartment(deptRepositoryImpl, activityLogService, emailService, userRepositoryImpl);
     const deleteDepartment = new DeleteDepartment(deptRepositoryImpl);
-    const createDepartment = new CreateDepartment(deptRepositoryImpl, activityLogService);
+    const createDepartment = new CreateDepartment(deptRepositoryImpl, activityLogService, userRepositoryImpl, emailService);
     const getDepartmentsWithCounts = new GetAllDepartmentsWithCounts(deptRepositoryImpl);
 
     // Get all departments
