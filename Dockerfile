@@ -1,37 +1,53 @@
-FROM node:lts as builder
+# =========================
+# Stage 1: Build (with devDependencies for TypeScript)
+# =========================
+FROM node:lts AS builder
 
-# Create app directory
 WORKDIR /usr/src/app
 
-# Install app dependencies
+# Copy package files
 COPY package*.json ./
 
-RUN npm ci
+# Install all dependencies (including devDependencies)
+RUN npm install
 
+# Copy source files
 COPY . .
 
+# Build TypeScript to JS
 RUN npm run build
 
+# =========================
+# Stage 2: Production image
+# =========================
 FROM node:lts-slim
 
-ARG NODE_ENV
-ARG PORT
-
-ENV NODE_ENV=$NODE_ENV
-ENV PORT=$PORT
-
-USER node
-
-# Create app directory
+# Set working directory
 WORKDIR /usr/src/app
 
-# Install app dependencies
+# Copy only production dependencies
 COPY package*.json ./
-
 RUN npm ci --production
 
+# Copy compiled JS from builder stage
 COPY --from=builder /usr/src/app/build ./build
 
+# Copy compiled migrations (assuming they are compiled to build folder)
+COPY --from=builder /usr/src/app/build/infrastructure/database/migrations ./build/infrastructure/database/migrations
+
+# Copy DataSource file (compiled JS)
+COPY --from=builder /usr/src/app/build/infrastructure/connection/datasource.js ./build/infrastructure/connection/datasource.js
+
+# Create uploads folder with correct permissions
+RUN mkdir -p /usr/src/app/build/uploads && chown -R node:node /usr/src/app/build/uploads
+
+# Switch to non-root user
+USER node
+
+# Expose port
+ARG PORT=4001
+ENV PORT=$PORT
 EXPOSE ${PORT}
 
-CMD [ "node", "build/main.js" ]
+# Run migrations automatically, then start the server
+CMD ["sh", "-c", "npx typeorm-ts-node-commonjs migration:run -d build/infrastructure/connection/datasource.js && node build/main.js"]
