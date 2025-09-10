@@ -2,9 +2,9 @@ name: Backend CI
 
 on:
   push:
-    branches: [ "main" ]
+    branches: [ "development" ]
   pull_request:
-    branches: [ "main" ]
+    branches: [ "development" ]
 
 jobs:
   build:
@@ -12,7 +12,7 @@ jobs:
 
     services:
       postgres-db:
-        image: postgres:14
+        image: postgres:15
         env:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: ${{ secrets.DATABASE_PASSWORD }}
@@ -31,7 +31,9 @@ jobs:
       PORT: 4001
       LOG_LEVEL: info
       API_VERSION_PREFIX_V1: api/v1
-      DB_HOST: localhost
+      
+      # 👇 Use service name for DB inside CI
+      DB_HOST: postgres-db
       DB_PORT: 5432
       DATABASE_NAME: orel_rms
       DATABASE_USER: postgres
@@ -68,7 +70,7 @@ jobs:
       - name: Run migrations
         run: npm run migration:run
 
-      # Future: when you add tests
+      # Uncomment when you add tests
       # - name: Run tests
       #   run: npm test
 
