@@ -1,4 +1,5 @@
 import { ErrorCodes } from "../../config/error.codes";
+import { ErrorHttpStatusCode } from "../../config/error.http.status.codes";
 import { ErrorMessages } from "../../config/error.messages";
 import { ErrorTypes } from "../../config/error.types";
 import { BadRequestError } from "../../utils/Errors";
@@ -35,7 +36,7 @@ export const validateBody = (schema:any) => (req:any, res:any, next:any) => {
   export const validationMiddleware = (schema: any) => (req: Request, res: Response, next: NextFunction) => {
       const { error } = schema.validate(req.body);
       if (error) {
-          return res.status(400).json({
+          return res.status(ErrorHttpStatusCode.UNAUTHORIZED).json({
               success: false,
               message: error.details[0].message
           });

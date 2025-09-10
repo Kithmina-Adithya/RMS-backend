@@ -23,8 +23,8 @@ export default function AuthRouter(loginUseCase: LoginUseCase): Router {
       // Validate request body
       const { error, value } = loginSchema.validate(req.body);
       if (error) {
-        res.status(ErrorHttpStatusCode.BAD_REQUEST).json({
-          status: ErrorHttpStatusCode.BAD_REQUEST,
+        res.status(ErrorHttpStatusCode.UNAUTHORIZED).json({
+          status: ErrorHttpStatusCode.UNAUTHORIZED,
           message: ErrorMessages.E15,
           errors: error.details.map(detail => detail.message)
         });
