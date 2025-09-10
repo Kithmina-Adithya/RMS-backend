@@ -4,6 +4,10 @@ import { ActivityLogService } from "../../services/activity-log-service";
 import { ACTIVITY_LOG_ACTIONS } from "../../constants/activity-log-actions";
 import { UpdateUserUseCase } from "../../interfaces/use-cases/user/update-user-use-case";
 import { EmailService } from "../../services/email-service";
+import { ErrorMessages } from "../../../config/error.messages";
+import { BadRequestError, NotFoundError } from "../../../utils/Errors";
+import { ErrorCodes } from "../../../config/error.codes";
+import { ErrorTypes } from "../../../config/error.types";
 
 export class UpdateUser implements UpdateUserUseCase {
     userRepository: UserRepository;
@@ -23,18 +27,33 @@ export class UpdateUser implements UpdateUserUseCase {
     async execute(userData: UpdateUserRequest): Promise<User> {
         // Basic validation
         if (!userData.id) {
-            throw new Error("User ID is required");
+            throw new BadRequestError(
+                ErrorCodes.E9,
+                ErrorMessages.E9,
+                true,
+                ErrorTypes.DATA
+            );
         }
 
         // Validate ID format
         if (userData.id <= 0 || !Number.isInteger(userData.id)) {
-            throw new Error("ID must be a positive integer");
+            throw new BadRequestError(
+                ErrorCodes.E12,
+                ErrorMessages.E12,
+                true,
+                ErrorTypes.DATA
+            );
         }
 
         // Check if user exists
         const existingUser = await this.userRepository.findById(userData.id);
         if (!existingUser) {
-            throw new Error(`User with ID ${userData.id} not found`);
+            throw new NotFoundError(
+                ErrorCodes.E11,
+                `User with ID ${userData.id} not found`,
+                true,
+                ErrorTypes.DATA
+            );
         }
 
         await this.activityLogService.logUserAction(userData.performedByUserId, userData.id, ACTIVITY_LOG_ACTIONS.USER_UPDATED);

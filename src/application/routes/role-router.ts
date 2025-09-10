@@ -7,6 +7,7 @@ import { RoleEntity } from '../../infrastructure/entities/role-entity';
 import { AppDataSource } from '../../infrastructure/connection/datasource';
 import { SuccessHttpStatusCode } from '../../config/success.http.status.codes';
 import successCodes from '../../config/success.codes';
+import { ErrorHttpStatusCode } from '../../config/error.http.status.codes';
 
 export default function RoleRouter() {
     const router = express.Router();
@@ -25,14 +26,14 @@ export default function RoleRouter() {
         try {
       const roles = await getAllRolesUseCase.execute();
       res.status(SuccessHttpStatusCode.OK).json({
-        code: SuccessHttpStatusCode.OK,
+        status: SuccessHttpStatusCode.OK,
         message: successCodes.SUCCESSFULLY_DATA_RETRIVED,
         data: roles,
         count: roles.length
       });
     } catch (error: any) {
-      res.status(SuccessHttpStatusCode.INTERNAL_SERVER_ERROR).json({
-        code: SuccessHttpStatusCode.INTERNAL_SERVER_ERROR,
+      res.status(ErrorHttpStatusCode.INTERNAL_SERVER_ERROR).json({
+        status: ErrorHttpStatusCode.INTERNAL_SERVER_ERROR,
         message: error.message || successCodes.FAILD_TO_RETRIVE_DATA
       });
     }
@@ -45,14 +46,14 @@ export default function RoleRouter() {
         const activeRoles = allRoles.filter(role => role.is_active);
 
         res.status(SuccessHttpStatusCode.OK).json({
-            code: SuccessHttpStatusCode.OK,
+            status: SuccessHttpStatusCode.OK,
             message: successCodes.SUCCESSFULLY_DATA_RETRIVED,
             data: activeRoles,
             count: activeRoles.length
         });
         } catch (error: any) {
-        res.status(SuccessHttpStatusCode.INTERNAL_SERVER_ERROR).json({
-            code: SuccessHttpStatusCode.INTERNAL_SERVER_ERROR,
+        res.status(ErrorHttpStatusCode.INTERNAL_SERVER_ERROR).json({
+            status: ErrorHttpStatusCode.INTERNAL_SERVER_ERROR,
             message: error.message || successCodes.FAILD_TO_RETRIVE_DATA
         });
         }

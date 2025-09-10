@@ -23,6 +23,7 @@ import { PostgreSQLUserDataSource } from "../../data/data-sources/postgresql/use
 import { UserRepositoryImpl } from "../../domain/repositories/user-repository";
 import { SuccessHttpStatusCode } from "../../config/success.http.status.codes";
 import successCodes from "../../config/success.codes";
+import { ErrorHttpStatusCode } from "../../config/error.http.status.codes";
 
 export default function DepartmentRouter(){
     const router = express.Router();
@@ -59,14 +60,14 @@ export default function DepartmentRouter(){
         try {
             const departments = await getAllDepartments.execute();
             res.status(SuccessHttpStatusCode.OK).json({
-                code: SuccessHttpStatusCode.OK,
+                status: SuccessHttpStatusCode.OK,
                 message: successCodes.SUCCESSFULLY_DATA_RETRIVED,
                 data: departments,
                 count: departments.length
             });
         } catch (error: any) {
-            res.status(SuccessHttpStatusCode.INTERNAL_SERVER_ERROR).json({
-                code: SuccessHttpStatusCode.INTERNAL_SERVER_ERROR,
+            res.status(ErrorHttpStatusCode.INTERNAL_SERVER_ERROR).json({
+                status: ErrorHttpStatusCode.INTERNAL_SERVER_ERROR,
                 message: error.message || successCodes.FAILD_TO_RETRIVE_DATA
             });
         }
@@ -79,19 +80,19 @@ export default function DepartmentRouter(){
             const department = await getAllDepartments.executeById(department_id);
             if (department) {
                 res.status(SuccessHttpStatusCode.OK).json({
-                    code: SuccessHttpStatusCode.OK,
+                    status: SuccessHttpStatusCode.OK,
                     message: successCodes.SUCCESSFULLY_DATA_RETRIVED,
                     data: department
                 });
             } else {
-                res.status(SuccessHttpStatusCode.NOT_FOUND).json({
-                    code: SuccessHttpStatusCode.NOT_FOUND,
+                res.status(ErrorHttpStatusCode.NOT_FOUND).json({
+                    status: ErrorHttpStatusCode.NOT_FOUND,
                     message: successCodes.NOT_FOUND
                 });
             }
         } catch (error: any) {
-            res.status(SuccessHttpStatusCode.INTERNAL_SERVER_ERROR).json({
-                code: SuccessHttpStatusCode.INTERNAL_SERVER_ERROR,
+            res.status(ErrorHttpStatusCode.INTERNAL_SERVER_ERROR).json({
+                status: ErrorHttpStatusCode.INTERNAL_SERVER_ERROR,
                 message: error.message || successCodes.FAILD_TO_RETRIVE_DATA
             });
         }
@@ -101,14 +102,14 @@ export default function DepartmentRouter(){
         try {
             const departments = await getDepartmentsWithCounts.execute();
             res.status(SuccessHttpStatusCode.OK).json({
-                code: SuccessHttpStatusCode.OK,
+                status: SuccessHttpStatusCode.OK,
                 message: successCodes.SUCCESSFULLY_DATA_RETRIVED,
                 data: departments,
                 count: departments.length
             });
         } catch (error: any) {
-            res.status(SuccessHttpStatusCode.INTERNAL_SERVER_ERROR).json({
-                code: SuccessHttpStatusCode.INTERNAL_SERVER_ERROR,
+            res.status(ErrorHttpStatusCode.INTERNAL_SERVER_ERROR).json({
+                status: ErrorHttpStatusCode.INTERNAL_SERVER_ERROR,
                 message: error.message || successCodes.FAILD_TO_RETRIVE_DATA
             });
         }
@@ -121,19 +122,19 @@ export default function DepartmentRouter(){
 
             if (updatedDepartment) {
                 res.status(SuccessHttpStatusCode.OK).json({
-                    code: SuccessHttpStatusCode.OK,
+                    status: SuccessHttpStatusCode.OK,
                     message: successCodes.SUCCESSFULLY_DATA_UPDATED,
                     data: updatedDepartment
                 });
             } else {
-                res.status(SuccessHttpStatusCode.NOT_FOUND).json({
-                    code: SuccessHttpStatusCode.NOT_FOUND,
+                res.status(ErrorHttpStatusCode.NOT_FOUND).json({
+                    status: ErrorHttpStatusCode.NOT_FOUND,
                     message: successCodes.NOT_FOUND
                 });
             }
         } catch (error: any) {
-            res.status(SuccessHttpStatusCode.INTERNAL_SERVER_ERROR).json({
-                code: SuccessHttpStatusCode.INTERNAL_SERVER_ERROR,
+            res.status(ErrorHttpStatusCode.INTERNAL_SERVER_ERROR).json({
+                status: ErrorHttpStatusCode.INTERNAL_SERVER_ERROR,
                 message: error.message || successCodes.FAILD_TO_RETRIVE_DATA
             });
         }
@@ -149,19 +150,19 @@ export default function DepartmentRouter(){
             const result = await deleteDepartment.execute(department_id);
             if (result) {
                 res.status(SuccessHttpStatusCode.OK).json({
-                    code: SuccessHttpStatusCode.OK,
+                    status: SuccessHttpStatusCode.OK,
                     message: successCodes.SUCCESSFULLY_DATA_DELETED
                 });
             } else {
-                res.status(SuccessHttpStatusCode.NOT_FOUND).json({
-                    code: SuccessHttpStatusCode.NOT_FOUND,
+                res.status(ErrorHttpStatusCode.NOT_FOUND).json({
+                    status: ErrorHttpStatusCode.NOT_FOUND,
                     message: successCodes.NOT_FOUND
                 });
             }
 
         } catch (error: any) {
-            res.status(SuccessHttpStatusCode.BAD_REQUEST).json({
-                code: SuccessHttpStatusCode.BAD_REQUEST,
+            res.status(ErrorHttpStatusCode.BAD_REQUEST).json({
+                status: ErrorHttpStatusCode.BAD_REQUEST,
                 message: error.message || successCodes.FAILD_TO_DELETE_DATA
             });
         }
@@ -174,19 +175,19 @@ export default function DepartmentRouter(){
         try {
             const newDepartment = await createDepartment.execute(req.body);
             res.status(SuccessHttpStatusCode.CREATED).json({
-                code: SuccessHttpStatusCode.CREATED,
+                status: SuccessHttpStatusCode.CREATED,
                 message: successCodes.SUCCESSFULLY_DATA_ADDED,
                 data: newDepartment
             });
         } catch (error: any) {
             if (error.message.includes("already exists")) {
-                return res.status(SuccessHttpStatusCode.DUPLICATE).json({
-                    code: SuccessHttpStatusCode.DUPLICATE,
+                return res.status(ErrorHttpStatusCode.DUPLICATE).json({
+                    status: ErrorHttpStatusCode.DUPLICATE,
                     message: error.message
                 });
             } else {
-                res.status(SuccessHttpStatusCode.BAD_REQUEST).json({
-                    code: SuccessHttpStatusCode.BAD_REQUEST,
+                res.status(ErrorHttpStatusCode.BAD_REQUEST).json({
+                    status: ErrorHttpStatusCode.BAD_REQUEST,
                     message: error.message || successCodes.FAILD_TO_CREATE_DATA
                 });
             }

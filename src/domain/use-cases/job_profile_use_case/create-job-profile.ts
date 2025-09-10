@@ -1,3 +1,8 @@
+import { Not } from "typeorm";
+import { ErrorCodes } from "../../../config/error.codes";
+import { ErrorMessages } from "../../../config/error.messages";
+import { ErrorTypes } from "../../../config/error.types";
+import { BadRequestError, NotFoundError } from "../../../utils/Errors";
 import { ACTIVITY_LOG_ACTIONS } from "../../constants/activity-log-actions";
 import { DepartmentRepository } from "../../interfaces/repositories/department-repository";
 import { JobProfileDataSource } from "../../interfaces/repositories/job-profile-repository";
@@ -22,24 +27,45 @@ export class CreateJobProfile implements CreateJobProfileUseCase{
     async execute(jobProfileData: CreateJobProfileRequest): Promise<JobProfile> {
 
         if(!jobProfileData.job_title || !jobProfileData.department_id || !jobProfileData.designation){
-            throw new Error("Missing required fields");
+            throw new BadRequestError(
+                ErrorCodes.E13,
+                ErrorMessages.E13,
+                true,
+                ErrorTypes.DATA
+            );
         }
 
         // Validate performedByUserId is provided
         if(!jobProfileData.performedByUserId){
-            throw new Error("performedByUserId is required");
+            throw new BadRequestError(
+                ErrorCodes.E9,
+                ErrorMessages.E9,
+                true,
+                ErrorTypes.DATA
+            );
         }
 
         // Needed to check the department_id exists in the departments table
         const department = await this.departmentRepository.findById(jobProfileData.department_id);
         if(!department){
-            throw new Error("Invalid department_id: Department does not exist");
+            throw new NotFoundError(
+                ErrorCodes.E3,
+                ErrorMessages.E3,
+                true,
+                ErrorTypes.DATA
+            );
         }
+
 
         // Needed to check if the performedByUserId is in the users table
         const performingUser = await this.userRepository.findById(jobProfileData.performedByUserId);
         if(!performingUser){
-            throw new Error("Invalid performedByUserId: User does not exist");
+            throw new NotFoundError(
+                ErrorCodes.E11,
+                ErrorMessages.E11,
+                true,
+                ErrorTypes.DATA
+            );
         }
 
         // Check the role id of the performing user, if department head, set the is_approved to true, if not, false
