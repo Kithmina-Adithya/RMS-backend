@@ -25,15 +25,15 @@ export default function RoleRouter() {
     router.get("/", async (req: Request, res: Response) => {
         try {
       const roles = await getAllRolesUseCase.execute();
-      res.status(SuccessHttpStatusCode.OK).json({
-        status: SuccessHttpStatusCode.OK,
+      res.status(200).json({
+        success: true,
         message: successCodes.SUCCESSFULLY_DATA_RETRIVED,
         data: roles,
         count: roles.length
       });
     } catch (error: any) {
-      res.status(ErrorHttpStatusCode.INTERNAL_SERVER_ERROR).json({
-        status: ErrorHttpStatusCode.INTERNAL_SERVER_ERROR,
+      res.status(500).json({
+        success: false,
         message: error.message || successCodes.FAILD_TO_RETRIVE_DATA
       });
     }
@@ -45,15 +45,15 @@ export default function RoleRouter() {
         const allRoles = await getAllRolesUseCase.execute();
         const activeRoles = allRoles.filter(role => role.is_active);
 
-        res.status(SuccessHttpStatusCode.OK).json({
-            status: SuccessHttpStatusCode.OK,
+        res.status(200).json({
+            success: true,
             message: successCodes.SUCCESSFULLY_DATA_RETRIVED,
             data: activeRoles,
             count: activeRoles.length
         });
         } catch (error: any) {
-        res.status(ErrorHttpStatusCode.INTERNAL_SERVER_ERROR).json({
-            status: ErrorHttpStatusCode.INTERNAL_SERVER_ERROR,
+        res.status(500).json({
+            success: false,
             message: error.message || successCodes.FAILD_TO_RETRIVE_DATA
         });
         }

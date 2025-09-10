@@ -34,15 +34,15 @@ export default function JobProfileRouter() {
         const useCase = new GetAllJobProfilesUseCase(jobProfileRepository);
         const jobProfiles = await useCase.execute();
         
-        res.status(SuccessHttpStatusCode.OK).json({
-            status: SuccessHttpStatusCode.OK,
+        res.status(200).json({
+            success: true,
             message: successCodes.SUCCESSFULLY_DATA_RETRIVED,
             data: jobProfiles
         });
     } catch (error) {
         console.error("Error fetching job profiles:", error);
-        res.status(ErrorHttpStatusCode.INTERNAL_SERVER_ERROR).json({
-            status: ErrorHttpStatusCode.INTERNAL_SERVER_ERROR,
+        res.status(500).json({
+            success: false,
             message: successCodes.FAILD_TO_RETRIVE_DATA,
             error: error instanceof Error ? error.message : "Unknown error"
         });
@@ -57,21 +57,21 @@ export default function JobProfileRouter() {
         const jobProfile = await useCase.execute(jobProfileId);
         
         if (!jobProfile) {
-        return res.status(ErrorHttpStatusCode.NOT_FOUND).json({
-            status: ErrorHttpStatusCode.NOT_FOUND,
+        return res.status(404).json({
+            success: false,
             message: successCodes.NOT_FOUND
         });
         }
 
-        res.status(SuccessHttpStatusCode.OK).json({
-            status: SuccessHttpStatusCode.OK,
+        res.status(200).json({
+            success: true,
             message: successCodes.SUCCESSFULLY_DATA_RETRIVED,
             data: jobProfile
         });
     } catch (error) {
         console.error("Error fetching job profile:", error);
-        res.status(ErrorHttpStatusCode.INTERNAL_SERVER_ERROR).json({
-            status: ErrorHttpStatusCode.INTERNAL_SERVER_ERROR,
+        res.status(500).json({
+            success: false,
             message: successCodes.FAILD_TO_RETRIVE_DATA,
             error: error instanceof Error ? error.message : "Unknown error"
         });
@@ -85,15 +85,15 @@ export default function JobProfileRouter() {
         const useCase = new GetJobProfilesByDepartmentUseCase(jobProfileRepository);
         const jobProfiles = await useCase.execute(department_id);
 
-        res.status(SuccessHttpStatusCode.OK).json({
-            status: SuccessHttpStatusCode.OK,
+        res.status(200).json({
+            success: true,
             message: successCodes.SUCCESSFULLY_DATA_RETRIVED,
             data: jobProfiles
         });
     } catch (error) {
         console.error("Error fetching job profiles by department:", error);
-        res.status(ErrorHttpStatusCode.INTERNAL_SERVER_ERROR).json({
-            status: ErrorHttpStatusCode.INTERNAL_SERVER_ERROR,
+        res.status(500).json({
+            success: false,
             message: successCodes.FAILD_TO_RETRIVE_DATA,
             error: error instanceof Error ? error.message : "Unknown error"
         });
@@ -106,15 +106,15 @@ export default function JobProfileRouter() {
         const useCase = new GetApprovedJobProfilesUseCase(jobProfileRepository);
         const jobProfiles = await useCase.execute();
 
-        res.status(SuccessHttpStatusCode.OK).json({
-            status: SuccessHttpStatusCode.OK,
+        res.status(200).json({
+            success: true,
             message: successCodes.SUCCESSFULLY_DATA_RETRIVED,
             data: jobProfiles
         });
     } catch (error) {
         console.error("Error fetching approved job profiles:", error);
-        res.status(ErrorHttpStatusCode.INTERNAL_SERVER_ERROR).json({
-            status: ErrorHttpStatusCode.INTERNAL_SERVER_ERROR,
+        res.status(500).json({
+            success: false,
             message: successCodes.FAILD_TO_RETRIVE_DATA,
             error: error instanceof Error ? error.message : "Unknown error"
         });
@@ -143,15 +143,15 @@ export default function JobProfileRouter() {
     jobProfileRouter.post("/", validationMiddleware(createJobProfileValidation), async (req: Request, res: Response) => {
         try {
             const jobProfile = await createJobProfileUseCase.execute(req.body);
-            res.status(SuccessHttpStatusCode.CREATED).json({
-                status: SuccessHttpStatusCode.CREATED,
+            res.status(200).json({
+                success: true,
                 message: successCodes.SUCCESSFULLY_DATA_RETRIVED,
                 data: jobProfile
             });
         } catch (error) {
             console.error("Error creating job profile:", error);
-            res.status(ErrorHttpStatusCode.INTERNAL_SERVER_ERROR).json({
-                status: ErrorHttpStatusCode.INTERNAL_SERVER_ERROR,
+            res.status(500).json({
+                success: false,
                 message: successCodes.FAILD_TO_RETRIVE_DATA,
                 error: error instanceof Error ? error.message : "Unknown error"
             });
@@ -171,21 +171,21 @@ export default function JobProfileRouter() {
             });
 
             if (!updatedJobProfile) {
-                return res.status(ErrorHttpStatusCode.NOT_FOUND).json({
-                    status: ErrorHttpStatusCode.NOT_FOUND,
+                return res.status(404).json({
+                    success: false,
                     message: successCodes.NOT_FOUND
                 });
             }
 
-            res.status(SuccessHttpStatusCode.OK).json({
-                status: SuccessHttpStatusCode.OK,
+            res.status(200).json({
+                success: true,
                 message: successCodes.SUCCESSFULLY_DATA_UPDATED,
                 data: updatedJobProfile
             });
         } catch (error) {
             console.error("Error updating job profile approval status:", error);
-            res.status(ErrorHttpStatusCode.INTERNAL_SERVER_ERROR).json({
-                status: ErrorHttpStatusCode.INTERNAL_SERVER_ERROR,
+            res.status(500).json({
+                success: false,
                 message: successCodes.FAILD_TO_UPDATE_DATA,
                 error: error instanceof Error ? error.message : successCodes.UNKNOWN_ERROR
             });

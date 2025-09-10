@@ -12,7 +12,6 @@ import { UserRepositoryImpl } from '../../domain/repositories/user-repository';
 import { FeatureResponse } from '../../domain/models/feature';
 import { SuccessHttpStatusCode } from '../../config/success.http.status.codes';
 import successCodes from '../../config/success.codes';
-import { ErrorHttpStatusCode } from '../../config/error.http.status.codes';
 import { ErrorMessages } from '../../config/error.messages';
 
 export default function AuthRouter(loginUseCase: LoginUseCase): Router {
@@ -23,8 +22,8 @@ export default function AuthRouter(loginUseCase: LoginUseCase): Router {
       // Validate request body
       const { error, value } = loginSchema.validate(req.body);
       if (error) {
-        res.status(ErrorHttpStatusCode.UNAUTHORIZED).json({
-          status: ErrorHttpStatusCode.UNAUTHORIZED,
+        res.status(401).json({
+          success: false,
           message: ErrorMessages.E15,
           errors: error.details.map(detail => detail.message)
         });
@@ -36,7 +35,7 @@ export default function AuthRouter(loginUseCase: LoginUseCase): Router {
 
       // send the response
       res.status(SuccessHttpStatusCode.OK).json({
-        status: SuccessHttpStatusCode.OK,
+        success: true,
         message: successCodes.LOGIN_SUCCESS,
         data: result
       });
@@ -45,23 +44,23 @@ export default function AuthRouter(loginUseCase: LoginUseCase): Router {
       
       // Handle specific authentication errors
       if (errorMessage.includes('Invalid email or password')) {
-        res.status(ErrorHttpStatusCode.UNAUTHORIZED).json({
-          status: ErrorHttpStatusCode.UNAUTHORIZED,
+        res.status(401).json({
+          success: false,
           message: successCodes.INVALID_CREDENTIALS
         });
         return;
       }
 
       if (errorMessage.includes('Account is deactivated')) {
-        res.status(ErrorHttpStatusCode.UNAUTHORIZED).json({
-          status: ErrorHttpStatusCode.UNAUTHORIZED,
+        res.status(401).json({
+          success: false,
           message: successCodes.ACCOUNT_DEACTIVATED
         });
         return;
       }
 
-      res.status(ErrorHttpStatusCode.INTERNAL_SERVER_ERROR).json({
-        status: ErrorHttpStatusCode.INTERNAL_SERVER_ERROR,
+      res.status(500).json({
+        success: false,
         message: successCodes.INTERNAL_SERVER_ERROR
       });
     }
@@ -72,8 +71,8 @@ export default function AuthRouter(loginUseCase: LoginUseCase): Router {
       const userId = parseInt(req.params.userId);
 
       if (!userId || isNaN(userId)) {
-        return res.status(ErrorHttpStatusCode.BAD_REQUEST).json({
-          status: ErrorHttpStatusCode.BAD_REQUEST,
+        return res.status(400).json({
+          success: false,
           message: successCodes.INVALID_ID
         });
       }
@@ -104,8 +103,8 @@ export default function AuthRouter(loginUseCase: LoginUseCase): Router {
 
     } catch (error) {
       console.error('Logout route error:', error);
-      return res.status(ErrorHttpStatusCode.INTERNAL_SERVER_ERROR).json({
-        status: ErrorHttpStatusCode.INTERNAL_SERVER_ERROR,
+      return res.status(500).json({
+        success: false,
         message: successCodes.INTERNAL_SERVER_ERROR
       });
     }

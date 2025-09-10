@@ -59,13 +59,13 @@ export default function FeatureRouter() {
             const result = await getAllFeaturesUseCase.execute();
             
             if (result.success) {
-                res.status(SuccessHttpStatusCode.OK).json(result);
+                res.status(200).json(result);
             } else {
-                res.status(ErrorHttpStatusCode.BAD_REQUEST).json(result);
+                res.status(400).json(result);
             }
         } catch (error) {
-            res.status(ErrorHttpStatusCode.INTERNAL_SERVER_ERROR).json({
-                status: ErrorHttpStatusCode.INTERNAL_SERVER_ERROR,
+            res.status(500).json({
+                success: false,
                 message: successCodes.INTERNAL_SERVER_ERROR,
             });
         }
@@ -77,8 +77,8 @@ export default function FeatureRouter() {
             const roleId = parseInt(req.params.roleId);
             
             if (isNaN(roleId)) {
-                return res.status(ErrorHttpStatusCode.BAD_REQUEST).json({
-                    status: ErrorHttpStatusCode.BAD_REQUEST,
+                return res.status(400).json({
+                    success: false,
                     message: successCodes.INVALID_ID
                 });
             }
@@ -86,13 +86,13 @@ export default function FeatureRouter() {
             const result = await getFeaturesUseCase.execute({ roleId });
 
             if (result.success) {
-                res.status(SuccessHttpStatusCode.OK).json(result);
+                res.status(200).json(result);
             } else {
-                res.status(ErrorHttpStatusCode.BAD_REQUEST).json(result);
+                res.status(400).json(result);
             }
         } catch (error) {
-            res.status(ErrorHttpStatusCode.INTERNAL_SERVER_ERROR).json({
-                status: ErrorHttpStatusCode.INTERNAL_SERVER_ERROR,
+            res.status(500).json({
+                success: false,
                 message: successCodes.INTERNAL_SERVER_ERROR
             });
         }
@@ -104,8 +104,8 @@ export default function FeatureRouter() {
             const userId = parseInt(req.params.userId);
             
             if (isNaN(userId)) {
-                return res.status(ErrorHttpStatusCode.BAD_REQUEST).json({
-                    status: ErrorHttpStatusCode.BAD_REQUEST,
+                return res.status(400).json({
+                    success: false,
                     message: successCodes.INVALID_ID
                 });
             }
@@ -113,13 +113,13 @@ export default function FeatureRouter() {
             const result = await getFeaturesByUserUseCase.execute({ userId });
 
             if (result.success) {
-                res.status(SuccessHttpStatusCode.OK).json(result);
+                res.status(200).json(result);
             } else {
-                res.status(ErrorHttpStatusCode.BAD_REQUEST).json(result);
+                res.status(400).json(result);
             }
         } catch (error) {
-            res.status(ErrorHttpStatusCode.INTERNAL_SERVER_ERROR).json({
-                status: ErrorHttpStatusCode.INTERNAL_SERVER_ERROR,
+            res.status(500).json({
+                success: false,
                 message: successCodes.INTERNAL_SERVER_ERROR
             });
         }
@@ -131,8 +131,8 @@ export default function FeatureRouter() {
             const { roleId, featureIds, performedByUserId } = req.body;
 
             if (!roleId || !featureIds || !Array.isArray(featureIds)) {
-                return res.status(ErrorHttpStatusCode.BAD_REQUEST).json({
-                    status: ErrorHttpStatusCode.BAD_REQUEST,
+                return res.status(400).json({
+                    success: false,
                     message: 'Role ID and feature IDs array are required'
                 });
                 
@@ -141,8 +141,8 @@ export default function FeatureRouter() {
             // Validate roleId is a number
             const parsedRoleId = parseInt(roleId);
             if (isNaN(parsedRoleId)) {
-                return res.status(ErrorHttpStatusCode.BAD_REQUEST).json({
-                    status: ErrorHttpStatusCode.BAD_REQUEST,
+                return res.status(400).json({
+                    success: false,
                     message: successCodes.INVALID_ID
                 });
             }
@@ -154,13 +154,13 @@ export default function FeatureRouter() {
             });
             
             if (result.success) {
-                res.status(SuccessHttpStatusCode.OK).json(result);
+                res.status(200).json(result);
             } else {
-                res.status(ErrorHttpStatusCode.BAD_REQUEST).json(result);
+                res.status(400).json(result);
             }
         } catch (error) {
-            res.status(ErrorHttpStatusCode.INTERNAL_SERVER_ERROR).json({
-                status: ErrorHttpStatusCode.INTERNAL_SERVER_ERROR,
+            res.status(500).json({
+                success: false,
                 message: successCodes.INTERNAL_SERVER_ERROR
             });
         }
@@ -172,16 +172,16 @@ export default function FeatureRouter() {
             const { userId, featureIds, performedByUserId } = req.body;
 
             if (!userId || !featureIds || !Array.isArray(featureIds)) {
-                return res.status(ErrorHttpStatusCode.BAD_REQUEST).json({
-                    status: ErrorHttpStatusCode.BAD_REQUEST,
+                return res.status(400).json({
+                    success: false,
                     message: 'User ID and feature IDs array are required'
                 });
             }
 
             const parsedUserId = parseInt(userId);
             if (isNaN(parsedUserId)) {
-                return res.status(ErrorHttpStatusCode.BAD_REQUEST).json({
-                    status: ErrorHttpStatusCode.BAD_REQUEST,
+                return res.status(400).json({
+                    success: false,
                     message: successCodes.INVALID_ID
                 });
             }
@@ -193,13 +193,13 @@ export default function FeatureRouter() {
             });
             
             if (result.success) {
-                res.status(SuccessHttpStatusCode.OK).json(result);
+                res.status(200).json(result);
             } else {
-                res.status(ErrorHttpStatusCode.BAD_REQUEST).json(result);
+                res.status(400).json(result);
             }
         } catch (error) {
-            res.status(ErrorHttpStatusCode.INTERNAL_SERVER_ERROR).json({
-                status: ErrorHttpStatusCode.INTERNAL_SERVER_ERROR,
+            res.status(500).json({
+                success: false,
                 message: successCodes.INTERNAL_SERVER_ERROR
             });
         }
@@ -213,15 +213,15 @@ export default function FeatureRouter() {
             const performedByUserId = parseInt(req.body.performedByUserId);
             
             if (isNaN(userId)) {
-                return res.status(ErrorHttpStatusCode.BAD_REQUEST).json({
-                    status: ErrorHttpStatusCode.BAD_REQUEST,
+                return res.status(400).json({
+                    success: false,
                     message: successCodes.INVALID_ID
                 });
             }
 
             if (!featureId || featureId.trim().length === 0) {
-                return res.status(ErrorHttpStatusCode.BAD_REQUEST).json({
-                    status: ErrorHttpStatusCode.BAD_REQUEST,
+                return res.status(400).json({
+                    success: false,
                     message: successCodes.INVALID_ID
                 });
             }
@@ -233,13 +233,13 @@ export default function FeatureRouter() {
             });
 
             if (result.success) {
-                res.status(SuccessHttpStatusCode.OK).json(result);
+                res.status(200).json(result);
             } else {
-                res.status(ErrorHttpStatusCode.BAD_REQUEST).json(result);
+                res.status(400).json(result);
             }
         } catch (error) {
-            res.status(ErrorHttpStatusCode.INTERNAL_SERVER_ERROR).json({
-                status: ErrorHttpStatusCode.INTERNAL_SERVER_ERROR,
+            res.status(500).json({
+                success: false,
                 message: successCodes.INTERNAL_SERVER_ERROR
             });
         }

@@ -70,7 +70,7 @@ export default function UserRouter() {
         const { password, ...userResponse } = user;
         
         res.status(SuccessHttpStatusCode.CREATED).json({
-          status: SuccessHttpStatusCode.CREATED,
+          success: true,
           message: successCodes.SUCCESSFULLY_DATA_ADDED,
           data: userResponse
         });
@@ -78,13 +78,13 @@ export default function UserRouter() {
         // handle duplicate ID error specifically
         if (error.message.includes("already exists")) {
           return res.status(ErrorHttpStatusCode.DUPLICATE).json({
-            status: ErrorHttpStatusCode.DUPLICATE,
+            success: false,
             message: error.message + " Duplicate ID found"
           });
         }
 
         res.status(ErrorHttpStatusCode.BAD_REQUEST).json({
-          status: ErrorHttpStatusCode.BAD_REQUEST,
+          success: false,
           message: error.message || successCodes.FAILD_TO_CREATE_DATA
         });
       }
@@ -100,19 +100,19 @@ export default function UserRouter() {
       const { password, ...userResponse } = user
 
       res.status(SuccessHttpStatusCode.OK).json({
-        status: SuccessHttpStatusCode.OK,
+        success: true,
         message: successCodes.SUCCESSFULLY_DATA_UPDATED,
         data: userResponse
       });
     } catch (error: any) {
       if (error.message.includes("not found")) {
           res.status(ErrorHttpStatusCode.NOT_FOUND).json({
-              status: ErrorHttpStatusCode.NOT_FOUND,
+              success: false,
               message: error.message || successCodes.NOT_FOUND
           });
       } else {
           res.status(ErrorHttpStatusCode.BAD_REQUEST).json({
-              status: ErrorHttpStatusCode.BAD_REQUEST,
+              success: false,
               message: error.message || successCodes.FAILD_TO_UPDATE_DATA
           });
       }
@@ -139,14 +139,14 @@ export default function UserRouter() {
       }));
 
       res.status(SuccessHttpStatusCode.OK).json({
-        status: SuccessHttpStatusCode.OK,
+        success: true,
         message: successCodes.SUCCESSFULLY_DATA_RETRIVED,
         data: userResponses,
         count: userResponses.length
       });
     } catch (error: any) {
       res.status(ErrorHttpStatusCode.INTERNAL_SERVER_ERROR).json({
-        status: ErrorHttpStatusCode.INTERNAL_SERVER_ERROR,
+        success: false,
         message: error.message || successCodes.FAILD_TO_RETRIVE_DATA
       });
     }
@@ -159,19 +159,19 @@ export default function UserRouter() {
       
       if (user) {
         res.status(SuccessHttpStatusCode.OK).json({
-          status: SuccessHttpStatusCode.OK,
+          success: true,
           message: successCodes.SUCCESSFULLY_DATA_RETRIVED,
           data: user
         });
       } else {
         res.status(ErrorHttpStatusCode.NOT_FOUND).json({
-          status: ErrorHttpStatusCode.NOT_FOUND,
+          success: false,
           message: successCodes.NOT_FOUND
         });
       }
     } catch (error: any) {
       res.status(ErrorHttpStatusCode.INTERNAL_SERVER_ERROR).json({
-        status: ErrorHttpStatusCode.INTERNAL_SERVER_ERROR,
+        success: false,
         message: error.message || successCodes.FAILD_TO_RETRIVE_DATA
       });
     }
@@ -186,7 +186,7 @@ export default function UserRouter() {
       const { error } = deleteUserValidation.validate({ id });
       if (error) {
         return res.status(ErrorHttpStatusCode.BAD_REQUEST).json({
-          status: ErrorHttpStatusCode.BAD_REQUEST,
+          success: false,
           message: error.details[0].message
         });
       }
@@ -195,18 +195,18 @@ export default function UserRouter() {
       
       if (result) {
         res.status(SuccessHttpStatusCode.OK).json({
-          status: SuccessHttpStatusCode.OK,
+          success: true,
           message: successCodes.SUCCESSFULLY_DATA_DELETED
         });
       } else {
         res.status(ErrorHttpStatusCode.NOT_FOUND).json({
-          status: ErrorHttpStatusCode.NOT_FOUND,
+          success: false,
           message: successCodes.NOT_FOUND
         });
       }
     } catch (error: any) {
       res.status(ErrorHttpStatusCode.BAD_REQUEST).json({
-        status: ErrorHttpStatusCode.BAD_REQUEST,
+        success: false,
         message: error.message || successCodes.FAILD_TO_DELETE_DATA
       });
     }
@@ -218,7 +218,7 @@ export default function UserRouter() {
 
       if (!req.file) {
         return res.status(ErrorHttpStatusCode.BAD_REQUEST).json({
-          status: ErrorHttpStatusCode.BAD_REQUEST,
+          success: false,
           message: successCodes.FAILD_TO_UPLOAD
         });
       }
@@ -231,7 +231,7 @@ export default function UserRouter() {
           fs.unlinkSync(req.file.path);
         }
         return res.status(ErrorHttpStatusCode.NOT_FOUND).json({
-          status: ErrorHttpStatusCode.NOT_FOUND,
+          success: false,
           message: successCodes.NOT_FOUND
         });
       }
@@ -261,7 +261,7 @@ export default function UserRouter() {
       }
 
       res.status(SuccessHttpStatusCode.OK).json({
-        status: SuccessHttpStatusCode.OK,
+        success: true,
         message: successCodes.SUCCESSFULLY_UPLOADED,
         data: {
           url: result.secure_url,
@@ -275,7 +275,7 @@ export default function UserRouter() {
       }
 
       res.status(ErrorHttpStatusCode.INTERNAL_SERVER_ERROR).json({
-        status: ErrorHttpStatusCode.INTERNAL_SERVER_ERROR,
+        success: false,
         message: error.message || successCodes.FAILD_TO_UPLOAD
       });
     }
