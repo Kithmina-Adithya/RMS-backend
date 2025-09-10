@@ -10,7 +10,7 @@ import { DepartmentEntity } from "../entities/department-entity";
 
 export const AppDataSource = new DataSource({
   type: "postgres",
-  host: process.env.DB_HOST || "localhost",
+  host: process.env.DB_HOST || "postgres-db",
   port: Number(process.env.DB_PORT) || 5432,
   username: process.env.DATABASE_USER || "postgres",
   password: process.env.DATABASE_PASSWORD || "postgre1143",
@@ -26,7 +26,7 @@ export const AppDataSource = new DataSource({
     DepartmentEntity
   ],
   migrationsRun: true,
-  migrations: ["src/infrastructure/database/migrations/*.ts"],
+  migrations: ["build/infrastructure/database/migrations/*.js"],
   migrationsTableName: "migrations",
   // Other options like logging, cache...
 });

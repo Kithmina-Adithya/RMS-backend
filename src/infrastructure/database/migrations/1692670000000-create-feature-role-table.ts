@@ -47,22 +47,21 @@ export class CreateFeatureRoleTable1692670000000 implements MigrationInterface {
         }));
 
         // add the initial data
-        await queryRunner.query(`
-            INSERT INTO feature_role (feature_id, role_id) VALUES 
-            ('UA001', 1),
-            ('UA002', 1),
-            ('UA003', 1),
-            ('UA004', 1),
-            ('RA001', 1),
-            ('RA002', 1),
-            ('RA003', 1),
-            ('RA004', 1),
-            ('AL001', 1),
-            ('DA001', 1),
-            ('UM001', 1),
-            ('DM001', 1),
-            ('JP001', 1)
-        `);
+        // await queryRunner.query(`
+        //     INSERT INTO feature_role (feature_id, role_id) VALUES 
+        //     ('UA001', 1),
+        //     ('UA002', 1),
+        //     ('UA003', 1),
+        //     ('UA004', 1),
+        //     ('RA001', 1),
+        //     ('RA002', 1),
+        //     ('RA003', 1),
+        //     ('RA004', 1),
+        //     ('AL001', 1),
+        //     ('DA001', 1),
+        //     ('UM001', 1),
+        //     ('DM001', 1)
+        // `);
     }
 
     public async down(queryRunner: QueryRunner): Promise<void> {
