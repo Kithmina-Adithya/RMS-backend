@@ -1,0 +1,76 @@
+name: Backend CI
+
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres-db:
+        image: postgres:14
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: ${{ secrets.DATABASE_PASSWORD }}
+          POSTGRES_DB: orel_rms
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U postgres"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+
+    env:
+      NODE_ENV: test
+      MICROSERVICE_NO: 01
+      PORT: 4001
+      LOG_LEVEL: info
+      API_VERSION_PREFIX_V1: api/v1
+      DB_HOST: localhost
+      DB_PORT: 5432
+      DATABASE_NAME: orel_rms
+      DATABASE_USER: postgres
+      DATABASE_PASSWORD: ${{ secrets.DATABASE_PASSWORD }}
+
+      JWT_SECRET: ${{ secrets.JWT_SECRET }}
+      JWT_EXPIRES_IN: 24h
+
+      SMTP_HOST: smtp.gmail.com
+      SMTP_PORT: 587
+      SMTP_USER: ${{ secrets.SMTP_USER }}
+      SMTP_PASS: ${{ secrets.SMTP_PASS }}
+      FROM_EMAIL: noreply@orelit.com
+
+      cloudinary_cloud_name: ${{ secrets.CLOUDINARY_CLOUD_NAME }}
+      cloudinary_api_key: ${{ secrets.CLOUDINARY_API_KEY }}
+      cloudinary_api_secret: ${{ secrets.CLOUDINARY_API_SECRET }}
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 18
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build project
+        run: npm run build
+
+      - name: Run migrations
+        run: npm run migration:run
+
+      # Future: when you add tests
+      # - name: Run tests
+      #   run: npm test
+
+      - name: Verify app runs
+        run: node build/main.js &
