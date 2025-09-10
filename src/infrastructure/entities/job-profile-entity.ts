@@ -34,6 +34,9 @@ export class JobProfileEntity {
   @Column({ type: "boolean", default: false })
   is_approved!: boolean;
 
+  @Column({ type: "boolean", default: true })
+  is_active!: boolean;
+
   @CreateDateColumn()
   created_at!: Date;
 

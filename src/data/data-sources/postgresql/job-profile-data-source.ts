@@ -1,7 +1,7 @@
 import { Repository } from "typeorm";
 import { JobProfileEntity } from "../../../infrastructure/entities/job-profile-entity";
 import { JobProfileDataSource } from "../../interfaces/job-profile-datasource";
-import { JobProfile, JobProfileResponse } from "../../../domain/models/job-profile";
+import { JobProfile, JobProfileResponse, CreateJobProfileRequest } from "../../../domain/models/job-profile";
 import { AppDataSource } from "../../../infrastructure/connection/datasource";
 
 export class JobProfileRepositoryImpl implements JobProfileDataSource{
@@ -45,7 +45,7 @@ export class JobProfileRepositoryImpl implements JobProfileDataSource{
         return jobProfiles.map(this.mapToResponse);
     }
 
-    async create(jobProfile: Omit<JobProfile, 'job_profile_id' | 'created_at' | 'updated_at'>): Promise<JobProfileResponse> {
+    async create(jobProfile: CreateJobProfileRequest): Promise<JobProfileResponse> {
         const entity = this.JobProfileRepository.create(jobProfile);
         const savedEntity = await this.JobProfileRepository.save(entity);
 
@@ -83,6 +83,8 @@ export class JobProfileRepositoryImpl implements JobProfileDataSource{
         experience: entity.experience,
         approved_by: entity.approved_by,
         is_approved: entity.is_approved,
+        is_active: entity.is_active,
+        department_name: entity.department?.department_name,
         created_at: entity.created_at,
         updated_at: entity.updated_at
         };

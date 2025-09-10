@@ -59,6 +59,11 @@ export class CreateJobProfilesTable1691500000000 implements MigrationInterface {
                     default: false
                 },
                 {
+                    name: "is_active",
+                    type: "boolean",
+                    default: true
+                },
+                {
                     name: "created_at",
                     type: "timestamp",
                     default: "CURRENT_TIMESTAMP"

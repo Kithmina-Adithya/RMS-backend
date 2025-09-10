@@ -9,6 +9,7 @@ export interface JobProfile {
   experience?: string;
   approved_by?: number;
   is_approved: boolean;
+  is_active: boolean;
   created_at?: Date;
   updated_at?: Date;
 }
@@ -22,7 +23,9 @@ export interface CreateJobProfileRequest {
   knowledge?: string;
   experience?: string;
   approved_by?: number;
-  is_approved?: boolean;
+  is_approved?: boolean | false;
+  performedByUserId: number;
+  is_active?: boolean | true;
 }
 
 export interface JobProfileResponse {
@@ -36,6 +39,14 @@ export interface JobProfileResponse {
   experience?: string;
   approved_by?: number;
   is_approved: boolean;
+  is_active: boolean;
+  department_name?: string;
   created_at: Date;
   updated_at: Date;
+}
+
+export interface ApproveJobProfileRequest {
+  job_profile_id: number;
+  performedByUserId: number;
+  is_approved: boolean;
 }

@@ -10,6 +10,8 @@ import { UserEntity } from '../../infrastructure/entities/user-entity';
 import { PostgreSQLUserDataSource } from '../../data/data-sources/postgresql/user-data-source';
 import { UserRepositoryImpl } from '../../domain/repositories/user-repository';
 import { FeatureResponse } from '../../domain/models/feature';
+import { SuccessHttpStatusCode } from '../../config/success.http.status.codes';
+import successCodes from '../../config/success.codes';
 
 export default function AuthRouter(loginUseCase: LoginUseCase): Router {
   const router = Router();
@@ -19,9 +21,9 @@ export default function AuthRouter(loginUseCase: LoginUseCase): Router {
       // Validate request body
       const { error, value } = loginSchema.validate(req.body);
       if (error) {
-        res.status(400).json({
-          success: false,
-          message: 'Validation error',
+        res.status(SuccessHttpStatusCode.BAD_REQUEST).json({
+          code: SuccessHttpStatusCode.BAD_REQUEST,
+          message: successCodes.VALIDATION_ERROR,
           errors: error.details.map(detail => detail.message)
         });
         return;
@@ -31,9 +33,9 @@ export default function AuthRouter(loginUseCase: LoginUseCase): Router {
       const result = await loginUseCase.execute(value);
 
       // send the response
-      res.status(200).json({
-        success: true,
-        message: 'Login successful',
+      res.status(SuccessHttpStatusCode.OK).json({
+        code: SuccessHttpStatusCode.OK,
+        message: successCodes.LOGIN_SUCCESS,
         data: result
       });
     } catch (error) {
@@ -41,24 +43,24 @@ export default function AuthRouter(loginUseCase: LoginUseCase): Router {
       
       // Handle specific authentication errors
       if (errorMessage.includes('Invalid email or password')) {
-        res.status(401).json({
-          success: false,
-          message: 'Invalid credentials'
+        res.status(SuccessHttpStatusCode.UNAUTHORIZED).json({
+          code: SuccessHttpStatusCode.UNAUTHORIZED,
+          message: successCodes.INVALID_CREDENTIALS
         });
         return;
       }
 
       if (errorMessage.includes('Account is deactivated')) {
-        res.status(403).json({
-          success: false,
-          message: 'Account is deactivated'
+        res.status(SuccessHttpStatusCode.UNAUTHORIZED).json({
+          code: SuccessHttpStatusCode.UNAUTHORIZED,
+          message: successCodes.ACCOUNT_DEACTIVATED
         });
         return;
       }
 
-      res.status(500).json({
-        success: false,
-        message: 'Internal server error'
+      res.status(SuccessHttpStatusCode.INTERNAL_SERVER_ERROR).json({
+        code: SuccessHttpStatusCode.INTERNAL_SERVER_ERROR,
+        message: successCodes.INTERNAL_SERVER_ERROR
       });
     }
   });
@@ -68,9 +70,9 @@ export default function AuthRouter(loginUseCase: LoginUseCase): Router {
       const userId = parseInt(req.params.userId);
 
       if (!userId || isNaN(userId)) {
-        return res.status(400).json({
-          success: false,
-          message: 'Invalid user ID provided'
+        return res.status(SuccessHttpStatusCode.BAD_REQUEST).json({
+          code: SuccessHttpStatusCode.BAD_REQUEST,
+          message: successCodes.INVALID_ID
         });
       }
 
@@ -89,7 +91,7 @@ export default function AuthRouter(loginUseCase: LoginUseCase): Router {
       // Execute logout
       const result = await logoutUseCase.execute(userId);
 
-      return res.status(200).json({
+      return res.status(SuccessHttpStatusCode.OK).json({
         success: result.success,
         message: result.message,
         data: {
@@ -100,9 +102,9 @@ export default function AuthRouter(loginUseCase: LoginUseCase): Router {
 
     } catch (error) {
       console.error('Logout route error:', error);
-      return res.status(500).json({
-        success: false,
-        message: 'Internal server error during logout'
+      return res.status(SuccessHttpStatusCode.INTERNAL_SERVER_ERROR).json({
+        code: SuccessHttpStatusCode.INTERNAL_SERVER_ERROR,
+        message: successCodes.INTERNAL_SERVER_ERROR
       });
     }
   });

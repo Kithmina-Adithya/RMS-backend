@@ -23,6 +23,8 @@ import { PostgreSQLRoleDataSource } from "../../data/data-sources/postgresql/rol
 import { upload } from "../../infrastructure/services/multer";
 import { cloudinary } from "../../infrastructure/connection/cloudinary";
 import fs from 'fs';
+import { SuccessHttpStatusCode } from "../../config/success.http.status.codes";
+import successCodes from "../../config/success.codes";
 
 export default function UserRouter() {
   const router = express.Router();
@@ -65,24 +67,23 @@ export default function UserRouter() {
         // Remove password from response
         const { password, ...userResponse } = user;
         
-        res.status(201).json({
-          success: true,
-          message: "User created successfully",
+        res.status(SuccessHttpStatusCode.CREATED).json({
+          code: SuccessHttpStatusCode.CREATED,
+          message: successCodes.SUCCESSFULLY_DATA_ADDED,
           data: userResponse
         });
       } catch (error: any) {
         // handle duplicate ID error specifically
         if (error.message.includes("already exists")) {
-          return res.status(409).json({
-            success: false,
-            message: error.message,
-            code: "DUPLICATE_ID"
+          return res.status(SuccessHttpStatusCode.DUPLICATE).json({
+            code: SuccessHttpStatusCode.DUPLICATE,
+            message: error.message + " Duplicate ID found"
           });
         }
-        
-        res.status(400).json({
-          success: false,
-          message: error.message || "Failed to create user"
+
+        res.status(SuccessHttpStatusCode.BAD_REQUEST).json({
+          code: SuccessHttpStatusCode.BAD_REQUEST,
+          message: error.message || successCodes.FAILD_TO_CREATE_DATA
         });
       }
     }
@@ -96,21 +97,21 @@ export default function UserRouter() {
       // Remove password from response
       const { password, ...userResponse } = user
 
-      res.status(200).json({
-        success: true,
-        message: "User updated successfully",
+      res.status(SuccessHttpStatusCode.OK).json({
+        code: SuccessHttpStatusCode.OK,
+        message: successCodes.SUCCESSFULLY_DATA_UPDATED,
         data: userResponse
       });
     } catch (error: any) {
       if (error.message.includes("not found")) {
-          res.status(404).json({
-              success: false,
-              message: error.message
+          res.status(SuccessHttpStatusCode.NOT_FOUND).json({
+              code: SuccessHttpStatusCode.NOT_FOUND,
+              message: error.message || successCodes.NOT_FOUND
           });
       } else {
-          res.status(400).json({
-              success: false,
-              message: error.message
+          res.status(SuccessHttpStatusCode.BAD_REQUEST).json({
+              code: SuccessHttpStatusCode.BAD_REQUEST,
+              message: error.message || successCodes.FAILD_TO_UPDATE_DATA
           });
       }
     }
@@ -135,16 +136,16 @@ export default function UserRouter() {
         department_name: user.department_name
       }));
 
-      res.status(200).json({
-        success: true,
-        message: "Users retrieved successfully",
+      res.status(SuccessHttpStatusCode.OK).json({
+        code: SuccessHttpStatusCode.OK,
+        message: successCodes.SUCCESSFULLY_DATA_RETRIVED,
         data: userResponses,
         count: userResponses.length
       });
     } catch (error: any) {
-      res.status(500).json({
-        success: false,
-        message: error.message || "Failed to retrieve users"
+      res.status(SuccessHttpStatusCode.INTERNAL_SERVER_ERROR).json({
+        code: SuccessHttpStatusCode.INTERNAL_SERVER_ERROR,
+        message: error.message || successCodes.FAILD_TO_RETRIVE_DATA
       });
     }
   });
@@ -155,21 +156,21 @@ export default function UserRouter() {
       const user = await getUserUseCase.execute(parseInt(req.params.id));
       
       if (user) {
-        res.status(200).json({
-          success: true,
-          message: "User retrieved successfully",
+        res.status(SuccessHttpStatusCode.OK).json({
+          code: SuccessHttpStatusCode.OK,
+          message: successCodes.SUCCESSFULLY_DATA_RETRIVED,
           data: user
         });
       } else {
-        res.status(404).json({
-          success: false,
-          message: "User not found"
+        res.status(SuccessHttpStatusCode.NOT_FOUND).json({
+          code: SuccessHttpStatusCode.NOT_FOUND,
+          message: successCodes.NOT_FOUND
         });
       }
     } catch (error: any) {
-      res.status(500).json({
-        success: false,
-        message: error.message || "Failed to retrieve user"
+      res.status(SuccessHttpStatusCode.INTERNAL_SERVER_ERROR).json({
+        code: SuccessHttpStatusCode.INTERNAL_SERVER_ERROR,
+        message: error.message || successCodes.FAILD_TO_RETRIVE_DATA
       });
     }
   });
@@ -182,8 +183,8 @@ export default function UserRouter() {
       // Validate ID
       const { error } = deleteUserValidation.validate({ id });
       if (error) {
-        return res.status(400).json({
-          success: false,
+        return res.status(SuccessHttpStatusCode.BAD_REQUEST).json({
+          code: SuccessHttpStatusCode.BAD_REQUEST,
           message: error.details[0].message
         });
       }
@@ -191,20 +192,20 @@ export default function UserRouter() {
       const result = await deleteUserUseCase.execute(id);
       
       if (result) {
-        res.status(200).json({
-          success: true,
-          message: "User deleted successfully"
+        res.status(SuccessHttpStatusCode.OK).json({
+          code: SuccessHttpStatusCode.OK,
+          message: successCodes.SUCCESSFULLY_DATA_DELETED
         });
       } else {
-        res.status(404).json({
-          success: false,
-          message: "User not found"
+        res.status(SuccessHttpStatusCode.NOT_FOUND).json({
+          code: SuccessHttpStatusCode.NOT_FOUND,
+          message: successCodes.NOT_FOUND
         });
       }
     } catch (error: any) {
-      res.status(400).json({
-        success: false,
-        message: error.message || "Failed to delete user"
+      res.status(SuccessHttpStatusCode.BAD_REQUEST).json({
+        code: SuccessHttpStatusCode.BAD_REQUEST,
+        message: error.message || successCodes.FAILD_TO_DELETE_DATA
       });
     }
   });
@@ -214,9 +215,9 @@ export default function UserRouter() {
       const userId = parseInt(req.params.id);
 
       if (!req.file) {
-        return res.status(400).json({
-          success: false,
-          message: "No file uploaded"
+        return res.status(SuccessHttpStatusCode.BAD_REQUEST).json({
+          code: SuccessHttpStatusCode.BAD_REQUEST,
+          message: successCodes.FAILD_TO_UPLOAD
         });
       }
 
@@ -227,9 +228,9 @@ export default function UserRouter() {
         if (fs.existsSync(req.file.path)) {
           fs.unlinkSync(req.file.path);
         }
-        return res.status(404).json({
-          success: false,
-          message: "User not found"
+        return res.status(SuccessHttpStatusCode.NOT_FOUND).json({
+          code: SuccessHttpStatusCode.NOT_FOUND,
+          message: successCodes.NOT_FOUND
         });
       }
 
@@ -257,9 +258,9 @@ export default function UserRouter() {
         fs.unlinkSync(req.file.path);
       }
 
-      res.status(200).json({
-        success: true,
-        message: "Profile picture uploaded and updated successfully",
+      res.status(SuccessHttpStatusCode.OK).json({
+        code: SuccessHttpStatusCode.OK,
+        message: successCodes.SUCCESSFULLY_UPLOADED,
         data: {
           url: result.secure_url,
           public_id: result.public_id
@@ -270,10 +271,10 @@ export default function UserRouter() {
       if (req.file && fs.existsSync(req.file.path)) {
         fs.unlinkSync(req.file.path);
       }
-      
-      res.status(500).json({
-        success: false,
-        message: error.message || "Failed to upload profile picture"
+
+      res.status(SuccessHttpStatusCode.INTERNAL_SERVER_ERROR).json({
+        code: SuccessHttpStatusCode.INTERNAL_SERVER_ERROR,
+        message: error.message || successCodes.FAILD_TO_UPLOAD
       });
     }
   });
