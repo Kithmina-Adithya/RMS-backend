@@ -5,6 +5,7 @@ import { ACTIVITY_LOG_ACTIONS } from "../../constants/activity-log-actions";
 import { ActivityLogService } from "../../services/activity-log-service";
 import { UserRepository } from "../../interfaces/repositories/user-repository";
 import { DepartmentEmailService } from "../../services/department-email-service";
+import { BadRequestError } from "../../../utils/Errors";
 
 export class CreateDepartment implements CreateDepartmentUseCase{
     departmentRepository: DepartmentRepository;

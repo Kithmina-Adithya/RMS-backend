@@ -23,7 +23,6 @@ export class AssignFeaturesToRole implements AssignFeaturesToRoleUseCase{
                 };
             }
 
-            // features can be an empty array to remove all features from a role
             // if (!request.featureIds || !Array.isArray(request.featureIds) || request.featureIds.length === 0) {
             //     return {
             //         success: false,

@@ -3,4 +3,4 @@ export enum SuccessHttpStatusCode {
     CREATED = 201,
     ACCEPTED = 202,
     NO_RESPONSE = 204
-   }
+}

@@ -5,6 +5,9 @@ import { RoleRepositoryImpl } from '../../domain/interfaces/repositories/role-re
 import { PostgreSQLRoleDataSource } from '../../data/data-sources/postgresql/role-data-source';
 import { RoleEntity } from '../../infrastructure/entities/role-entity';
 import { AppDataSource } from '../../infrastructure/connection/datasource';
+import { SuccessHttpStatusCode } from '../../config/success.http.status.codes';
+import successCodes from '../../config/success.codes';
+import { ErrorHttpStatusCode } from '../../config/error.http.status.codes';
 
 export default function RoleRouter() {
     const router = express.Router();
@@ -22,16 +25,16 @@ export default function RoleRouter() {
     router.get("/", async (req: Request, res: Response) => {
         try {
       const roles = await getAllRolesUseCase.execute();
-      res.status(200).json({
-        success: true,
-        message: "Roles retrieved successfully",
+      res.status(SuccessHttpStatusCode.OK).json({
+        status: SuccessHttpStatusCode.OK,
+        message: successCodes.SUCCESSFULLY_DATA_RETRIVED,
         data: roles,
         count: roles.length
       });
     } catch (error: any) {
-      res.status(500).json({
-        success: false,
-        message: error.message || "Failed to retrieve roles"
+      res.status(ErrorHttpStatusCode.INTERNAL_SERVER_ERROR).json({
+        status: ErrorHttpStatusCode.INTERNAL_SERVER_ERROR,
+        message: error.message || successCodes.FAILD_TO_RETRIVE_DATA
       });
     }
     });
@@ -41,17 +44,17 @@ export default function RoleRouter() {
         try {
         const allRoles = await getAllRolesUseCase.execute();
         const activeRoles = allRoles.filter(role => role.is_active);
-        
-        res.status(200).json({
-            success: true,
-            message: "Active roles retrieved successfully",
+
+        res.status(SuccessHttpStatusCode.OK).json({
+            status: SuccessHttpStatusCode.OK,
+            message: successCodes.SUCCESSFULLY_DATA_RETRIVED,
             data: activeRoles,
             count: activeRoles.length
         });
         } catch (error: any) {
-        res.status(500).json({
-            success: false,
-            message: error.message || "Failed to retrieve active roles"
+        res.status(ErrorHttpStatusCode.INTERNAL_SERVER_ERROR).json({
+            status: ErrorHttpStatusCode.INTERNAL_SERVER_ERROR,
+            message: error.message || successCodes.FAILD_TO_RETRIVE_DATA
         });
         }
     });

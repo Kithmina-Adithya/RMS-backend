@@ -21,6 +21,9 @@ import { DepartmentEmailService } from "../../domain/services/department-email-s
 import { UserEntity } from "../../infrastructure/entities/user-entity";
 import { PostgreSQLUserDataSource } from "../../data/data-sources/postgresql/user-data-source";
 import { UserRepositoryImpl } from "../../domain/repositories/user-repository";
+import { SuccessHttpStatusCode } from "../../config/success.http.status.codes";
+import successCodes from "../../config/success.codes";
+import { ErrorHttpStatusCode } from "../../config/error.http.status.codes";
 
 export default function DepartmentRouter(){
     const router = express.Router();
@@ -56,16 +59,16 @@ export default function DepartmentRouter(){
     router.get("/", async (req: Request, res: Response) => {
         try {
             const departments = await getAllDepartments.execute();
-            res.status(200).json({
-                success: true,
-                message: "Departments retrieved successfully",
+            res.status(SuccessHttpStatusCode.OK).json({
+                status: SuccessHttpStatusCode.OK,
+                message: successCodes.SUCCESSFULLY_DATA_RETRIVED,
                 data: departments,
                 count: departments.length
             });
         } catch (error: any) {
-            res.status(500).json({
-                success: false,
-                message: error.message || "Failed to retrieve departments"
+            res.status(ErrorHttpStatusCode.INTERNAL_SERVER_ERROR).json({
+                status: ErrorHttpStatusCode.INTERNAL_SERVER_ERROR,
+                message: error.message || successCodes.FAILD_TO_RETRIVE_DATA
             });
         }
     });
@@ -76,21 +79,21 @@ export default function DepartmentRouter(){
         try {
             const department = await getAllDepartments.executeById(department_id);
             if (department) {
-                res.status(200).json({
-                    success: true,
-                    message: "Department retrieved successfully",
+                res.status(SuccessHttpStatusCode.OK).json({
+                    status: SuccessHttpStatusCode.OK,
+                    message: successCodes.SUCCESSFULLY_DATA_RETRIVED,
                     data: department
                 });
             } else {
-                res.status(404).json({
-                    success: false,
-                    message: "Department not found"
+                res.status(ErrorHttpStatusCode.NOT_FOUND).json({
+                    status: ErrorHttpStatusCode.NOT_FOUND,
+                    message: successCodes.NOT_FOUND
                 });
             }
         } catch (error: any) {
-            res.status(500).json({
-                success: false,
-                message: error.message || "Failed to retrieve department"
+            res.status(ErrorHttpStatusCode.INTERNAL_SERVER_ERROR).json({
+                status: ErrorHttpStatusCode.INTERNAL_SERVER_ERROR,
+                message: error.message || successCodes.FAILD_TO_RETRIVE_DATA
             });
         }
     });
@@ -98,16 +101,16 @@ export default function DepartmentRouter(){
     router.get('/list/all', async (req: Request, res: Response) => {
         try {
             const departments = await getDepartmentsWithCounts.execute();
-            res.status(200).json({
-                success: true,
-                message: "Departments retrieved successfully",
+            res.status(SuccessHttpStatusCode.OK).json({
+                status: SuccessHttpStatusCode.OK,
+                message: successCodes.SUCCESSFULLY_DATA_RETRIVED,
                 data: departments,
                 count: departments.length
             });
         } catch (error: any) {
-            res.status(500).json({
-                success: false,
-                message: error.message || "Failed to retrieve departments"
+            res.status(ErrorHttpStatusCode.INTERNAL_SERVER_ERROR).json({
+                status: ErrorHttpStatusCode.INTERNAL_SERVER_ERROR,
+                message: error.message || successCodes.FAILD_TO_RETRIVE_DATA
             });
         }
     });
@@ -118,21 +121,21 @@ export default function DepartmentRouter(){
             const updatedDepartment = await updateDepartment.execute(req.body);
 
             if (updatedDepartment) {
-                res.status(200).json({
-                    success: true,
-                    message: "Department updated successfully",
+                res.status(SuccessHttpStatusCode.OK).json({
+                    status: SuccessHttpStatusCode.OK,
+                    message: successCodes.SUCCESSFULLY_DATA_UPDATED,
                     data: updatedDepartment
                 });
             } else {
-                res.status(404).json({
-                    success: false,
-                    message: "Department not found"
+                res.status(ErrorHttpStatusCode.NOT_FOUND).json({
+                    status: ErrorHttpStatusCode.NOT_FOUND,
+                    message: successCodes.NOT_FOUND
                 });
             }
         } catch (error: any) {
-            res.status(500).json({
-                success: false,
-                message: error.message || "Failed to update department"
+            res.status(ErrorHttpStatusCode.INTERNAL_SERVER_ERROR).json({
+                status: ErrorHttpStatusCode.INTERNAL_SERVER_ERROR,
+                message: error.message || successCodes.FAILD_TO_RETRIVE_DATA
             });
         }
     });
@@ -146,21 +149,21 @@ export default function DepartmentRouter(){
 
             const result = await deleteDepartment.execute(department_id);
             if (result) {
-                res.status(200).json({
-                    success: true,
-                    message: "Department deleted successfully"
+                res.status(SuccessHttpStatusCode.OK).json({
+                    status: SuccessHttpStatusCode.OK,
+                    message: successCodes.SUCCESSFULLY_DATA_DELETED
                 });
             } else {
-                res.status(404).json({
-                    success: false,
-                    message: "Department not found"
+                res.status(ErrorHttpStatusCode.NOT_FOUND).json({
+                    status: ErrorHttpStatusCode.NOT_FOUND,
+                    message: successCodes.NOT_FOUND
                 });
             }
 
         } catch (error: any) {
-            res.status(400).json({
-                success: false,
-                message: error.message || "Failed to delete department"
+            res.status(ErrorHttpStatusCode.BAD_REQUEST).json({
+                status: ErrorHttpStatusCode.BAD_REQUEST,
+                message: error.message || successCodes.FAILD_TO_DELETE_DATA
             });
         }
     });
@@ -171,22 +174,21 @@ export default function DepartmentRouter(){
         async (req: Request, res: Response) => {
         try {
             const newDepartment = await createDepartment.execute(req.body);
-            res.status(201).json({
-                success: true,
-                message: "Department created successfully",
+            res.status(SuccessHttpStatusCode.CREATED).json({
+                status: SuccessHttpStatusCode.CREATED,
+                message: successCodes.SUCCESSFULLY_DATA_ADDED,
                 data: newDepartment
             });
         } catch (error: any) {
             if (error.message.includes("already exists")) {
-                return res.status(409).json({
-                    success: false,
-                    message: error.message,
-                    code: "DUPLICATE_ID"
+                return res.status(ErrorHttpStatusCode.DUPLICATE).json({
+                    status: ErrorHttpStatusCode.DUPLICATE,
+                    message: error.message
                 });
             } else {
-                res.status(400).json({
-                    success: false,
-                    message: error.message || "Failed to create department"
+                res.status(ErrorHttpStatusCode.BAD_REQUEST).json({
+                    status: ErrorHttpStatusCode.BAD_REQUEST,
+                    message: error.message || successCodes.FAILD_TO_CREATE_DATA
                 });
             }
         }
