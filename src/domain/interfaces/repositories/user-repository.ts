@@ -4,6 +4,7 @@ export interface UserRepository {
   create(user: CreateUserRequest): Promise<User>;
   findAll(): Promise<User[]>;
   findById(id: number): Promise<User | null>;
+  findByJobProfileId(jobProfileId: number): Promise<User[]>;
   delete(id: number): Promise<boolean>;
   update(id: number, userData: UpdateUserRequest): Promise<User | null>;
   existsById(id: number): Promise<boolean>;

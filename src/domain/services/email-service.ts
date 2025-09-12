@@ -5,7 +5,7 @@ import { UpdateUserRequest } from "../models/user";
 import { JobProfileDataSource } from "../../data/interfaces/job-profile-datasource";
 import { RoleDataSource } from "../../data/data-sources/postgresql/role-data-source";
 
-export class EmailService {
+export class UserEmailService {
     constructor(
         private emailProvider: IEmailService,
         private jobProfileDataSource: JobProfileDataSource,

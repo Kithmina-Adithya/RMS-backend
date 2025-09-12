@@ -3,7 +3,7 @@ import { UpdateUserRequest, User } from "../../models/user";
 import { ActivityLogService } from "../../services/activity-log-service";
 import { ACTIVITY_LOG_ACTIONS } from "../../constants/activity-log-actions";
 import { UpdateUserUseCase } from "../../interfaces/use-cases/user/update-user-use-case";
-import { EmailService } from "../../services/email-service";
+import { UserEmailService } from "../../services/email-service";
 import { ErrorMessages } from "../../../config/error.messages";
 import { BadRequestError, NotFoundError } from "../../../utils/Errors";
 import { ErrorCodes } from "../../../config/error.codes";
@@ -12,12 +12,12 @@ import { ErrorTypes } from "../../../config/error.types";
 export class UpdateUser implements UpdateUserUseCase {
     userRepository: UserRepository;
     activityLogService: ActivityLogService;
-    emailService: EmailService;
+    emailService: UserEmailService;
 
     constructor(
         userRepository: UserRepository,
         activityLogService: ActivityLogService,
-        emailService: EmailService
+        emailService: UserEmailService
     ) {
         this.userRepository = userRepository;
         this.activityLogService = activityLogService;

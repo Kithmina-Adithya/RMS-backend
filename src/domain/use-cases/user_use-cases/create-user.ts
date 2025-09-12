@@ -3,7 +3,7 @@ import { UserRepository } from '../../interfaces/repositories/user-repository';
 import { CreateUserUseCase } from '../../interfaces/use-cases/user/create-user-use-case'; 
 import { ActivityLogService} from '../../services/activity-log-service';
 import { ACTIVITY_LOG_ACTIONS } from '../../constants/activity-log-actions';
-import { EmailService } from '../../services/email-service';
+import { UserEmailService } from '../../services/email-service';
 import { ErrorCodes } from '../../../config/error.codes';
 import { BadRequestError } from '../../../utils/Errors';
 import { ErrorTypes } from '../../../config/error.types';
@@ -12,9 +12,9 @@ import { ErrorMessages } from '../../../config/error.messages';
 export class CreateUser implements CreateUserUseCase {
     userRepository: UserRepository;
     activityLogService: ActivityLogService;
-    emailService: EmailService;
+    emailService: UserEmailService;
 
-    constructor(userRepository: UserRepository, activityLogService: ActivityLogService, emailService: EmailService){
+    constructor(userRepository: UserRepository, activityLogService: ActivityLogService, emailService: UserEmailService){
         this.userRepository = userRepository;
         this.activityLogService = activityLogService;
         this.emailService = emailService;

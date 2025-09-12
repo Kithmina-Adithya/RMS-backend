@@ -3,3 +3,7 @@ import { JobProfile, CreateJobProfileRequest  } from "../../../models/job-profil
 export interface CreateJobProfileUseCase {
     execute(data: CreateJobProfileRequest): Promise<JobProfile>;
 }
+
+export interface CreateJobProfileWithPdfUseCase {
+    execute(data: CreateJobProfileRequest, pdfBuffer: Buffer, pdfOriginalName: string): Promise<JobProfile>;
+}

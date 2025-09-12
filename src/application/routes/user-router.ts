@@ -15,7 +15,7 @@ import { ActivityLogRepositoryImpl } from "../../domain/repositories/activity-lo
 import { ActivityLogDataSourceImpl } from "../../data/data-sources/postgresql/activity-log-data-source";
 import { ActivityLogEntity } from "../../infrastructure/entities/activity-log-entity";
 import { ActivityLogService } from "../../domain/services/activity-log-service";
-import { EmailService } from "../../domain/services/email-service";
+import { UserEmailService } from "../../domain/services/email-service";
 import { NodemailerEmailProvider } from "../../infrastructure/services/nodemailer-email-provider"; 
 import { JobProfileRepositoryImpl } from "../../data/data-sources/postgresql/job-profile-data-source";
 import { RoleEntity } from "../../infrastructure/entities/role-entity";
@@ -49,7 +49,7 @@ export default function UserRouter() {
 
   // Email service setup
   const emailProvider = new NodemailerEmailProvider();
-  const emailService = new EmailService(emailProvider, jobProfileRepository, roleDataSource);
+  const emailService = new UserEmailService(emailProvider, jobProfileRepository, roleDataSource);
 
   // Use cases
   // creating the objects for creating the user

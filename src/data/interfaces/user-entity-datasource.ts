@@ -4,6 +4,7 @@ export interface UserDataSource {
     create(user: CreateUserRequest): Promise<User>;
     getAll(): Promise<User[]>;
     getOne(id: number): Promise<User | null>;
+    findByJobProfileId(jobProfileId: number): Promise<User[]>;
     deleteOne(id: number): Promise<boolean>;
     update(id: number, userData: UpdateUserRequest): Promise<User>;
     existsById(id: number): Promise<boolean>; 

@@ -24,6 +24,10 @@ import { UserRepositoryImpl } from "../../domain/repositories/user-repository";
 import { SuccessHttpStatusCode } from "../../config/success.http.status.codes";
 import successCodes from "../../config/success.codes";
 import { ErrorHttpStatusCode } from "../../config/error.http.status.codes";
+import { UserEmailService } from "../../domain/services/email-service";
+import { PostgreSQLRoleDataSource } from "../../data/data-sources/postgresql/role-data-source";
+import { RoleEntity } from "../../infrastructure/entities/role-entity";
+import { JobProfileRepositoryImpl } from "../../data/data-sources/postgresql/job-profile-data-source";
 
 export default function DepartmentRouter(){
     const router = express.Router();
@@ -41,18 +45,25 @@ export default function DepartmentRouter(){
 
     // Email service dependency injection
     const emailProvider = new NodemailerEmailProvider();
-    const emailService = new DepartmentEmailService(emailProvider);
+    const departmentEmailService = new DepartmentEmailService(emailProvider);
 
     // User injection
     const userRepository = AppDataSource.getRepository(UserEntity);
     const userDataSource = new PostgreSQLUserDataSource(userRepository);
     const userRepositoryImpl = new UserRepositoryImpl(userDataSource);
 
+    const jobProfileRepository = new JobProfileRepositoryImpl();
+    const roleRepository = AppDataSource.getRepository(RoleEntity);
+    const roleDataSource = new PostgreSQLRoleDataSource(roleRepository);
+
+    // Email service setup
+    const userEmailService = new UserEmailService(emailProvider, jobProfileRepository, roleDataSource);
+
     // Use Cases
     const getAllDepartments =  new GetAllDepartments(deptRepositoryImpl);
-    const updateDepartment = new UpdateDepartment(deptRepositoryImpl, activityLogService, emailService, userRepositoryImpl);
+    const updateDepartment = new UpdateDepartment(deptRepositoryImpl, activityLogService, departmentEmailService, userEmailService, userRepositoryImpl, jobProfileRepository);
     const deleteDepartment = new DeleteDepartment(deptRepositoryImpl);
-    const createDepartment = new CreateDepartment(deptRepositoryImpl, activityLogService, userRepositoryImpl, emailService);
+    const createDepartment = new CreateDepartment(deptRepositoryImpl, activityLogService, userRepositoryImpl, departmentEmailService);
     const getDepartmentsWithCounts = new GetAllDepartmentsWithCounts(deptRepositoryImpl);
 
     // Get all departments
@@ -120,23 +131,84 @@ export default function DepartmentRouter(){
         try {
             const updatedDepartment = await updateDepartment.execute(req.body);
 
-            if (updatedDepartment) {
-                res.status(200).json({
-                    success: true,
-                    message: successCodes.SUCCESSFULLY_DATA_UPDATED,
-                    data: updatedDepartment
+            res.status(200).json({
+                success: true,
+                message: successCodes.SUCCESSFULLY_DATA_UPDATED,
+                data: updatedDepartment
+            });
+
+        } catch (error: any) {
+            if(error.message.includes(successCodes.DUPLICATE_ENTRY)){
+                return res.status(ErrorHttpStatusCode.DUPLICATE).json({
+                    success: false,
+                    message: error.message || successCodes.DUPLICATE_ENTRY
+                });
+            } else if (error.message.includes("Invalid department head user ID")) {
+                return res.status(ErrorHttpStatusCode.BAD_REQUEST).json({
+                    success: false,
+                    message: error.message || successCodes.INVALID_ID
+                });
+            } else if (error.message.includes("Department not found")) {
+                return res.status(ErrorHttpStatusCode.NOT_FOUND).json({
+                    success: false,
+                    message: error.message || successCodes.NOT_FOUND
+                });
+            } else if(error.message.includes("New department head user not found")) {
+                return res.status(ErrorHttpStatusCode.NOT_FOUND).json({
+                    success: false,
+                    message: error.message || successCodes.NOT_FOUND
+                });
+            } else if (error.message.includes(successCodes.MISSING_FIELDS)) {
+                return res.status(ErrorHttpStatusCode.BAD_REQUEST).json({
+                    success: false,
+                    message: error.message || successCodes.MISSING_FIELDS
+                });
+            } else if (error.message.includes("Department head is already heading another department")) {
+                return res.status(ErrorHttpStatusCode.BAD_REQUEST).json({
+                    success: false,
+                    message: error.message
                 });
             } else {
-                res.status(404).json({
+                return res.status(ErrorHttpStatusCode.INTERNAL_SERVER_ERROR).json({
                     success: false,
-                    message: successCodes.NOT_FOUND
+                    message: error.message || successCodes.FAILD_TO_UPDATE_DATA
+                });
+            }if(error.message.includes(successCodes.DUPLICATE_ENTRY)){
+                return res.status(ErrorHttpStatusCode.DUPLICATE).json({
+                    success: false,
+                    message: error.message || successCodes.DUPLICATE_ENTRY
+                });
+            } else if (error.message.includes("Invalid department head user ID")) {
+                return res.status(ErrorHttpStatusCode.BAD_REQUEST).json({
+                    success: false,
+                    message: error.message || successCodes.INVALID_ID
+                });
+            } else if (error.message.includes("Department not found")) {
+                return res.status(ErrorHttpStatusCode.NOT_FOUND).json({
+                    success: false,
+                    message: error.message || successCodes.NOT_FOUND
+                });
+            } else if(error.message.includes("New department head user not found")) {
+                return res.status(ErrorHttpStatusCode.NOT_FOUND).json({
+                    success: false,
+                    message: error.message || successCodes.NOT_FOUND
+                });
+            } else if (error.message.includes(successCodes.MISSING_FIELDS)) {
+                return res.status(ErrorHttpStatusCode.BAD_REQUEST).json({
+                    success: false,
+                    message: error.message || successCodes.MISSING_FIELDS
+                });
+            } else if (error.message.includes("Department head is already heading another department")) {
+                return res.status(ErrorHttpStatusCode.BAD_REQUEST).json({
+                    success: false,
+                    message: error.message
+                });
+            } else {
+                return res.status(ErrorHttpStatusCode.INTERNAL_SERVER_ERROR).json({
+                    success: false,
+                    message: error.message || successCodes.FAILD_TO_UPDATE_DATA
                 });
             }
-        } catch (error: any) {
-            res.status(500).json({
-                success: false,
-                message: error.message || successCodes.FAILD_TO_RETRIVE_DATA
-            });
         }
     });
 

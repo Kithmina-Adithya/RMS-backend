@@ -182,4 +182,13 @@ export class PostgreSQLUserDataSource implements UserDataSource {
     });
     return (result.affected ?? 0) > 0;
   }
+
+  async findByJobProfileId(jobProfileId: number): Promise<User[]> {
+    const users = await this.userRepository.find({
+      where: { job_profile_id: jobProfileId },
+      select: ["id", "name", "email", "is_active", "role_id", "job_profile_id", "createdAt", "updatedAt"],
+      relations: ["users"]
+    });
+    return users;
+  }
 }

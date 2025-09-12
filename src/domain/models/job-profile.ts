@@ -50,3 +50,27 @@ export interface ApproveJobProfileRequest {
   performedByUserId: number;
   is_approved: boolean;
 }
+
+export interface CreateJobProfileWithPdfRequest {
+    job_profile_title: string;
+    department_id: number;
+    performedByUserId: number;
+    pdf_file_path: string;
+    pdf_file_name: string;
+}
+
+// update request type
+export interface UpdateJobProfileRequest {
+  job_profile_id: number;
+  job_title?: string;
+  department_id?: number;
+  designation?: string;
+  skills?: string;
+  values?: string;
+  knowledge?: string;
+  experience?: string;
+  approved_by?: number;
+  is_approved?: boolean | false;
+  performedByUserId: number;
+  is_active?: boolean | true;
+}

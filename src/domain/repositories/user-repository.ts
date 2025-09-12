@@ -36,4 +36,8 @@ export class UserRepositoryImpl implements UserRepository {
   async existsByEmail(email: string): Promise<boolean> {
     return await this.userDataSource.existsByEmail(email);
   }
+
+  async findByJobProfileId(jobProfileId: number): Promise<User[]> {
+    return await this.userDataSource.findByJobProfileId(jobProfileId);
+  }
 }

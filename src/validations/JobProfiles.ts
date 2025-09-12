@@ -1,4 +1,5 @@
 import * as Joi from 'joi';
+import { z } from 'zod';
 
 export const createJobProfileValidation = Joi.object({
   job_title: Joi.string().min(2).max(150).required().messages({
@@ -56,4 +57,21 @@ export const createJobProfileValidation = Joi.object({
     'number.positive': 'Performed by user ID must be a positive number',
     'any.required': 'Performed by user ID is required'
   })
+});
+
+export const createJobProfileWithPdfValidation = z.object({
+    job_profile_title: z
+        .string()
+        .min(1, "Job profile title is required")
+        .max(200, "Job profile title must be less than 200 characters"),
+    
+    department_id: z
+        .string()
+        .transform(val => parseInt(val))
+        .refine(val => !isNaN(val) && val > 0, "Valid department ID is required"),
+    
+    performedByUserId: z
+        .string()
+        .transform(val => parseInt(val))
+        .refine(val => !isNaN(val) && val > 0, "Valid user ID is required")
 });
