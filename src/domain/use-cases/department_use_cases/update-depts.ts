@@ -2,14 +2,14 @@ import { Department, UpdateDepartmentRequest } from "../../models/department";
 import { UpdateDepartmentUseCase } from "../../interfaces/use-cases/department/update-dept-use-case";
 import { DepartmentRepository } from "../../interfaces/repositories/department-repository";
 import { ACTIVITY_LOG_ACTIONS } from "../../constants/activity-log-actions";
-import { ActivityLogService } from "../../services/activity-log-service";
-import { DepartmentEmailService } from "../../services/department-email-service";
+import { ActivityLogService } from "../../services/Activity_Logs/activity-log-service";
+import { DepartmentEmailService } from "../../services/Email/department-email-service";
 import { UserRepository } from "../../interfaces/repositories/user-repository";
 import { UpdateUserRequest } from "../../models/user";
 import { UpdateJobProfileRequest } from "../../models/job-profile";
 import successCodes from "../../../config/success.codes";
 import { JobProfileDataSource } from "../../interfaces/repositories/job-profile-repository";
-import { UserEmailService } from "../../services/email-service";
+import { UserEmailService } from "../../services/Email/email-service";
 
 export class UpdateDepartment implements UpdateDepartmentUseCase {
     departmentRepository: DepartmentRepository;

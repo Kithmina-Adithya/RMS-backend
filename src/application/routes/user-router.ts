@@ -14,8 +14,8 @@ import { createUserValidation, deleteUserValidation, updateUserValidation } from
 import { ActivityLogRepositoryImpl } from "../../domain/repositories/activity-log-repository";
 import { ActivityLogDataSourceImpl } from "../../data/data-sources/postgresql/activity-log-data-source";
 import { ActivityLogEntity } from "../../infrastructure/entities/activity-log-entity";
-import { ActivityLogService } from "../../domain/services/activity-log-service";
-import { UserEmailService } from "../../domain/services/email-service";
+import { ActivityLogService } from "../../domain/services/Activity_Logs/activity-log-service";
+import { UserEmailService } from "../../domain/services/Email/email-service";
 import { NodemailerEmailProvider } from "../../infrastructure/services/nodemailer-email-provider"; 
 import { JobProfileRepositoryImpl } from "../../data/data-sources/postgresql/job-profile-data-source";
 import { RoleEntity } from "../../infrastructure/entities/role-entity";

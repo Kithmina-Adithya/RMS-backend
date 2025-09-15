@@ -9,7 +9,7 @@ import {
 import { validationMiddleware } from '../middlewares/validation.middleware';
 import { createJobProfileValidation, createJobProfileWithPdfValidation } from '../../validations/JobProfiles';
 import { CreateJobProfile } from '../../domain/use-cases/job_profile_use_case/create-job-profile';
-import { ActivityLogService } from '../../domain/services/activity-log-service';
+import { ActivityLogService } from '../../domain/services/Activity_Logs/activity-log-service';
 import { ActivityLogRepositoryImpl } from '../../domain/repositories/activity-log-repository';
 import { ActivityLogDataSourceImpl } from '../../data/data-sources/postgresql/activity-log-data-source';
 import { AppDataSource } from '../../infrastructure/connection/datasource';
@@ -21,14 +21,13 @@ import { UserEntity } from '../../infrastructure/entities/user-entity';
 import { PostgreSQLUserDataSource } from '../../data/data-sources/postgresql/user-data-source';
 import { UserRepositoryImpl } from '../../domain/repositories/user-repository';
 import { ApproveJobProfile } from '../../domain/use-cases/job_profile_use_case/approve-job-profile';
-import { SuccessHttpStatusCode } from '../../config/success.http.status.codes';
 import successCodes from '../../config/success.codes';
-import { ErrorHttpStatusCode } from '../../config/error.http.status.codes';
 import { upload_jobProfilePDF } from '../../infrastructure/services/multer_PDF';
 import fs from 'fs';
-import { Folder } from 'lucide-react';
 import { cloudinary } from '../../infrastructure/connection/cloudinary';
-import { override } from 'joi';
+import { ErrorMessages } from '../../config/error.messages';
+import { ToggleStatusJobProfile } from '../../domain/use-cases/job_profile_use_case/toggle-status-job-profile';
+import { JobProfilePdfService } from '../../domain/services/PDF_Uploads/job_profile_pdf_upload';
 
 export default function JobProfileRouter() {
     const jobProfileRouter = express.Router();
@@ -143,7 +142,9 @@ export default function JobProfileRouter() {
     const userRepositoryImpl = new UserRepositoryImpl(userDataSource);
 
     const createJobProfileUseCase = new CreateJobProfile(jobProfileRepository, deptRepositoryImpl, userRepositoryImpl, activityLogService);
-    const approveJobProfileUseCase = new ApproveJobProfile(jobProfileRepository, userRepositoryImpl);
+    const jobProfilePdfService = new JobProfilePdfService();
+    const approveJobProfileUseCase = new ApproveJobProfile(jobProfileRepository, userRepositoryImpl, activityLogService);
+    const toggleStatusJobProfileUseCase = new ToggleStatusJobProfile(jobProfileRepository, userRepositoryImpl, activityLogService);
 
     jobProfileRouter.post("/", validationMiddleware(createJobProfileValidation), async (req: Request, res: Response) => {
         try {
@@ -163,7 +164,7 @@ export default function JobProfileRouter() {
         }
     });
 
-    jobProfileRouter.post("/upload", 
+    jobProfileRouter.post("/create", 
         upload_jobProfilePDF.single('job_profile_pdf'), async (req: Request, res: Response) => {
             try {
                 // Check if file was uploaded
@@ -177,115 +178,73 @@ export default function JobProfileRouter() {
                 // Extract data from request
                 const { job_profile_title, department_id, performedByUserId } = req.body;
 
-                req.body.job_profile_title = job_profile_title?.replace(/^"|"$/g, '') || '';
+                // Clean title and validate required fields
+                const cleanTitle = job_profile_title?.replace(/^"|"$/g, '') || '';
+                
+                if (!cleanTitle || !department_id || !performedByUserId) {
+                    return res.status(400).json({
+                        success: false,
+                        message: ErrorMessages.E13
+                    });
+                }
 
-                console.log("Cleaned data:", {
-                    job_profile_title,
-                    department_id,
-                    performedByUserId
+                // Upload PDF to Cloudinary
+                const uploadResult = await jobProfilePdfService.uploadJobProfilePdf({
+                    job_profile_title: cleanTitle,
+                    file: req.file
                 });
 
-                // Basic validation of required fields
-                if (!job_profile_title || !department_id || !performedByUserId) {
-                    return res.status(400).json({
-                        success: false,
-                        message: "Missing required fields: job_profile_title, department_id, or performedByUserId"
-                    });
-                }
+                // Create job profile in database with PDF info
+                // const jobProfileData = {
+                //     job_title: cleanTitle,
+                //     department_id: parseInt(department_id),
+                //     performedByUserId: parseInt(performedByUserId),
+                //     pdf_file_path: uploadResult.pdf_file_path,
+                //     pdf_file_name: uploadResult.pdf_file_name,
+                //     cloudinary_public_id: uploadResult.cloudinary_public_id
+                // };
 
-                // Validate file type
-                const fileExtension = req.file.originalname.split('.').pop()?.toLowerCase();
-                console.log("File extension:", fileExtension);
+                // Add some sample data for this export interface CreateJobProfileRequest {
+                // job_title: string;
+                // department_id: number;
+                // skills?: string;
+                // values?: string;
+                // knowledge?: string;
+                // experience?: string;
+                // approved_by?: number;
+                // is_approved?: boolean | false;
+                // performedByUserId: number;
+                // is_active?: boolean | true;
+                // pdf_file_path?: string;
+                // pdf_file_name?: string;
+                // cloudinary_public_id?: string;
+                // }
 
-                if (fileExtension !== 'pdf') {
-                    console.log("Invalid file type");
-                    if (fs.existsSync(req.file.path)) {
-                        fs.unlinkSync(req.file.path);
-                    }
-                    return res.status(400).json({
-                        success: false,
-                        message: "Only PDF files are allowed"
-                    });
-                }
-
-                // Upload file to Cloudinary with better error handling
-                let cloudinaryResponse;
-                try {
-                    // Create a safe public_id (remove special characters and spaces)
-                    const safeTitle = job_profile_title.replace(/[^a-zA-Z0-9]/g, '-').toLowerCase();
-                    const publicId = `job_profiles/${safeTitle}-${Date.now()}`;
-                    
-                    console.log("Upload parameters:", {
-                        path: req.file.path,
-                        folder: 'job_profiles',
-                        resource_type: "raw",
-                        public_id: publicId
-                    });
-
-                    cloudinaryResponse = await cloudinary.uploader.upload(req.file.path, {
-                        folder: 'job_profiles',
-                        resource_type: "raw",
-                        public_id: publicId,
-                        use_filename: false,
-                        unique_filename: true
-                    });
-                    
-                    console.log("Cloudinary upload successful:", {
-                        secure_url: cloudinaryResponse.secure_url,
-                        public_id: cloudinaryResponse.public_id,
-                        resource_type: cloudinaryResponse.resource_type
-                    });
-                    
-                } catch (cloudinaryError: any) {
-                    // Clean up file
-                    if (fs.existsSync(req.file.path)) {
-                        fs.unlinkSync(req.file.path);
-                    }
-
-                    let errorMessage = "Failed to upload file to cloud storage";
-                    if (cloudinaryError.error?.http_code === 401) {
-                        errorMessage = "Cloudinary authentication failed. Check your API credentials.";
-                    } else if (cloudinaryError.error?.http_code === 404) {
-                        errorMessage = "Cloudinary configuration error. Check your cloud name.";
-                    } else if (cloudinaryError.message?.includes('Invalid JSON')) {
-                        errorMessage = "Cloudinary configuration error. Please verify your credentials.";
-                    }
-
-                    return res.status(500).json({
-                        success: false,
-                        message: errorMessage,
-                        error: cloudinaryError.message,
-                        debug: process.env.NODE_ENV === 'development' ? {
-                            http_code: cloudinaryError.error?.http_code,
-                            cloudinary_error: cloudinaryError.error
-                        } : undefined
-                    });
-                }
-
-                // Clean up the temporary file after successful upload
-                if (fs.existsSync(req.file.path)) {
-                    fs.unlinkSync(req.file.path);
-                    console.log("Temporary file cleaned up");
-                }
-
-                // Prepare response data
-                const responseData = {
-                    job_profile_title,
+                const temporarySampleData = {
+                    job_title: cleanTitle,
                     department_id: parseInt(department_id),
                     performedByUserId: parseInt(performedByUserId),
-                    pdf_file_path: cloudinaryResponse.secure_url,
-                    pdf_file_name: req.file.originalname,
-                    cloudinary_public_id: cloudinaryResponse.public_id,
-                    file_size: req.file.size,
-                    upload_timestamp: new Date().toISOString()
+                    pdf_file_path: uploadResult.pdf_file_path,
+                    pdf_file_name: uploadResult.pdf_file_name,
+                    cloudinary_public_id: uploadResult.cloudinary_public_id,
+                    skills: "Sample skills",
+                    values: "Sample values",
+                    knowledge: "Sample knowledge",
+                    experience: "Sample experience",
+                    is_approved: false,
+                    is_active: true,
                 };
 
-                console.log("Sending successful response");
+                const jobProfile = await createJobProfileUseCase.execute(temporarySampleData);
+                // const jobProfile = await createJobProfileUseCase.execute(jobProfileData);
 
                 res.status(201).json({
                     success: true,
-                    message: "Job profile PDF uploaded successfully",
-                    data: responseData
+                    message: "Job profile created successfully",
+                    data: {
+                        jobProfile,
+                        uploadInfo: uploadResult
+                    }
                 });
 
             } catch (error) {
@@ -293,9 +252,7 @@ export default function JobProfileRouter() {
                 if (req.file && fs.existsSync(req.file.path)) {
                     fs.unlinkSync(req.file.path);
                 }
-                
-                console.error("Error creating job profile with PDF:", error);
-                res.status(500).json({
+                res.status(400).json({
                     success: false,
                     message: "Failed to create job profile",
                     error: error instanceof Error ? error.message : "Unknown error"
@@ -322,19 +279,86 @@ export default function JobProfileRouter() {
                     message: successCodes.NOT_FOUND
                 });
             }
-
             res.status(200).json({
                 success: true,
                 message: successCodes.SUCCESSFULLY_DATA_UPDATED,
                 data: updatedJobProfile
             });
-        } catch (error) {
-            console.error("Error updating job profile approval status:", error);
-            res.status(500).json({
-                success: false,
-                message: successCodes.FAILD_TO_UPDATE_DATA,
-                error: error instanceof Error ? error.message : successCodes.UNKNOWN_ERROR
+        } catch (error: any) {
+            if(error.message.includes("Missing required fields")) {
+                return res.status(400).json({
+                    success: false,
+                    message: "ErrorMessage: "+ ErrorMessages.E13
+                });
+            } else if (error.message.includes("Job profile not found")) {
+                return res.status(404).json({
+                    success: false,
+                    message: "ErrorMessage: "+ ErrorMessages.E3
+                });
+            } else if (error.message.includes("Only department heads can approve job profiles")) {
+                return res.status(403).json({
+                    success: false,
+                    message: "ErrorMessage: "+ ErrorMessages.E7
+                });
+            } else {
+                res.status(500).json({
+                    success: false,
+                    message: "ErrorMessage: "+ ErrorMessages.E4
+                });
+            }
+        }
+    });
+
+    // API for acitivate or deactivate a job profile
+    jobProfileRouter.patch("/:id/status", async (req: Request, res: Response) => {
+        try {
+            const jobProfileId = parseInt(req.params.id);
+            const { is_active, performedByUserId } = req.body;
+
+            const updatedJobProfile = await toggleStatusJobProfileUseCase.execute({
+                job_profile_id: jobProfileId,
+                is_active,
+                performedByUserId
             });
+
+            if (!updatedJobProfile) {
+                return res.status(404).json({
+                    success: false,
+                    message: successCodes.NOT_FOUND
+                });
+            }
+            res.status(200).json({
+                success: true,
+                message: successCodes.SUCCESSFULLY_DATA_UPDATED,
+                data: updatedJobProfile
+            });
+        } catch (error: any) {
+            if(error.message.includes(ErrorMessages.E13)) {
+                return res.status(400).json({
+                    success: false,
+                    message: "ErrorMessage: "+ ErrorMessages.E13
+                });
+            } else if (error.message.includes(ErrorMessages.E8)) {
+                return res.status(404).json({
+                    success: false,
+                    message: "ErrorMessage: "+ ErrorMessages.E8
+                });
+            } else if (error.message.includes(ErrorMessages.E11)) {
+                return res.status(404).json({
+                    success: false,
+                    message: "ErrorMessage: "+ ErrorMessages.E11
+                });
+            } else if (error.message.includes(ErrorMessages.E7)) {
+                return res.status(403).json({
+                    success: false,
+                    message: "ErrorMessage: "+ ErrorMessages.E7
+                });
+            } else {
+                res.status(500).json({
+                    success: false,
+                    message: "ErrorMessage: "+ ErrorMessages.E4
+                });
+            }
         }
     });
 

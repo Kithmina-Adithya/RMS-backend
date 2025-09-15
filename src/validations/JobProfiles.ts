@@ -15,12 +15,6 @@ export const createJobProfileValidation = Joi.object({
     'any.required': 'Department ID is required'
   }),
   
-  designation: Joi.string().min(2).max(100).required().messages({
-    'string.empty': 'Designation is required',
-    'string.min': 'Designation must be at least 2 characters long',
-    'string.max': 'Designation must be less than 100 characters long'
-  }),
-  
   skills: Joi.string().optional().allow('').max(2000).messages({
     'string.max': 'Skills must be less than 2000 characters long'
   }),

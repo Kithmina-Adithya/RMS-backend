@@ -1,9 +1,9 @@
 import { User, CreateUserRequest } from '../../models/user';
 import { UserRepository } from '../../interfaces/repositories/user-repository';
 import { CreateUserUseCase } from '../../interfaces/use-cases/user/create-user-use-case'; 
-import { ActivityLogService} from '../../services/activity-log-service';
+import { ActivityLogService} from '../../services/Activity_Logs/activity-log-service';
 import { ACTIVITY_LOG_ACTIONS } from '../../constants/activity-log-actions';
-import { UserEmailService } from '../../services/email-service';
+import { UserEmailService } from '../../services/Email/email-service';
 import { ErrorCodes } from '../../../config/error.codes';
 import { BadRequestError } from '../../../utils/Errors';
 import { ErrorTypes } from '../../../config/error.types';

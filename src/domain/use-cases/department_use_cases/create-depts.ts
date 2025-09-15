@@ -2,9 +2,9 @@ import { Department, CreateDepartmentRequest } from "../../models/department";
 import { CreateDepartmentUseCase } from "../../interfaces/use-cases/department/create-dept-use-case";
 import { DepartmentRepository } from "../../interfaces/repositories/department-repository";
 import { ACTIVITY_LOG_ACTIONS } from "../../constants/activity-log-actions";
-import { ActivityLogService } from "../../services/activity-log-service";
+import { ActivityLogService } from "../../services/Activity_Logs/activity-log-service";
 import { UserRepository } from "../../interfaces/repositories/user-repository";
-import { DepartmentEmailService } from "../../services/department-email-service";
+import { DepartmentEmailService } from "../../services/Email/department-email-service";
 import { BadRequestError } from "../../../utils/Errors";
 
 export class CreateDepartment implements CreateDepartmentUseCase{

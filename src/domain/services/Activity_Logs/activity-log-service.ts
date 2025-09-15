@@ -1,7 +1,7 @@
-import { ActivityLogRepository } from "../interfaces/repositories/activity-log-repository";
-import { ActivityLog } from "../models/activity-log";
-import { ActivityLogAction } from "../constants/activity-log-actions";
-import { ActivityLogEntity } from "../../infrastructure/entities/activity-log-entity";
+import { ActivityLogRepository } from "../../interfaces/repositories/activity-log-repository";
+import { ActivityLog } from "../../models/activity-log";
+import { ActivityLogAction } from "../../constants/activity-log-actions";
+import { ActivityLogEntity } from "../../../infrastructure/entities/activity-log-entity";
 
 export class ActivityLogService {
     private activityLogRepository: ActivityLogRepository;

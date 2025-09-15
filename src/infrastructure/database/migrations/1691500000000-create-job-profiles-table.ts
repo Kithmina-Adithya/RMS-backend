@@ -24,11 +24,6 @@ export class CreateJobProfilesTable1691500000000 implements MigrationInterface {
                     type: "integer"
                 },
                 {
-                    name: "designation",
-                    type: "varchar",
-                    length: "100"
-                },
-                {
                     name: "skills",
                     type: "text",
                     isNullable: true
@@ -62,6 +57,21 @@ export class CreateJobProfilesTable1691500000000 implements MigrationInterface {
                     name: "is_active",
                     type: "boolean",
                     default: true
+                },
+                {
+                    name: "pdf_file_path",
+                    type: "text",
+                    isNullable: true
+                },
+                {
+                    name: "pdf_file_name",
+                    type: "varchar",
+                    length: "255",
+                },
+                {
+                    name: "cloudinary_public_id",
+                    type: "varchar",
+                    length: "255",
                 },
                 {
                     name: "created_at",

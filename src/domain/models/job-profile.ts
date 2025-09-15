@@ -2,7 +2,6 @@ export interface JobProfile {
   job_profile_id: number;
   job_title: string;
   department_id: number;
-  designation: string;
   skills?: string;
   values?: string;
   knowledge?: string;
@@ -12,12 +11,14 @@ export interface JobProfile {
   is_active: boolean;
   created_at?: Date;
   updated_at?: Date;
+  pdf_file_path?: string;
+  pdf_file_name?: string;
+  cloudinary_public_id?: string;
 }
 
 export interface CreateJobProfileRequest {
   job_title: string;
   department_id: number;
-  designation: string;
   skills?: string;
   values?: string;
   knowledge?: string;
@@ -26,13 +27,15 @@ export interface CreateJobProfileRequest {
   is_approved?: boolean | false;
   performedByUserId: number;
   is_active?: boolean | true;
+  pdf_file_path?: string;
+  pdf_file_name?: string;
+  cloudinary_public_id?: string;
 }
 
 export interface JobProfileResponse {
   job_profile_id: number;
   job_title: string;
   department_id: number;
-  designation: string;
   skills?: string;
   values?: string;
   knowledge?: string;
@@ -43,12 +46,21 @@ export interface JobProfileResponse {
   department_name?: string;
   created_at: Date;
   updated_at: Date;
+  pdf_file_path?: string;
+  pdf_file_name?: string;
+  cloudinary_public_id?: string;
 }
 
 export interface ApproveJobProfileRequest {
   job_profile_id: number;
   performedByUserId: number;
   is_approved: boolean;
+}
+
+export interface ToggleStatusJobProfileRequest {
+  job_profile_id: number; 
+  is_active: boolean;
+  performedByUserId: number;
 }
 
 export interface CreateJobProfileWithPdfRequest {
@@ -64,7 +76,6 @@ export interface UpdateJobProfileRequest {
   job_profile_id: number;
   job_title?: string;
   department_id?: number;
-  designation?: string;
   skills?: string;
   values?: string;
   knowledge?: string;

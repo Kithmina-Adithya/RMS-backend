@@ -21,7 +21,6 @@ export class InsertAdminJobProfileData1692600000000 implements MigrationInterfac
             INSERT INTO job_profiles (
                 job_title,
                 department_id,
-                designation,
                 skills,
                 values,
                 knowledge,
@@ -33,7 +32,6 @@ export class InsertAdminJobProfileData1692600000000 implements MigrationInterfac
             ) VALUES (
                 'System Administrator',
                 $1,
-                'Senior Administrator',
                 'System Administration, Database Management, Network Configuration, Security Management, Cloud Infrastructure (AWS/Azure), Linux/Windows Server Management, Docker, Kubernetes, Monitoring & Logging, Backup & Recovery, Scripting (Python/Bash), Infrastructure as Code',
                 'Integrity, Accountability, Continuous Learning, Problem-Solving, Attention to Detail, Team Collaboration, Security-First Mindset, Customer Service Orientation',
                 'IT Infrastructure, Database Systems (PostgreSQL, MySQL), Operating Systems (Linux, Windows), Virtualization Technologies, Cloud Platforms, Security Protocols, Network Protocols, System Monitoring Tools, Backup Solutions, Compliance Standards (ISO 27001, SOC 2)',

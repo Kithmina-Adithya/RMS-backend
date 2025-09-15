@@ -9,7 +9,7 @@ import { JobProfileDataSource } from "../../interfaces/repositories/job-profile-
 import { UserRepository } from "../../interfaces/repositories/user-repository";
 import { CreateJobProfileUseCase } from "../../interfaces/use-cases/job-profiles/create-user-use-case";
 import { JobProfile, CreateJobProfileRequest } from "../../models/job-profile";
-import { ActivityLogService } from "../../services/activity-log-service";
+import { ActivityLogService } from "../../services/Activity_Logs/activity-log-service";
 
 export class CreateJobProfile implements CreateJobProfileUseCase{
     jobProfileRepository: JobProfileDataSource;
@@ -26,7 +26,7 @@ export class CreateJobProfile implements CreateJobProfileUseCase{
 
     async execute(jobProfileData: CreateJobProfileRequest): Promise<JobProfile> {
 
-        if(!jobProfileData.job_title || !jobProfileData.department_id || !jobProfileData.designation){
+        if(!jobProfileData.job_title || !jobProfileData.department_id ){
             throw new BadRequestError(
                 ErrorCodes.E13,
                 ErrorMessages.E13,
@@ -55,7 +55,18 @@ export class CreateJobProfile implements CreateJobProfileUseCase{
                 ErrorTypes.DATA
             );
         }
+        // Check for duplicate job titles within the same department
+        const existingJobProfiles = await this.jobProfileRepository.findByDepartmentId(jobProfileData.department_id);
+        const duplicateJobProfile = existingJobProfiles.find(jp => jp.job_title.toLowerCase() === jobProfileData.job_title.toLowerCase());
 
+        if(duplicateJobProfile){
+            throw new BadRequestError(
+                ErrorCodes.E14,
+                ErrorMessages.E14,
+                true,
+                ErrorTypes.DATA
+            );
+        }
 
         // Needed to check if the performedByUserId is in the users table
         const performingUser = await this.userRepository.findById(jobProfileData.performedByUserId);
@@ -69,7 +80,8 @@ export class CreateJobProfile implements CreateJobProfileUseCase{
         }
 
         // Check the role id of the performing user, if department head, set the is_approved to true, if not, false
-        if(performingUser.role_id === 3){ // 3 is the role_id for department head
+        // call the department head id from the environment variables
+        if(performingUser.role_id === parseInt(process.env.DEPARTMENT_HEAD_ID || "3")){ // 3 is the role_id for department head
             jobProfileData.is_approved = true;
             jobProfileData.approved_by = jobProfileData.performedByUserId;
         } else {

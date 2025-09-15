@@ -76,7 +76,6 @@ export class JobProfileRepositoryImpl implements JobProfileDataSource{
         job_profile_id: entity.job_profile_id,
         job_title: entity.job_title,
         department_id: entity.department_id,
-        designation: entity.designation,
         skills: entity.skills,
         values: entity.values,
         knowledge: entity.knowledge,

@@ -13,7 +13,7 @@ import { authenticateToken } from "../middlewares/auth-middleware";
 import { AppDataSource } from "../../infrastructure/connection/datasource";
 
 import { ActivityLogEntity } from "../../infrastructure/entities/activity-log-entity";
-import { ActivityLogService } from "../../domain/services/activity-log-service";
+import { ActivityLogService } from "../../domain/services/Activity_Logs/activity-log-service";
 import { ActivityLogRepositoryImpl } from "../../domain/repositories/activity-log-repository";
 import { ActivityLogDataSourceImpl } from "../../data/data-sources/postgresql/activity-log-data-source";
 

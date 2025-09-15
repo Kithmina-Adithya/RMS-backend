@@ -1,7 +1,7 @@
-import { EmailData } from "../models/emails";
-import { IEmailService } from "../interfaces/repositories/email-repository";
-import { FeatureEmailTemplates } from "../Templates/Emails/Features/feature-email-templates";
-import { Feature } from "../models/feature";
+import { EmailData } from "../../models/emails";
+import { IEmailService } from "../../interfaces/repositories/email-repository";
+import { FeatureEmailTemplates } from "../../Templates/Emails/Features/feature-email-templates";
+import { Feature } from "../../models/feature";
 
 export class FeatureEmailService {
     constructor(private emailProvider: IEmailService) {}   

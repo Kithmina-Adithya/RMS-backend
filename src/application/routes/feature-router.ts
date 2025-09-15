@@ -9,10 +9,10 @@ import { GetFeaturesByUser } from "../../domain/use-cases/feature_use_cases/get-
 import { AssignFeaturesToUser } from "../../domain/use-cases/feature_use_cases/assign-features-to-user";
 import { RemoveFeatureFromUser } from "../../domain/use-cases/feature_use_cases/remove-feature-from-user";
 import { NodemailerEmailProvider } from "../../infrastructure/services/nodemailer-email-provider";
-import { FeatureEmailService } from "../../domain/services/feature-email-service";
+import { FeatureEmailService } from "../../domain/services/Email/feature-email-service";
 import { AppDataSource } from "../../infrastructure/connection/datasource";
 import { ActivityLogEntity } from "../../infrastructure/entities/activity-log-entity";
-import { ActivityLogService } from "../../domain/services/activity-log-service";
+import { ActivityLogService } from "../../domain/services/Activity_Logs/activity-log-service";
 import { ActivityLogRepositoryImpl } from "../../domain/repositories/activity-log-repository";
 import { ActivityLogDataSourceImpl } from "../../data/data-sources/postgresql/activity-log-data-source";
 import { UserEntity } from "../../infrastructure/entities/user-entity";

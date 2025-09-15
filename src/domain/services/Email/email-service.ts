@@ -1,9 +1,9 @@
-import { EmailData } from "../models/emails";
-import { IEmailService } from "../interfaces/repositories/email-repository";
-import { UserEmailTemplates } from "../Templates/Emails/User/user-email-templates";
-import { UpdateUserRequest } from "../models/user";
-import { JobProfileDataSource } from "../../data/interfaces/job-profile-datasource";
-import { RoleDataSource } from "../../data/data-sources/postgresql/role-data-source";
+import { EmailData } from "../../models/emails";
+import { IEmailService } from "../../interfaces/repositories/email-repository";
+import { UserEmailTemplates } from "../../Templates/Emails/User/user-email-templates";
+import { UpdateUserRequest } from "../../models/user";
+import { JobProfileDataSource } from "../../../data/interfaces/job-profile-datasource";
+import { RoleDataSource } from "../../../data/data-sources/postgresql/role-data-source";
 
 export class UserEmailService {
     constructor(

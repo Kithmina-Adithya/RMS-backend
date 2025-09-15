@@ -3,7 +3,7 @@ import { ACTIVITY_LOG_ACTIONS } from "../../constants/activity-log-actions";
 import { FeatureRepository } from "../../interfaces/repositories/feature-repository";
 import { RemoveFeatureFromUserUseCase } from "../../interfaces/use-cases/features/get-features-use-case";
 import { RemoveFeatureFromUserRequest, RemoveFeatureFromUserResponse } from "../../models/feature";
-import { ActivityLogService } from "../../services/activity-log-service";
+import { ActivityLogService } from "../../services/Activity_Logs/activity-log-service";
 
 export class RemoveFeatureFromUser implements RemoveFeatureFromUserUseCase {
     private featureRepository: FeatureRepository;

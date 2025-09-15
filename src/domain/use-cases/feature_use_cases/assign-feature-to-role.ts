@@ -1,7 +1,7 @@
 import { FeatureRepository } from "../../interfaces/repositories/feature-repository";
 import { AssignFeaturesToRoleUseCase } from "../../interfaces/use-cases/features/get-features-use-case";
 import { AssignFeaturesToRoleRequest, AssignFeaturesToRoleResponse } from "../../models/feature";
-import { ActivityLogService } from "../../services/activity-log-service";
+import { ActivityLogService } from "../../services/Activity_Logs/activity-log-service";
 import { ACTIVITY_LOG_ACTIONS } from "../../constants/activity-log-actions";
 
 export class AssignFeaturesToRole implements AssignFeaturesToRoleUseCase{

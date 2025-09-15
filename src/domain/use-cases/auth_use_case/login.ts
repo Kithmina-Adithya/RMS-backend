@@ -3,7 +3,7 @@ import { AuthRepository } from '../../interfaces/repositories/auth-repository';
 import { LoginRequest, LoginResponse, TokenPayload } from '../../models/auth';
 import jwt, { SignOptions } from 'jsonwebtoken';
 import { ActivityLogRepository } from '../../interfaces/repositories/activity-log-repository';
-import { ActivityLogService } from '../../services/activity-log-service';
+import { ActivityLogService } from '../../services/Activity_Logs/activity-log-service';
 import { ACTIVITY_LOG_ACTIONS } from '../../constants/activity-log-actions';
 import { Feature } from '../../models/feature';
 import { FeatureRepository } from '../../interfaces/repositories/feature-repository';

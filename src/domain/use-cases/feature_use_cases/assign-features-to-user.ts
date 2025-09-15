@@ -1,9 +1,9 @@
 import { FeatureRepository } from "../../interfaces/repositories/feature-repository";
 import { AssignFeaturesToUserUseCase } from "../../interfaces/use-cases/features/get-features-use-case";
 import { AssignFeaturesToUserRequest, AssignFeaturesToUserResponse } from "../../models/feature";
-import { ActivityLogService } from "../../services/activity-log-service";
+import { ActivityLogService } from "../../services/Activity_Logs/activity-log-service";
 import { ACTIVITY_LOG_ACTIONS } from "../../constants/activity-log-actions";
-import { FeatureEmailService } from "../../services/feature-email-service";
+import { FeatureEmailService } from "../../services/Email/feature-email-service";
 import { UserRepository } from "../../interfaces/repositories/user-repository";
 
 export class AssignFeaturesToUser implements AssignFeaturesToUserUseCase {

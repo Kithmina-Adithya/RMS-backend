@@ -1,6 +1,6 @@
-import { EmailData } from "../models/emails";
-import { IEmailService } from "../interfaces/repositories/email-repository";
-import { DepartmentEmailTemplates } from "../Templates/Emails/Departments/department-email-templates";
+import { EmailData } from "../../models/emails";
+import { IEmailService } from "../../interfaces/repositories/email-repository";
+import { DepartmentEmailTemplates } from "../../Templates/Emails/Departments/department-email-templates";
 
 export class DepartmentEmailService {
     constructor(private emailProvider: IEmailService) {}
