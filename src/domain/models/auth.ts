@@ -10,6 +10,7 @@ export interface LoginResponse {
     email: string;
     profile_picture_url?: string;
     role_id?: number;
+    department_id?: number;
     is_active: boolean;
     job_profile_id?: number | null;
     feature_ids: string[];
