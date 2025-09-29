@@ -26,7 +26,7 @@ export class CreateJobProfile implements CreateJobProfileUseCase{
 
     async execute(jobProfileData: CreateJobProfileRequest): Promise<JobProfile> {
 
-        if(!jobProfileData.job_title || !jobProfileData.department_id ){
+        if(!jobProfileData.job_profile_title || !jobProfileData.department_id ){
             throw new BadRequestError(
                 ErrorCodes.E13,
                 ErrorMessages.E13,
@@ -57,7 +57,7 @@ export class CreateJobProfile implements CreateJobProfileUseCase{
         }
         // Check for duplicate job titles within the same department
         const existingJobProfiles = await this.jobProfileRepository.findByDepartmentId(jobProfileData.department_id);
-        const duplicateJobProfile = existingJobProfiles.find(jp => jp.job_title.toLowerCase() === jobProfileData.job_title.toLowerCase());
+        const duplicateJobProfile = existingJobProfiles.find(jp => jp.job_profile_title.toLowerCase() === jobProfileData.job_profile_title.toLowerCase());
 
         if(duplicateJobProfile){
             throw new BadRequestError(
@@ -81,13 +81,13 @@ export class CreateJobProfile implements CreateJobProfileUseCase{
 
         // Check the role id of the performing user, if department head, set the is_approved to true, if not, false
         // call the department head id from the environment variables
-        if(performingUser.role_id === parseInt(process.env.DEPARTMENT_HEAD_ID || "3")){ // 3 is the role_id for department head
-            jobProfileData.is_approved = true;
-            jobProfileData.approved_by = jobProfileData.performedByUserId;
-        } else {
-            jobProfileData.is_approved = false;
-            jobProfileData.approved_by = undefined;
-        }
+        // if(performingUser.role_id === parseInt(process.env.DEPARTMENT_HEAD_ID || "3")){ // 3 is the role_id for department head
+        //     jobProfileData.is_approved = true;
+        //     jobProfileData.approved_by = jobProfileData.performedByUserId;
+        // } else {
+        //     jobProfileData.is_approved = false;
+        //     jobProfileData.approved_by = undefined;
+        // }
 
         try {
             // Create the job profile
@@ -97,7 +97,7 @@ export class CreateJobProfile implements CreateJobProfileUseCase{
             await this.activityLogService.logActivity(
                 jobProfileData.performedByUserId, 
                 ACTIVITY_LOG_ACTIONS.JOB_PROFILE_CREATED, 
-                `Created job profile: ${jobProfileData.job_title}`
+                `Created job profile: ${jobProfileData.job_profile_title}`
             );
 
             return createdJobProfile;
@@ -106,7 +106,7 @@ export class CreateJobProfile implements CreateJobProfileUseCase{
             await this.activityLogService.logActivity(
                 jobProfileData.performedByUserId, 
                 ACTIVITY_LOG_ACTIONS.JOB_PROFILE_CREATION_FAILED, 
-                `Failed to create job profile: ${jobProfileData.job_title}. Error: ${error.message}`
+                `Failed to create job profile: ${jobProfileData.job_profile_title}. Error: ${error.message}`
             );
             throw error;
         }

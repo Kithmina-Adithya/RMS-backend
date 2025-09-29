@@ -2,7 +2,7 @@ import * as Joi from 'joi';
 import { z } from 'zod';
 
 export const createJobProfileValidation = Joi.object({
-  job_title: Joi.string().min(2).max(150).required().messages({
+  job_profile_title: Joi.string().min(2).max(150).required().messages({
     'string.empty': 'Job title is required',
     'string.min': 'Job title must be at least 2 characters long',
     'string.max': 'Job title must be less than 150 characters long'

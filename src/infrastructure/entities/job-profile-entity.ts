@@ -8,7 +8,7 @@ export class JobProfileEntity {
   job_profile_id!: number;
 
   @Column({ type: "varchar", length: 150 })
-  job_title!: string;
+  job_profile_title!: string;
 
   @Column({ type: "integer" })
   department_id!: number;
@@ -26,22 +26,19 @@ export class JobProfileEntity {
   experience?: string;
 
   @Column({ type: "integer", nullable: true })
-  approved_by?: number;
+  carder_amount?: number;
 
-  @Column({ type: "boolean", default: false })
-  is_approved!: boolean;
+  @Column({ type: "integer", nullable: true })
+  reporting_job_id?: number;
 
-  @Column({ type: "boolean", default: true })
-  is_active!: boolean;
+  @Column({ type: "varchar", length: 20 })
+  status!: string;
 
   @Column({ type: "text", nullable: true })
-  pdf_file_path?: string;
+  rejection_reason?: string;
 
-  @Column({ type: "varchar", length: 255, nullable: true })
-  pdf_file_name?: string;
-
-  @Column({ type: "varchar", length: 255, nullable: true })
-  cloudinary_public_id?: string;
+  @Column({ type: "text", nullable: true })
+  certifications?: string;
 
   @CreateDateColumn()
   created_at!: Date;
@@ -56,11 +53,3 @@ export class JobProfileEntity {
   @OneToMany(() => UserEntity, user => user.jobProfile)
   users!: UserEntity[];
 }
-
-// ALTER TABLE job_profiles 
-// ADD COLUMN pdf_file_path TEXT,
-// ADD COLUMN pdf_file_name VARCHAR(255),
-// ADD COLUMN cloudinary_public_id VARCHAR(255);
-
-// ALTER TABLE job_profiles 
-// DROP COLUMN designation;

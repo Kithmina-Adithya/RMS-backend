@@ -1,7 +1,7 @@
 import { Repository } from "typeorm";
 import { JobProfileEntity } from "../../../infrastructure/entities/job-profile-entity";
 import { JobProfileDataSource } from "../../interfaces/job-profile-datasource";
-import { JobProfile, JobProfileResponse, CreateJobProfileRequest } from "../../../domain/models/job-profile";
+import { JobProfile, JobProfileResponse, CreateJobProfileRequest, JobProfileReporting } from "../../../domain/models/job-profile";
 import { AppDataSource } from "../../../infrastructure/connection/datasource";
 
 export class JobProfileRepositoryImpl implements JobProfileDataSource{
@@ -13,7 +13,7 @@ export class JobProfileRepositoryImpl implements JobProfileDataSource{
 
     async findAll(): Promise<JobProfileResponse[]> {
         const jobProfiles = await this.JobProfileRepository.find({
-            relations: ['department'],
+            relations: ['department', 'users'], // users relation added to count users
             order: { created_at: 'DESC' }
         });
         return jobProfiles.map(this.mapToResponse);
@@ -22,7 +22,7 @@ export class JobProfileRepositoryImpl implements JobProfileDataSource{
     async findById(job_profile_id: number): Promise<JobProfileResponse | null> {
         const jobProfile = await this.JobProfileRepository.findOne({
             where: { job_profile_id: job_profile_id },
-            relations: ['department']
+            relations: ['department', 'users'] // users relation added to count users
         });
         return jobProfile ? this.mapToResponse(jobProfile) : null;
     }
@@ -30,15 +30,6 @@ export class JobProfileRepositoryImpl implements JobProfileDataSource{
     async findByDepartmentId(department_Id: number): Promise<JobProfileResponse[]> {
         const jobProfiles = await this.JobProfileRepository.find({
             where: { department_id: department_Id },
-            relations: ['department'],
-            order: { created_at: 'DESC' }
-        });
-        return jobProfiles.map(this.mapToResponse);
-    }
-
-    async findApprovedJobProfiles(): Promise<JobProfileResponse[]> {
-        const jobProfiles = await this.JobProfileRepository.find({
-            where: { is_approved: true },
             relations: ['department'],
             order: { created_at: 'DESC' }
         });
@@ -71,21 +62,50 @@ export class JobProfileRepositoryImpl implements JobProfileDataSource{
         return result.affected !== undefined;
     }
 
+    async findJPforCardView(): Promise<JobProfileResponse[]> {
+        const jobProfiles = await this.JobProfileRepository.find({
+            relations: ['department', 'users'],
+        });
+        return jobProfiles.map(this.mapToResponse);
+    }
+
+    async getReportingJobRole(jobProfileId: number): Promise<JobProfileReporting | null> {
+        // validate the job profile id is 0 or other
+        if (jobProfileId === 0) {
+            return null;
+        }
+
+        const jobProfile = await this.JobProfileRepository.findOne({
+            where: { job_profile_id: jobProfileId }
+        });
+
+        // send only the job profile title and id
+        if (!jobProfile) {
+            return null;
+        }
+        const jobProfileResponse: JobProfileReporting = {
+            job_profile_id: jobProfile.job_profile_id,
+            job_profile_title: jobProfile.job_profile_title,
+        };
+        return jobProfileResponse;
+    }
+
     private mapToResponse(entity: JobProfileEntity): JobProfileResponse {
         return {
         job_profile_id: entity.job_profile_id,
-        job_title: entity.job_title,
+        job_profile_title: entity.job_profile_title,
         department_id: entity.department_id,
         skills: entity.skills,
         values: entity.values,
         knowledge: entity.knowledge,
         experience: entity.experience,
-        approved_by: entity.approved_by,
-        is_approved: entity.is_approved,
-        is_active: entity.is_active,
+        certifications: entity.certifications,
+        carder_amount: entity.carder_amount,
+        reporting_job_id: entity.reporting_job_id,
+        status: entity.status,
+        rejection_reason: entity.rejection_reason,
         department_name: entity.department?.department_name,
-        created_at: entity.created_at,
-        updated_at: entity.updated_at
+        no_of_users: entity.users?.length || 0,
         };
     }
 }

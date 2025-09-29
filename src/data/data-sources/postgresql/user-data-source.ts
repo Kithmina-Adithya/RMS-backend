@@ -54,7 +54,7 @@ export class PostgreSQLUserDataSource implements UserDataSource {
       password: savedUser.password,
       profile_picture_url: savedUser.profile_picture_url,
       job_profile_id: savedUser.job_profile_id,
-      job_profile_name: userWithRelations?.jobProfile?.job_title,
+      job_profile_name: userWithRelations?.jobProfile?.job_profile_title,
       department_id: userWithRelations?.jobProfile?.department?.department_id,
       department_name: userWithRelations?.jobProfile?.department?.department_name,
       is_active: savedUser.is_active,
@@ -79,7 +79,7 @@ export class PostgreSQLUserDataSource implements UserDataSource {
       role_id: user.role_id,
       role_name: user.role?.role_name,
       job_profile_id: user.job_profile_id,
-      job_profile_name: user.jobProfile?.job_title,
+      job_profile_name: user.jobProfile?.job_profile_title,
       department_id: user.jobProfile?.department?.department_id,
       department_name: user.jobProfile?.department?.department_name,
     }));
@@ -104,7 +104,7 @@ export class PostgreSQLUserDataSource implements UserDataSource {
       role_id: user.role_id,
       role_name: user.role?.role_name,
       job_profile_id: user.job_profile_id,
-      job_profile_name: user.jobProfile?.job_title,
+      job_profile_name: user.jobProfile?.job_profile_title,
       department_id: user.jobProfile?.department?.department_id,
       department_name: user.jobProfile?.department?.department_name,
     };
@@ -164,7 +164,7 @@ export class PostgreSQLUserDataSource implements UserDataSource {
       role_id: updatedUser.role_id,
       role_name: updatedUser.role?.role_name,
       job_profile_id: updatedUser.job_profile_id,
-      job_profile_name: updatedUser.jobProfile?.job_title,
+      job_profile_name: updatedUser.jobProfile?.job_profile_title,
       department_id: updatedUser.jobProfile?.department?.department_id,
       department_name: updatedUser.jobProfile?.department?.department_name,
     };

@@ -14,6 +14,8 @@ export enum ErrorMessages {
     E13="Missing required fields",
     E14="Data already exists",
     E15="Login Failed",
-    E16="Invalid Credentials"
+    E16="Invalid Credentials",
+    E17='CONNREFUSED',
+    E18='TIMEDOUT'
 };
   

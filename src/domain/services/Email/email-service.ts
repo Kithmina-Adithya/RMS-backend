@@ -35,7 +35,7 @@ export class UserEmailService {
             updatedFields.push(`Job Profile ID: ${userData.job_profile_id}`);
             // get the job profile name for this id
             const jobProfile = await this.jobProfileDataSource.findById(userData.job_profile_id);
-            if (jobProfile) updatedFields.push(`Job Profile Name: ${jobProfile.job_title}`);
+            if (jobProfile) updatedFields.push(`Job Profile Name: ${jobProfile.job_profile_title}`);
         }
 
         // get the user role for the ID

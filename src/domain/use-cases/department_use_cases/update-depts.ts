@@ -150,18 +150,18 @@ export class UpdateDepartment implements UpdateDepartmentUseCase {
         try {
             // Get all active job profiles for this department
             const jobProfiles = await this.jobProfileRepository.findByDepartmentId(departmentId);
-            const activeJobProfiles = jobProfiles.filter(jp => jp.is_active);
+            const activeJobProfiles = jobProfiles.filter(jp => jp.status === "active");
 
             for (const jobProfile of activeJobProfiles) {
                 // Deactivate the job profile
                 const updateJobProfileRequest: UpdateJobProfileRequest = {
                     job_profile_id: jobProfile.job_profile_id,
-                    is_active: false,
+                    status: "inactive",
                     performedByUserId: performedByUserId
                 };
 
                 await this.jobProfileRepository.update(jobProfile.job_profile_id, updateJobProfileRequest);
-                changes.push(`Job Profile '${jobProfile.job_title}' (ID: ${jobProfile.job_profile_id}) deactivated`);
+                changes.push(`Job Profile '${jobProfile.job_profile_title}' (ID: ${jobProfile.job_profile_id}) deactivated`);
 
                 // Get all active users with this job profile
                 const usersWithJobProfile = await this.userRepository.findByJobProfileId(jobProfile.job_profile_id);
@@ -186,7 +186,7 @@ export class UpdateDepartment implements UpdateDepartmentUseCase {
                 await this.activityLogService.logActivity(
                     performedByUserId,
                     ACTIVITY_LOG_ACTIONS.JOB_PROFILE_UPDATED,
-                    `Job Profile '${jobProfile.job_title}' deactivated due to department deactivation`
+                    `Job Profile '${jobProfile.job_profile_title}' deactivated due to department deactivation`
                 );
             }
         } catch (error) {

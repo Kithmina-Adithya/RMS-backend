@@ -4,7 +4,7 @@ export interface JobProfileDataSource {
     findAll(): Promise<JobProfileResponse[]>;
     findById(jobProfileId: number): Promise<JobProfileResponse | null>;
     findByDepartmentId(department_id: number): Promise<JobProfileResponse[]>;
-    findApprovedJobProfiles(): Promise<JobProfileResponse[]>;
+    // findApprovedJobProfiles(): Promise<JobProfileResponse[]>;
     create(jobProfile: CreateJobProfileRequest): Promise<JobProfileResponse>;
     update(jobProfileId: number, jobProfile: Partial<JobProfile>): Promise<JobProfileResponse | null>;
     delete(jobProfileId: number): Promise<boolean>;

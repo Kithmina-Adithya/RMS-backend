@@ -36,4 +36,8 @@ export class DepartmentRepositoryImpl implements DepartmentRepository {
   async findByName(department_name: string): Promise<Department | null> {
     return this.dataSource.findByName(department_name);
   }
+
+  async findActiveDepartments(): Promise<Department[]> {
+    return this.dataSource.findActiveDepartments();
+  }
 }

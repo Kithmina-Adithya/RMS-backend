@@ -15,7 +15,7 @@ export class CreateJobProfilesTable1691500000000 implements MigrationInterface {
                     generationStrategy: "increment"
                 },
                 {
-                    name: "job_title",
+                    name: "job_profile_title",
                     type: "varchar",
                     length: "150"
                 },
@@ -44,36 +44,6 @@ export class CreateJobProfilesTable1691500000000 implements MigrationInterface {
                     isNullable: true
                 },
                 {
-                    name: "approved_by",
-                    type: "integer",
-                    isNullable: true
-                },
-                {
-                    name: "is_approved",
-                    type: "boolean",
-                    default: false
-                },
-                {
-                    name: "is_active",
-                    type: "boolean",
-                    default: true
-                },
-                {
-                    name: "pdf_file_path",
-                    type: "text",
-                    isNullable: true
-                },
-                {
-                    name: "pdf_file_name",
-                    type: "varchar",
-                    length: "255",
-                },
-                {
-                    name: "cloudinary_public_id",
-                    type: "varchar",
-                    length: "255",
-                },
-                {
                     name: "created_at",
                     type: "timestamp",
                     default: "CURRENT_TIMESTAMP"
@@ -83,6 +53,32 @@ export class CreateJobProfilesTable1691500000000 implements MigrationInterface {
                     type: "timestamp",
                     default: "CURRENT_TIMESTAMP",
                     onUpdate: "CURRENT_TIMESTAMP"
+                },
+                {
+                    name: "carder_amount",
+                    type: "integer",
+                    isNullable: true
+                },
+                {
+                    name: "reporting_job_id",
+                    type: "integer",
+                    isNullable: true
+                },
+                {
+                    name: "status",
+                    type: "varchar",
+                    length: "20",
+                    default: "'Draft'"
+                },
+                {
+                    name: "rejection_reason",
+                    type: "text",
+                    isNullable: true
+                },
+                {
+                    name: "certifications",
+                    type: "text",
+                    isNullable: true
                 }
             ]
         }), true);

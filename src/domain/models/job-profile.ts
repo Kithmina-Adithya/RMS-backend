@@ -1,87 +1,115 @@
 export interface JobProfile {
   job_profile_id: number;
-  job_title: string;
+  job_profile_title: string;
   department_id: number;
   skills?: string;
   values?: string;
   knowledge?: string;
   experience?: string;
-  approved_by?: number;
-  is_approved: boolean;
-  is_active: boolean;
+  certifications?: string;
+  carder_amount?: number;
+  reporting_job_id?: number;
+  status: string;
+  rejection_reason?: string;
   created_at?: Date;
   updated_at?: Date;
-  pdf_file_path?: string;
-  pdf_file_name?: string;
-  cloudinary_public_id?: string;
 }
 
 export interface CreateJobProfileRequest {
-  job_title: string;
+  job_profile_title: string;
   department_id: number;
   skills?: string;
   values?: string;
   knowledge?: string;
   experience?: string;
-  approved_by?: number;
-  is_approved?: boolean | false;
+  certifications?: string;
+  carder_amount?: number;
+  reporting_job_id?: number;
   performedByUserId: number;
-  is_active?: boolean | true;
-  pdf_file_path?: string;
-  pdf_file_name?: string;
-  cloudinary_public_id?: string;
 }
 
 export interface JobProfileResponse {
   job_profile_id: number;
-  job_title: string;
+  job_profile_title: string;
   department_id: number;
   skills?: string;
   values?: string;
   knowledge?: string;
   experience?: string;
-  approved_by?: number;
-  is_approved: boolean;
-  is_active: boolean;
+  certifications?: string;
+  carder_amount?: number;
+  reporting_job_id?: number;
+  status: string;
+  rejection_reason?: string;
   department_name?: string;
-  created_at: Date;
-  updated_at: Date;
-  pdf_file_path?: string;
-  pdf_file_name?: string;
-  cloudinary_public_id?: string;
+  no_of_users?: number;
 }
 
-export interface ApproveJobProfileRequest {
+export interface JobProfileCardViewResponse {
+  job_profile_id: number,
+  job_profile_title: string,
+  department_id: number,
+  department_name?: string,
+  status: string,
+  no_of_users?: number
+}
+
+export interface JobProfileReporting{
   job_profile_id: number;
-  performedByUserId: number;
-  is_approved: boolean;
+  job_profile_title: string;
 }
 
-export interface ToggleStatusJobProfileRequest {
-  job_profile_id: number; 
-  is_active: boolean;
-  performedByUserId: number;
+export interface JobProfileGetByIdResponse {
+  job_profile_id: number;
+  job_profile_title: string;
+  department_name: string;
+  reporting_job_id?: number;
+  reporting_job_role: string;
+  skills?: string;
+  values?: string;
+  knowledge?: string;
+  experience?: string;
+  certifications?: string;
+  carder_amount?: number;
+  minimum_carder_amount: number;
+  no_of_users: number;
+  vacancy_count: number;
+  status: string;
 }
 
-export interface CreateJobProfileWithPdfRequest {
-    job_profile_title: string;
-    department_id: number;
-    performedByUserId: number;
-    pdf_file_path: string;
-    pdf_file_name: string;
-}
+// export interface ApproveJobProfileRequest {
+//   job_profile_id: number;
+//   performedByUserId: number;
+//   is_approved: boolean;
+// }
+
+// export interface ToggleStatusJobProfileRequest {
+//   job_profile_id: number; 
+//   is_active: boolean;
+//   performedByUserId: number;
+// }
+
+// export interface CreateJobProfileWithPdfRequest {
+//     job_profile_title: string;
+//     department_id: number;
+//     performedByUserId: number;
+//     pdf_file_path: string;
+//     pdf_file_name: string;
+// }
 
 // update request type
 export interface UpdateJobProfileRequest {
   job_profile_id: number;
-  job_title?: string;
+  job_profile_title?: string;
   department_id?: number;
   skills?: string;
   values?: string;
   knowledge?: string;
   experience?: string;
-  approved_by?: number;
-  is_approved?: boolean | false;
+  certifications?: string;
+  carder_amount?: number;
+  reporting_job_id?: number;
+  status?: string;
+  rejection_reason?: string;
   performedByUserId: number;
-  is_active?: boolean | true;
 }

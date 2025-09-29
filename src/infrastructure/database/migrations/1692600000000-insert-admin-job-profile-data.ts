@@ -19,7 +19,7 @@ export class InsertAdminJobProfileData1692600000000 implements MigrationInterfac
         // Insert admin job profile
         await queryRunner.query(`
             INSERT INTO job_profiles (
-                job_title,
+                job_profile_title,
                 department_id,
                 skills,
                 values,
@@ -48,7 +48,7 @@ export class InsertAdminJobProfileData1692600000000 implements MigrationInterfac
         // Remove the inserted job profiles
         await queryRunner.query(`
             DELETE FROM job_profiles 
-            WHERE job_title IN ('System Administrator')
+            WHERE job_profile_title IN ('System Administrator')
             AND department_id IN (
                 SELECT department_id FROM departments WHERE department_name = 'Information Technology'
             )

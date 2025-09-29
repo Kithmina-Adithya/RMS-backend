@@ -27,7 +27,7 @@ const fileFilter = (req: any, file: any, cb: any) => {
     }
 };
 
-const upload_jobProfilePDF = multer({
+const jobProfilePDF = multer({
     storage: storage,
     fileFilter: fileFilter,
     limits: {
@@ -35,4 +35,4 @@ const upload_jobProfilePDF = multer({
     }
 });
 
-export { upload_jobProfilePDF };
+export { jobProfilePDF };
