@@ -1,4 +1,3 @@
-import { Not } from "typeorm";
 import { ErrorCodes } from "../../../config/error.codes";
 import { ErrorMessages } from "../../../config/error.messages";
 import { ErrorTypes } from "../../../config/error.types";
@@ -10,17 +9,20 @@ import { UserRepository } from "../../interfaces/repositories/user-repository";
 import { CreateJobProfileUseCase } from "../../interfaces/use-cases/job-profiles/create-user-use-case";
 import { JobProfile, CreateJobProfileRequest } from "../../models/job-profile";
 import { ActivityLogService } from "../../services/Activity_Logs/activity-log-service";
+import { FeatureRepository } from "../../interfaces/repositories/feature-repository";
 
 export class CreateJobProfile implements CreateJobProfileUseCase{
     jobProfileRepository: JobProfileDataSource;
     departmentRepository: DepartmentRepository;
     userRepository: UserRepository;
+    featureRepository: FeatureRepository;
     activityLogService: ActivityLogService;
 
-    constructor(jobProfileRepository: JobProfileDataSource, departmentRepository: DepartmentRepository, userRepository: UserRepository, activityLogService: ActivityLogService) {
+    constructor(jobProfileRepository: JobProfileDataSource, departmentRepository: DepartmentRepository, userRepository: UserRepository, featureRepository: FeatureRepository, activityLogService: ActivityLogService) {
         this.jobProfileRepository = jobProfileRepository;
         this.departmentRepository = departmentRepository;
         this.userRepository = userRepository;
+        this.featureRepository = featureRepository;
         this.activityLogService = activityLogService;
     }
 
@@ -45,16 +47,25 @@ export class CreateJobProfile implements CreateJobProfileUseCase{
             );
         }
 
-        // Needed to check the department_id exists in the departments table
+        // check if there are department head in that department
         const department = await this.departmentRepository.findById(jobProfileData.department_id);
+        // if there is no department head, "Please assign a department head to get the approval for this Job Profile"
         if(!department){
             throw new NotFoundError(
-                ErrorCodes.E3,
-                ErrorMessages.E3,
+                ErrorCodes.E8,
+                ErrorMessages.E8,
+                true,
+                ErrorTypes.DATA
+            );
+        } else if(!department.department_head_id){
+            throw new BadRequestError(
+                ErrorCodes.E19,
+                ErrorMessages.E19,
                 true,
                 ErrorTypes.DATA
             );
         }
+
         // Check for duplicate job titles within the same department
         const existingJobProfiles = await this.jobProfileRepository.findByDepartmentId(jobProfileData.department_id);
         const duplicateJobProfile = existingJobProfiles.find(jp => jp.job_profile_title.toLowerCase() === jobProfileData.job_profile_title.toLowerCase());
@@ -79,15 +90,18 @@ export class CreateJobProfile implements CreateJobProfileUseCase{
             );
         }
 
+        // check performing user has create job profile feature
+        const userFeatures = await this.featureRepository.getFeaturesByUserId(performingUser.id);
+
         // Check the role id of the performing user, if department head, set the is_approved to true, if not, false
         // call the department head id from the environment variables
-        // if(performingUser.role_id === parseInt(process.env.DEPARTMENT_HEAD_ID || "3")){ // 3 is the role_id for department head
-        //     jobProfileData.is_approved = true;
-        //     jobProfileData.approved_by = jobProfileData.performedByUserId;
-        // } else {
-        //     jobProfileData.is_approved = false;
-        //     jobProfileData.approved_by = undefined;
-        // }
+        if(performingUser.role_id === parseInt(process.env.DEPARTMENT_HEAD_ID || "3")){ // 3 is the role_id for department head
+            jobProfileData.status = "Active";
+        } else if(userFeatures.find(feature => feature.feature_name === "JP001")){  // add correct feature id here
+            jobProfileData.status = "Active";
+        }else {
+            jobProfileData.status = "Pending";
+        }
 
         try {
             // Create the job profile

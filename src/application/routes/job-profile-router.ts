@@ -7,7 +7,7 @@ import {
     GetJobProfilesForCardViewUseCase,
 } from '../../domain/use-cases/job_profile_use_case/get-all-job-profile';
 import { validationMiddleware } from '../middlewares/validation.middleware';
-import { createJobProfileValidation, createJobProfileWithPdfValidation } from '../../validations/JobProfiles';
+import { createJobProfileValidation, updateJobProfileValidation, updatePendingJobProfileValidation } from '../../validations/JobProfiles';
 import { CreateJobProfile } from '../../domain/use-cases/job_profile_use_case/create-job-profile';
 import { ActivityLogService } from '../../domain/services/Activity_Logs/activity-log-service';
 import { ActivityLogRepositoryImpl } from '../../domain/repositories/activity-log-repository';
@@ -20,15 +20,19 @@ import { DepartmentEntity } from '../../infrastructure/entities/department-entit
 import { UserEntity } from '../../infrastructure/entities/user-entity';
 import { PostgreSQLUserDataSource } from '../../data/data-sources/postgresql/user-data-source';
 import { UserRepositoryImpl } from '../../domain/repositories/user-repository';
-// import { ApproveJobProfile } from '../../domain/use-cases/job_profile_use_case/approve-job-profile';
 import successCodes from '../../config/success.codes';
-// import { upload_jobProfilePDF } from '../../infrastructure/services/multer_PDF';
-// import { ToggleStatusJobProfile } from '../../domain/use-cases/job_profile_use_case/toggle-status-job-profile';
-import { JobProfilePdfService } from '../../domain/services/PDF_Uploads/job_profile_pdf_upload';
 
 // AI modal Imports
 import { ExtractJPPDF } from '../../domain/use-cases/AI_use_case/extract_jp_pdf';
 import { jobProfilePDF } from '../../infrastructure/services/multer_PDF';
+import { FeatureRepositoryImpl } from '../../domain/repositories/feature-repository';
+import { FeatureDataSourceImpl } from '../../data/data-sources/postgresql/feature-data-source';
+import { UpdateJobProfile } from '../../domain/use-cases/job_profile_use_case/update-job-profile';
+import { ToggleJobProfile } from '../../domain/use-cases/job_profile_use_case/toggle-job-profile';
+import { ApproveJobProfile } from '../../domain/use-cases/job_profile_use_case/approve-job-profile';
+import { DeleteJobProfile } from '../../domain/use-cases/job_profile_use_case/delete-job-profile';
+import { updatePendingJobProfile } from '../../domain/use-cases/job_profile_use_case/update-pending-job-profile';
+import { RejectJobProfile } from '../../domain/use-cases/job_profile_use_case/reject-job-profile';
 
 export default function JobProfileRouter() {
     const jobProfileRouter = express.Router();
@@ -45,16 +49,23 @@ export default function JobProfileRouter() {
     const deptDataSource = new DepartmentDataSourceImpl(deptRepository);
     const deptRepositoryImpl = new DepartmentRepositoryImpl(deptDataSource);
 
+    // Initialize feature dependencies
+    const featureDataSource = new FeatureDataSourceImpl();
+    const featureRepositoryImpl = new FeatureRepositoryImpl(featureDataSource);
+
     // User injection
     const userRepository = AppDataSource.getRepository(UserEntity);
     const userDataSource = new PostgreSQLUserDataSource(userRepository);
     const userRepositoryImpl = new UserRepositoryImpl(userDataSource);
 
-    const createJobProfileUseCase = new CreateJobProfile(jobProfileRepository, deptRepositoryImpl, userRepositoryImpl, activityLogService);
+    const createJobProfileUseCase = new CreateJobProfile(jobProfileRepository, deptRepositoryImpl, userRepositoryImpl, featureRepositoryImpl, activityLogService);
+    const updateJobProfileUseCase = new UpdateJobProfile(jobProfileRepository, userRepositoryImpl, activityLogService);
+    const toggleJobProfileUseCase = new ToggleJobProfile(jobProfileRepository, userRepositoryImpl, activityLogService);
+    const approveJobProfileUseCase = new ApproveJobProfile(jobProfileRepository, userRepositoryImpl, featureRepositoryImpl, activityLogService);
+    const rejectJobProfileUseCase = new RejectJobProfile(jobProfileRepository, userRepositoryImpl, featureRepositoryImpl, activityLogService);
+    const deleteJobProfileUseCase = new DeleteJobProfile(jobProfileRepository, userRepositoryImpl, featureRepositoryImpl, activityLogService);
     const jobProfilePdfService = new ExtractJPPDF();
-    
-    // const approveJobProfileUseCase = new ApproveJobProfile(jobProfileRepository, userRepositoryImpl, activityLogService);
-    // const toggleStatusJobProfileUseCase = new ToggleStatusJobProfile(jobProfileRepository, userRepositoryImpl, activityLogService);
+    const updatePendingJobProfileUseCase = new updatePendingJobProfile(jobProfileRepository, deptRepositoryImpl, userRepositoryImpl, featureRepositoryImpl, activityLogService);
 
     jobProfileRouter.get('/', async (req: Request, res: Response) => {
         try {
@@ -147,30 +158,7 @@ export default function JobProfileRouter() {
     }
     });
 
-    // Get only approved job profiles
-    // jobProfileRouter.get("/approved/list", async (req: Request, res: Response) => {
-    // try {
-    //     const useCase = new GetApprovedJobProfilesUseCase(jobProfileRepository);
-    //     const jobProfiles = await useCase.execute();
-
-    //     res.status(200).json({
-    //         success: true,
-    //         message: successCodes.SUCCESSFULLY_DATA_RETRIVED,
-    //         data: jobProfiles
-    //     });
-    // } catch (error) {
-    //     console.error("Error fetching approved job profiles:", error);
-    //     res.status(500).json({
-    //         success: false,
-    //         message: successCodes.FAILD_TO_RETRIVE_DATA,
-    //         error: error instanceof Error ? error.message : "Unknown error"
-    //     });
-    // }
-    // });
-
-    
-
-    jobProfileRouter.post("/", validationMiddleware(createJobProfileValidation), async (req: Request, res: Response) => {
+    jobProfileRouter.post("/create", validationMiddleware(createJobProfileValidation), async (req: Request, res: Response) => {
         try {
             const jobProfile = await createJobProfileUseCase.execute(req.body);
             res.status(200).json({
@@ -246,106 +234,140 @@ export default function JobProfileRouter() {
         }
     );
 
-    // // API for change the approval status of a job profile
-    // jobProfileRouter.patch("/:id/approve", async (req: Request, res: Response) => {
-    //     try {
-    //         const jobProfileId = parseInt(req.params.id);
-    //         const { is_approved, performedByUserId } = req.body;
+    jobProfileRouter.put("/update", validationMiddleware(updateJobProfileValidation), async (req: Request, res: Response) => {
+        try {
+            const jobProfile = await updateJobProfileUseCase.execute(req.body);
+            res.status(200).json({
+                success: true,
+                message: "Successfully updated job profile",
+                data: jobProfile
+            });
+        } catch (error) {
+            console.error("Error creating job profile:", error);
+            res.status(500).json({
+                success: false,
+                message: successCodes.FAILD_TO_UPDATE_DATA,
+                error: error instanceof Error ? error.message : "Unknown error"
+            });
+        }
+    });
 
-    //         const updatedJobProfile = await approveJobProfileUseCase.execute({
-    //             job_profile_id: jobProfileId,
-    //             is_approved,
-    //             performedByUserId
-    //         });
+    // Update pending job profile    
+    jobProfileRouter.put("/pending/:id", validationMiddleware(updatePendingJobProfileValidation), async (req: Request, res: Response) => {
+        try {
+            const jobProfile = await updatePendingJobProfileUseCase.execute(req.body);
+            res.status(200).json({
+                success: true,
+                message: "Successfully updated job profile",
+                data: jobProfile
+            });
+        } catch (error) {
+            console.error("Error creating job profile:", error);
+            res.status(500).json({
+                success: false,
+                message: successCodes.FAILD_TO_UPDATE_DATA,
+                error: error instanceof Error ? error.message : "Unknown error"
+            });
+        }
+    });
 
-    //         if (!updatedJobProfile) {
-    //             return res.status(404).json({
-    //                 success: false,
-    //                 message: successCodes.NOT_FOUND
-    //             });
-    //         }
-    //         res.status(200).json({
-    //             success: true,
-    //             message: successCodes.SUCCESSFULLY_DATA_UPDATED,
-    //             data: updatedJobProfile
-    //         });
-    //     } catch (error: any) {
-    //         if(error.message.includes("Missing required fields")) {
-    //             return res.status(400).json({
-    //                 success: false,
-    //                 message: "ErrorMessage: "+ ErrorMessages.E13
-    //             });
-    //         } else if (error.message.includes("Job profile not found")) {
-    //             return res.status(404).json({
-    //                 success: false,
-    //                 message: "ErrorMessage: "+ ErrorMessages.E3
-    //             });
-    //         } else if (error.message.includes("Only department heads can approve job profiles")) {
-    //             return res.status(403).json({
-    //                 success: false,
-    //                 message: "ErrorMessage: "+ ErrorMessages.E7
-    //             });
-    //         } else {
-    //             res.status(500).json({
-    //                 success: false,
-    //                 message: "ErrorMessage: "+ ErrorMessages.E4
-    //             });
-    //         }
-    //     }
-    // });
+    // Deactivate job profile
+    jobProfileRouter.put("/deactivate/:id", async (req: Request, res: Response) => {
+        try {
+            const status = 'Deactivate';
+            const jobProfile = await toggleJobProfileUseCase.execute(req.body, status);
+            res.status(200).json({
+                success: true,
+                message: 'Successfully deactivated job profile',
+                data: jobProfile
+            });
+        } catch (error) {
+            console.error("Error deactivating job profile:", error);
+            res.status(500).json({
+                success: false,
+                message: successCodes.FAILD_TO_UPDATE_DATA,
+                error: error instanceof Error ? error.message : "Unknown error"
+            });
+        }
+    });
 
-    // API for acitivate or deactivate a job profile
-    // jobProfileRouter.patch("/:id/status", async (req: Request, res: Response) => {
-    //     try {
-    //         const jobProfileId = parseInt(req.params.id);
-    //         const { is_active, performedByUserId } = req.body;
+    // Activate job profile
+    jobProfileRouter.put("/activate/:id", async (req: Request, res: Response) => {
+        try {
+            const status = 'Active';
+            const jobProfile = await toggleJobProfileUseCase.execute(req.body, status);
+            res.status(200).json({
+                success: true,
+                message: 'Successfully activated job profile',
+                data: jobProfile
+            });
+        } catch (error) {
+            console.error("Error activating job profile:", error);
+            res.status(500).json({
+                success: false,
+                message: successCodes.FAILD_TO_UPDATE_DATA,
+                error: error instanceof Error ? error.message : "Unknown error"
+            });
+        }
+    });
 
-    //         const updatedJobProfile = await toggleStatusJobProfileUseCase.execute({
-    //             job_profile_id: jobProfileId,
-    //             is_active,
-    //             performedByUserId
-    //         });
+    // Approve job profile
+    jobProfileRouter.put("/approve/:id", async (req: Request, res: Response) => {
+        try {
+            const jobProfile = await approveJobProfileUseCase.execute(req.body);
+            res.status(200).json({
+                success: true,
+                message: 'Successfully approved job profile',
+                data: jobProfile
+            });
+        } catch (error) {
+            console.error("Error approving job profile:", error);
+            res.status(500).json({
+                success: false,
+                message: successCodes.FAILD_TO_UPDATE_DATA,
+                error: error instanceof Error ? error.message : "Unknown error"
+            });
+        }
+    });
 
-    //         if (!updatedJobProfile) {
-    //             return res.status(404).json({
-    //                 success: false,
-    //                 message: successCodes.NOT_FOUND
-    //             });
-    //         }
-    //         res.status(200).json({
-    //             success: true,
-    //             message: successCodes.SUCCESSFULLY_DATA_UPDATED,
-    //             data: updatedJobProfile
-    //         });
-    //     } catch (error: any) {
-    //         if(error.message.includes(ErrorMessages.E13)) {
-    //             return res.status(400).json({
-    //                 success: false,
-    //                 message: "ErrorMessage: "+ ErrorMessages.E13
-    //             });
-    //         } else if (error.message.includes(ErrorMessages.E8)) {
-    //             return res.status(404).json({
-    //                 success: false,
-    //                 message: "ErrorMessage: "+ ErrorMessages.E8
-    //             });
-    //         } else if (error.message.includes(ErrorMessages.E11)) {
-    //             return res.status(404).json({
-    //                 success: false,
-    //                 message: "ErrorMessage: "+ ErrorMessages.E11
-    //             });
-    //         } else if (error.message.includes(ErrorMessages.E7)) {
-    //             return res.status(403).json({
-    //                 success: false,
-    //                 message: "ErrorMessage: "+ ErrorMessages.E7
-    //             });
-    //         } else {
-    //             res.status(500).json({
-    //                 success: false,
-    //                 message: "ErrorMessage: "+ ErrorMessages.E4
-    //             });
-    //         }
-    //     }
-    // });
+    
+    // Reject job profile
+    jobProfileRouter.put("/reject/:id", async (req: Request, res: Response) => {
+        try {
+            const jobProfile = await rejectJobProfileUseCase.execute(req.body);
+            res.status(200).json({
+                success: true,
+                message: 'Successfully rejected job profile',
+                data: jobProfile
+            });
+        } catch (error) {
+            console.error("Error rejecting job profile:", error);
+            res.status(500).json({
+                success: false,
+                message: successCodes.FAILD_TO_UPDATE_DATA,
+                error: error instanceof Error ? error.message : "Unknown error"
+            });
+        }
+    });
+
+    // Delete pending job profile
+    jobProfileRouter.put("/delete/:id", async (req: Request, res: Response) => {
+        try {
+            const jobProfile = await deleteJobProfileUseCase.execute(req.body);
+            res.status(200).json({
+                success: true,
+                message: 'Successfully deleted job profile',
+                data: jobProfile
+            });
+        } catch (error) {
+            console.error("Error deleting job profile:", error);
+            res.status(500).json({
+                success: false,
+                message: successCodes.FAILD_TO_DELETE_DATA,
+                error: error instanceof Error ? error.message : "Unknown error"
+            });
+        }
+    });
 
     return jobProfileRouter;
 }

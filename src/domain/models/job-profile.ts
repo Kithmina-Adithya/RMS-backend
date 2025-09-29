@@ -26,6 +26,22 @@ export interface CreateJobProfileRequest {
   carder_amount?: number;
   reporting_job_id?: number;
   performedByUserId: number;
+  status?: string; // 'pending', 'approved', 'rejected'
+}
+
+export interface UpdatePendingJobProfileRequest {
+  job_profile_id: number;
+  job_profile_title: string;
+  department_id: number;
+  skills?: string;
+  values?: string;
+  knowledge?: string;
+  experience?: string;
+  certifications?: string;
+  carder_amount?: number;
+  reporting_job_id?: number;
+  performedByUserId: number;
+  status?: string; // 'pending', 'approved', 'rejected'
 }
 
 export interface JobProfileResponse {
@@ -77,17 +93,10 @@ export interface JobProfileGetByIdResponse {
   status: string;
 }
 
-// export interface ApproveJobProfileRequest {
-//   job_profile_id: number;
-//   performedByUserId: number;
-//   is_approved: boolean;
-// }
-
-// export interface ToggleStatusJobProfileRequest {
-//   job_profile_id: number; 
-//   is_active: boolean;
-//   performedByUserId: number;
-// }
+export interface ApproveJobProfileRequest {
+  job_profile_id: number;
+  performedByUserId: number;
+}
 
 // export interface CreateJobProfileWithPdfRequest {
 //     job_profile_title: string;
@@ -100,7 +109,6 @@ export interface JobProfileGetByIdResponse {
 // update request type
 export interface UpdateJobProfileRequest {
   job_profile_id: number;
-  job_profile_title?: string;
   department_id?: number;
   skills?: string;
   values?: string;
@@ -110,6 +118,19 @@ export interface UpdateJobProfileRequest {
   carder_amount?: number;
   reporting_job_id?: number;
   status?: string;
+  rejection_reason?: string;
+  performedByUserId: number;
+}
+
+export interface UpdateActiveJobProfileRequest {
+  job_profile_id: number;
+  carder_amount?: number;
+  reporting_job_id?: number;
+  performedByUserId: number;
+}
+
+export interface ToggleJobProfileRequest {
+  job_profile_id: number;
   rejection_reason?: string;
   performedByUserId: number;
 }

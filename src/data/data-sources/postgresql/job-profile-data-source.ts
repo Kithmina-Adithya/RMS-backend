@@ -57,6 +57,20 @@ export class JobProfileRepositoryImpl implements JobProfileDataSource{
         return updatedEntity ? this.mapToResponse(updatedEntity) : null;
     }
 
+    // handle activate and deactivate job profile
+    async toggleJobProfileStatus(jobProfileId: number, status: string): Promise<JobProfile | null> {
+        const jobProfile = await this.JobProfileRepository.findOne({
+            where: { job_profile_id: jobProfileId }
+        });    
+        if (!jobProfile) {
+            return null;
+        }
+
+        jobProfile.status = status;
+        await this.JobProfileRepository.save(jobProfile);
+        return this.mapToResponse(jobProfile);
+    }
+
     async delete(jobProfileId: number): Promise<boolean> {
         const result = await this.JobProfileRepository.delete(jobProfileId);
         return result.affected !== undefined;
