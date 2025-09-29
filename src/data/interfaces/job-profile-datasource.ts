@@ -7,7 +7,6 @@ export interface JobProfileDataSource {
     findJPforCardView(): Promise<JobProfileCardViewResponse[]>;
     create(jobProfile: CreateJobProfileRequest): Promise<JobProfileResponse>;
     update(jobProfileId: number, jobProfile: Partial<JobProfile>): Promise<JobProfileResponse | null>;
-    delete(jobProfileId: number): Promise<boolean>;
 
     getReportingJobRole(jobProfileId: number): Promise<JobProfileReporting | null>;
 }

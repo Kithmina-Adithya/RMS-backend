@@ -8,4 +8,6 @@ export interface JobProfileDataSource {
     create(jobProfile: CreateJobProfileRequest): Promise<JobProfileResponse>;
     update(jobProfileId: number, jobProfile: Partial<JobProfile>): Promise<JobProfileResponse | null>;
     delete(jobProfileId: number): Promise<boolean>;
+
+    toggleJobProfileStatus(jobProfileId: number, status: string): Promise<JobProfile | null>;
 }

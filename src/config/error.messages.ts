@@ -16,6 +16,8 @@ export enum ErrorMessages {
     E15="Login Failed",
     E16="Invalid Credentials",
     E17='CONNREFUSED',
-    E18='TIMEDOUT'
+    E18='TIMEDOUT',
+    E19='Please assign a department head to get the approval for this Job Profile'
+
 };
   
