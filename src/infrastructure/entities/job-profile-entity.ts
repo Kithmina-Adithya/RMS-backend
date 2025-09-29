@@ -53,3 +53,25 @@ export class JobProfileEntity {
   @OneToMany(() => UserEntity, user => user.jobProfile)
   users!: UserEntity[];
 }
+
+// alter table job_profiles
+// add column carder_amount int,
+// add column certifications text,
+// add column status varchar(20),
+// add column rejection_reason text,
+// add column reporting_job_id int;
+
+// alter table job_profiles rename job_title to job_profile_title;
+ 
+// alter table job_profiles drop column cloudinary_public_id;
+ 
+// alter table job_profiles drop column pdf_file_name;
+ 
+// alter table job_profiles drop column pdf_file_path;
+ 
+// alter table job_profiles drop column is_active;
+ 
+// alter table job_profiles drop column is_approved:
+ 
+// alter table job_profiles drop column approved_by;
+ 
