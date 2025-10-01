@@ -1,0 +1,149 @@
+import { VacancyRepositoryImpl } from "../../../data/data-sources/postgresql/vacancy-data-source";
+import { BadRequestError } from "../../../utils/Errors";
+import { VacancyRepository } from "../../interfaces/repositories/vacancy-repository";
+import { CreateVacancyUseCase } from "../../interfaces/use-cases/vacancy/create-vacancy-use-case";
+import { CreateVacancyRequest, Vacancy } from "../../models/vacancy";
+import { ErrorCodes } from "../../../config/error.codes";
+import { ErrorMessages } from "../../../config/error.messages";
+import { ErrorTypes } from "../../../config/error.types";
+import { UserRepository } from "../../interfaces/repositories/user-repository";
+import { JobProfileDataSource } from "../../interfaces/repositories/job-profile-repository";
+import { ActivityLogService } from "../../services/Activity_Logs/activity-log-service";
+import { ACTIVITY_LOG_ACTIONS } from "../../constants/activity-log-actions";
+
+export class CreateVacancy implements CreateVacancyUseCase {
+    vacancyRepository: VacancyRepository;
+    userRepository: UserRepository;
+    jobProfileRepository: JobProfileDataSource;
+    activityLogService: ActivityLogService;
+
+    constructor(vacancyRepository: VacancyRepository, userRepository: UserRepository, jobProfileRepository: JobProfileDataSource, activityLogService: ActivityLogService) {
+        this.vacancyRepository = vacancyRepository;
+        this.userRepository = userRepository;
+        this.jobProfileRepository = jobProfileRepository;
+        this.activityLogService = activityLogService;
+    }
+
+    async execute(vacancyData: CreateVacancyRequest): Promise<Vacancy> {
+        // Basic validation
+        if(!vacancyData.job_profile_id || !vacancyData.count || !vacancyData.start_date || !vacancyData.end_date || !vacancyData.performedByUserId){
+            throw new BadRequestError(
+                ErrorCodes.E13,
+                ErrorMessages.E13,
+                true,
+                ErrorTypes.DATA
+            );
+        }
+
+        // check the date validation (cannot be past date, end date should be after start date)
+        const currentDate = new Date();
+        if(vacancyData.start_date < currentDate){
+            throw new BadRequestError(
+                ErrorCodes.E20,
+                ErrorMessages.E20, // Date cannot be in the past
+                true,
+                ErrorTypes.DATA
+            );
+        }
+
+        // if start date in future set status --> "Upcoming", if not "Active"
+        if(vacancyData.start_date > currentDate){
+            vacancyData.status = "Upcoming";
+        } else {
+            vacancyData.status = "Active";
+        }
+
+        if(vacancyData.end_date <= vacancyData.start_date){
+            throw new BadRequestError(
+                ErrorCodes.E21,
+                ErrorMessages.E21, // End date should be after start date
+                true,
+                ErrorTypes.DATA
+            );
+        }
+
+        // check if cv_selectors and interview_process are provided, if not assign empty array
+        if(!vacancyData.cv_selectors){
+            vacancyData.cv_selectors = [];
+        }
+        if(!vacancyData.interview_process){
+            vacancyData.interview_process = [];
+        }
+
+        // check the performedByUserId is in the user repository
+        const user = await this.userRepository.findById(vacancyData.performedByUserId);
+        if(!user){
+            throw new BadRequestError(
+                ErrorCodes.E22,
+                ErrorMessages.E22, // User not found
+                true,
+                ErrorTypes.DATA
+            );
+        }
+
+        // check the maximum vacancy count for the job profile
+        const jobProfile = await this.jobProfileRepository.findById(vacancyData.job_profile_id);
+        if(!jobProfile){
+            throw new BadRequestError(
+                ErrorCodes.E8,
+                ("Job Profile " + ErrorMessages.E8), // Data not found
+                true,
+                ErrorTypes.DATA
+            );
+        }
+
+        // maxVacancyCount = jobProfile.carder_amount - jobProfile.no_of_users; if not "please provide valid number of vacancy count"
+        const maxVacancyCount = (jobProfile.carder_amount || 0) - (jobProfile.no_of_users || 0);
+        if(vacancyData.count > maxVacancyCount){
+            throw new BadRequestError(
+                ErrorCodes.E13,
+                ("The maximum vacancy count is " + maxVacancyCount + ". Please provide a valid number of vacancy count."), // Invalid Request Body
+                true,
+                ErrorTypes.DATA
+            );
+        }
+
+        // Check if the cv selectors are valid users
+        for(const selectorId of vacancyData.cv_selectors){
+            const selector = await this.userRepository.findById(selectorId);
+            if(!selector){
+                throw new BadRequestError(
+                    ErrorCodes.E22,
+                    "The CV selector with ID " + selectorId + " is not a valid user.",
+                    true,
+                    ErrorTypes.DATA
+                );
+            }
+        }
+
+        // create vacancy in the database
+        try{
+            const newVacancy = await this.vacancyRepository.createVacancy(vacancyData);
+
+            // log activity
+            await this.activityLogService.logVacancyAction(
+                vacancyData.performedByUserId,
+                newVacancy.vacancy_id,
+                ACTIVITY_LOG_ACTIONS.CREATE_VACANCY,
+                `Created vacancy for Job Profile ID: ${vacancyData.job_profile_id} with count: ${vacancyData.count}`
+            );
+            return newVacancy;
+        } catch(error){
+            // Log activity
+            await this.activityLogService.logVacancyAction(
+                vacancyData.performedByUserId,
+                0,
+                ACTIVITY_LOG_ACTIONS.CREATE_VACANCY,
+                `Failed to create vacancy for Job Profile ID: ${vacancyData.job_profile_id}`
+            );
+
+            throw new BadRequestError(
+                ErrorCodes.E4,
+                ErrorMessages.E4,
+                true,
+                ErrorTypes.DATA
+            );
+        }
+
+    }
+}

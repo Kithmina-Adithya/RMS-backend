@@ -1,0 +1,108 @@
+import { EmailData } from "../../models/emails";
+import { IEmailService } from "../../interfaces/repositories/email-repository";
+import { InterviewEmailTemplates } from "../../Templates/Emails/interview/interview-email-templates";
+import { InterviewCancellationInfo } from "../../models/interview";
+
+export class InterviewEmailService {
+    constructor(private emailProvider: IEmailService) {}
+    
+    // Send cancellation email to a candidate
+    async sendCandidateInterviewCancellationEmail(
+        candidateEmail: string,
+        candidateName: string,
+        interviewDate: Date,
+        timeSlot: string,
+        meetingURL?: string
+    ): Promise<boolean> {
+        const emailData: EmailData = {
+            to: candidateEmail,
+            subject: 'Interview Cancellation Notice',
+            html: InterviewEmailTemplates.getCandidateCancellationEmailTemplate(
+                candidateName,
+                interviewDate,
+                timeSlot,
+                meetingURL
+            ),
+            text: `Dear ${candidateName}, your scheduled interview on ${interviewDate.toLocaleDateString()} at ${timeSlot} has been canceled due to the vacancy being closed. We apologize for any inconvenience.`
+        };
+        return this.emailProvider.sendEmail(emailData);
+    }
+
+    /**
+     * Send cancellation email to an interviewer
+     */
+    async sendInterviewerCancellationEmail(
+        interviewerEmail: string,
+        candidateName: string,
+        interviewDate: Date,
+        timeSlot: string,
+        meetingURL?: string
+    ): Promise<boolean> {
+        const emailData: EmailData = {
+            to: interviewerEmail,
+            subject: 'Interview Canceled - Vacancy Closed',
+            html: InterviewEmailTemplates.getInterviewerCancellationEmailTemplate(
+                candidateName,
+                interviewDate,
+                timeSlot,
+                meetingURL
+            ),
+            text: `The interview with ${candidateName} scheduled for ${interviewDate.toLocaleDateString()} at ${timeSlot} has been canceled as the vacancy has been closed.`
+        };
+        return this.emailProvider.sendEmail(emailData);
+    }
+
+    /**
+     * Send cancellation emails to all parties involved in interviews
+     */
+    async sendBulkInterviewCancellationEmails(
+        cancellationInfos: InterviewCancellationInfo[]
+    ): Promise<{ success: number; failed: number }> {
+        let successCount = 0;
+        let failedCount = 0;
+
+        for (const info of cancellationInfos) {
+            // Send email to candidate
+            try {
+                const candidateResult = await this.sendCandidateInterviewCancellationEmail(
+                    info.candidate_email,
+                    info.candidate_name,
+                    info.interview_date,
+                    info.time_slot,
+                    info.meeting_URL
+                );
+                if (candidateResult) {
+                    successCount++;
+                } else {
+                    failedCount++;
+                }
+            } catch (error) {
+                console.error(`Failed to send cancellation email to candidate ${info.candidate_email}:`, error);
+                failedCount++;
+            }
+
+            // Send emails to all interviewers
+            for (const interviewerEmail of info.interviewer_emails) {
+                try {
+                    const interviewerResult = await this.sendInterviewerCancellationEmail(
+                        interviewerEmail,
+                        info.candidate_name,
+                        info.interview_date,
+                        info.time_slot,
+                        info.meeting_URL
+                    );
+                    if (interviewerResult) {
+                        successCount++;
+                    } else {
+                        failedCount++;
+                    }
+                } catch (error) {
+                    console.error(`Failed to send cancellation email to interviewer ${interviewerEmail}:`, error);
+                    failedCount++;
+                }
+            }
+        }
+
+        return { success: successCount, failed: failedCount };
+    }
+}

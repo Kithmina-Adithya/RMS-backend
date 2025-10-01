@@ -1,6 +1,8 @@
 import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, ManyToOne, OneToMany, JoinColumn } from "typeorm";
 import { DepartmentEntity } from "./department-entity";
 import { UserEntity } from "./user-entity";
+import { ApplicationEntity } from "./application-entity";
+import { VacancyEntity } from "./vacancy-entity";
 
 @Entity("job_profiles")
 export class JobProfileEntity {
@@ -52,6 +54,12 @@ export class JobProfileEntity {
 
   @OneToMany(() => UserEntity, user => user.jobProfile)
   users!: UserEntity[];
+
+  @OneToMany(() => VacancyEntity, vacancy => vacancy.jobProfile)
+  vacancies!: VacancyEntity[];
+
+  @OneToMany(() => ApplicationEntity, application => application.jobProfile)
+  applications!: ApplicationEntity[];
 }
 
 // alter table job_profiles

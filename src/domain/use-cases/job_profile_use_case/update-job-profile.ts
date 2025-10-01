@@ -9,7 +9,7 @@ import { ErrorTypes } from "../../../config/error.types";
 import { BadRequestError, NotFoundError } from "../../../utils/Errors";
 import { ACTIVITY_LOG_ACTIONS } from "../../constants/activity-log-actions";
 
-export class UpdateJobProfile implements UpdateJobProfileUseCase{
+export class UpdateJobProfile implements UpdateJobProfileUseCase {
     jobProfileRepository: JobProfileDataSource;
     userRepository: UserRepository;
     activityLogService: ActivityLogService;

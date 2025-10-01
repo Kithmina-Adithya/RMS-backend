@@ -4,6 +4,10 @@ import { ActivityLogEntity } from "./activity-log-entity";
 import { JobProfileEntity } from "./job-profile-entity";
 import { FeatureEntity } from "./feature-entity";
 import { DepartmentEntity } from "./department-entity";
+import { UserFeedbackEntity } from "./user-feedback-entity";
+import { SelectorEntity } from "./selectors-entity";
+import { InterviewUserEntity } from "./interview-user-entity";
+import { ApplicationEntity } from "./application-entity";
 
 @Entity("users")
 export class UserEntity {
@@ -64,4 +68,16 @@ export class UserEntity {
 
   @OneToMany(() => DepartmentEntity, department => department.departmentHead)
   headedDepartments!: DepartmentEntity[];
+
+  @OneToMany(() => ApplicationEntity, application => application.selector)
+  selectedApplications!: ApplicationEntity[];
+
+  @OneToMany(() => InterviewUserEntity, interviewUser => interviewUser.user)
+  interviewUsers!: InterviewUserEntity[];
+
+  @OneToMany(() => SelectorEntity, selector => selector.user)
+  selectors!: SelectorEntity[];
+
+  @OneToMany(() => UserFeedbackEntity, userFeedback => userFeedback.user)
+  userFeedbacks!: UserFeedbackEntity[];
 }
