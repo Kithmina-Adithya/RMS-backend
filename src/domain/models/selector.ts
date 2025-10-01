@@ -4,3 +4,9 @@ export interface Selector {
     vacancy_id: number;
     created_at: Date;
 }
+
+export interface SelectorInfo {
+  id: number;
+  name: string;
+  email: string;
+}

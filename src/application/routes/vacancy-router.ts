@@ -1,6 +1,6 @@
 import express, { Request, Response } from 'express';
 import successCodes from "../../config/success.codes";
-import { GetAllVacancyCardsUseCase, GetVacancyByIdUseCase } from '../../domain/use-cases/vacancy_use_cases/get-all-vacancy-details';
+import { GetAllVacancyCardsUseCase, GetApplicationIdsByVacancyIdUseCase, GetSelectorsByVacancyIdUseCase, GetVacancyByIdUseCase } from '../../domain/use-cases/vacancy_use_cases/get-all-vacancy-details';
 import { VacancyRepositoryImpl } from '../../data/data-sources/postgresql/vacancy-data-source';
 import { validationMiddleware } from '../middlewares/validation.middleware';
 import { createVacancyValidation, updateVacancyValidation } from '../../validations/Vacancy';
@@ -21,6 +21,9 @@ import { NodemailerEmailProvider } from '../../infrastructure/services/nodemaile
 import { InterviewEmailService } from '../../domain/services/Email/interview-email-service';
 import { InterviewRepositoryImpl } from '../../data/data-sources/postgresql/interview-data-source';
 import { InterviewEntity } from '../../infrastructure/entities/interview-entity';
+import { assign } from 'nodemailer/lib/shared';
+import { AssignApplicationsToSelectors } from '../../domain/use-cases/vacancy_use_cases/assign-selectors';
+import { ApplicationRepositoryImpl } from '../../data/data-sources/postgresql/application-data-source';
 
 export default function VacancyRouter() {
     const vacancyRouter = express.Router();
@@ -49,9 +52,13 @@ export default function VacancyRouter() {
     // Job Profile injection
     const jobProfileRepository = new JobProfileRepositoryImpl();
 
+    // Application injection
+    const applicationRepository = new ApplicationRepositoryImpl();
+
     const createVacancyUseCase = new CreateVacancy(vacancyRepository, userRepositoryImpl, jobProfileRepository, activityLogService);
     const updateVacancyUseCase = new UpdateVacancy(vacancyRepository, userRepositoryImpl, jobProfileRepository, activityLogService);
     const removeVacancyUseCase = new RemoveVacancy(vacancyRepository, userRepositoryImpl, interviewRepositoryImpl, interviewEmailService, activityLogService);
+    const assignApplicationsToSelectorsUseCase = new AssignApplicationsToSelectors(vacancyRepository, userRepositoryImpl, activityLogService);
 
     vacancyRouter.get('/cards', async (req: Request, res: Response) => {
         try {
@@ -150,6 +157,66 @@ export default function VacancyRouter() {
             res.status(500).json({
                 success: false,
                 message: successCodes.FAILD_TO_DELETE_DATA,
+                error: error instanceof Error ? error.message : "Unknown error"
+            });
+        }
+    });
+
+    // Assign applications to selectors
+    vacancyRouter.post('/assign', async (req: Request, res: Response) => {
+        try {
+            const vacancy = await assignApplicationsToSelectorsUseCase.execute(req.body);
+            res.status(200).json({
+                success: true,
+                message: "Successfully assigned applications to selectors",
+                data: vacancy
+            });
+        } catch (error) {
+            console.error("Error assigning applications to selectors:", error);
+            res.status(500).json({
+                success: false,
+                message: successCodes.FAILD_TO_ASSIGN_DATA,
+                error: error instanceof Error ? error.message : "Unknown error"
+            });
+        }
+    });
+
+    // Fetch selectors list
+    vacancyRouter.get('/selectors/:id', async (req: Request, res: Response) => {
+        try {
+            const vacancy_id = parseInt(req.params.id);
+            const selectors = new GetSelectorsByVacancyIdUseCase(vacancyRepository, userRepositoryImpl);
+            const selectorsList = await selectors.execute(vacancy_id);
+            res.status(200).json({
+                success: true,
+                message: successCodes.SUCCESSFULLY_DATA_RETRIVED,
+                data: selectorsList
+            });
+        } catch (error) {
+            console.error("Error fetching selectors:", error);
+            res.status(500).json({
+                success: false,
+                message: successCodes.FAILD_TO_RETRIVE_DATA,
+                error: error instanceof Error ? error.message : "Unknown error"
+            });
+        }
+    });
+    
+    vacancyRouter.get('/applications/:id', async (req: Request, res: Response) => {
+        try {
+            const vacancyId = parseInt(req.params.id);
+            const getApplicationIdsUseCase = new GetApplicationIdsByVacancyIdUseCase(vacancyRepository, applicationRepository);
+            const applicationIds = await getApplicationIdsUseCase.execute(vacancyId);
+            res.status(200).json({
+                success: true,
+                message: successCodes.SUCCESSFULLY_DATA_RETRIVED,
+                data: applicationIds
+            });
+        } catch (error) {
+            console.error("Error fetching applications:", error);
+            res.status(500).json({
+                success: false,
+                message: successCodes.FAILD_TO_RETRIVE_DATA,
                 error: error instanceof Error ? error.message : "Unknown error"
             });
         }
