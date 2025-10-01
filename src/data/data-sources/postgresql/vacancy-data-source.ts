@@ -1,7 +1,7 @@
 import { Repository } from "typeorm";
 import { VacancyDataSource } from "../../../data/interfaces/vacancy-datasource";
 import { VacancyEntity } from "../../../infrastructure/entities/vacancy-entity";
-import { Vacancy, VacancyCard, CreateVacancyRequest, UpdateVacancyRequest, InterviewProcessWithId } from "../../../domain/models/vacancy";
+import { Vacancy, VacancyCard, CreateVacancyRequest, UpdateVacancyRequest, InterviewProcessWithId, AssignSelectorRequest } from "../../../domain/models/vacancy";
 import { AppDataSource } from "../../../infrastructure/connection/datasource";
 import { SelectorEntity } from "../../../infrastructure/entities/selectors-entity";
 import { InterviewProcessEntity } from "../../../infrastructure/entities/interview-process-entity";
@@ -34,6 +34,14 @@ export class VacancyRepositoryImpl implements VacancyDataSource {
             status: vacancy.status
         })) as VacancyCard[];
     }
+
+    // get selector ids by vacancy id
+    async getSelectorIdsByVacancyId(vacancyId: number): Promise<number[]> {
+        const selectors = await this.selectorRepository.find({
+            where: { vacancy_id: vacancyId }
+        });
+        return selectors.map(s => s.userId);
+    }   
 
     // get vacancy details by id for vacancy card
     async getVacancyById(vacancyId: number): Promise<Vacancy | null> {
@@ -82,6 +90,20 @@ export class VacancyRepositoryImpl implements VacancyDataSource {
             interview_process: vacancy.interviewProcesses?.map(ip => ip.name) || [],
         } as Vacancy;
     }
+
+    // get application ids by job profile id, status -> "Pending" only
+    async getApplicationIdsByJobProfileId(jobProfileId: number): Promise<number[]> {
+        const applications = await AppDataSource
+            .createQueryBuilder()
+            .select('a.application_id', 'id')
+            .from('application', 'a')
+            .where('a.job_profile_id = :job_profile_id', { job_profile_id: jobProfileId })
+            .andWhere('a.status = :status', { status: 'Pending' })
+            .getRawMany();
+
+        return applications.map(app => app.id);
+    }
+    
 
     // get interview process by vacancy id
     async getInterviewProcessById(vacancyId: number): Promise<InterviewProcessWithId[]> {
@@ -287,6 +309,60 @@ export class VacancyRepositoryImpl implements VacancyDataSource {
         } catch (error) {
             await queryRunner.rollbackTransaction();
             console.error("Error updating vacancy:", error);
+            throw error;
+        } finally {
+            await queryRunner.release();
+        }
+    }
+
+    // Assign selectors to applications for a vacancy
+    async assignSelectorsToApplications(vacancyData: AssignSelectorRequest): Promise<Vacancy> {
+        const queryRunner = AppDataSource.createQueryRunner();
+        await queryRunner.connect();
+        await queryRunner.startTransaction();
+
+        try {
+            // First, get all application IDs for this vacancy's job_profile
+            const allApplicationIds = await this.getApplicationIdsByJobProfileId(
+                (await this.getVacancyById(vacancyData.vacancy_id))!.job_profile_id
+            );
+
+            // Clear selector_id for all applications of this vacancy (set to NULL)
+            if (allApplicationIds.length > 0) {
+                await queryRunner.manager
+                    .createQueryBuilder()
+                    .update('application')
+                    .set({ selector_id: null })
+                    .where('application_id IN (:...ids)', { ids: allApplicationIds })
+                    .execute();
+            }
+                
+            // Update selector_id for each assigned application
+            for (const assignment of vacancyData.selector_assignments) {
+                if (assignment.application_ids.length > 0) {
+                    await queryRunner.manager
+                        .createQueryBuilder()
+                        .update('application')
+                        .set({ selector_id: assignment.selector_id })
+                        .where('application_id IN (:...ids)', { ids: assignment.application_ids })
+                        .execute();
+                }
+            }
+
+            await queryRunner.commitTransaction();
+
+            // Fetch the updated vacancy with all relations
+            const updatedVacancy = await this.getVacancyById(vacancyData.vacancy_id);
+            
+            if (!updatedVacancy) {
+                throw new Error("Failed to retrieve vacancy after assigning selectors");
+            }
+
+            return updatedVacancy;
+
+        } catch (error) {
+            await queryRunner.rollbackTransaction();
+            console.error("Error assigning selectors to applications:", error);
             throw error;
         } finally {
             await queryRunner.release();

@@ -66,3 +66,14 @@ export interface InterviewProcessWithId {
     interview_process_id: number;
     name: string;
 }
+
+export interface AssignSelectorRequest {
+    vacancy_id: number;
+    selector_assignments: SelectorAssignment[];
+    performedByUserId: number;
+}
+
+export interface SelectorAssignment {
+    selector_id: number;
+    application_ids: number[];
+}

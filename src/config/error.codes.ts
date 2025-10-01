@@ -18,6 +18,7 @@ export enum ErrorCodes {
     E19 = "000019",
     E20 = "000020",
     E21 = "000021",
-    E22 = "000022"
+    E22 = "000022",
+    E23 = "000023" // failed to assign selectors to applications
 };
   

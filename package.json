@@ -8,9 +8,11 @@
   "type": "commonjs",
   "main": "src/main.ts",
   "scripts": {
+    "dev": "ts-node src/main.ts",
     "serve": "NODE_ENV=local nodemon -L src/main.ts",
     "test": "echo \"Error: no test specified\" && exit 1",
     "start:dev": "npx nodemon -r dotenv/config src/main.ts",
+    "start": "node build/main.js",
     "build": "tsc",
     "typeorm": "typeorm-ts-node-commonjs",
     "migration:run": "npx typeorm-ts-node-commonjs migration:run -d ./build/infrastructure/connection/datasource.js"
