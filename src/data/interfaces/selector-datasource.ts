@@ -1,0 +1,5 @@
+import { Selector } from "../../domain/models/selector";
+
+export interface SelectorDataSource {
+    create(userId: number, vacancy_id: number): Promise<Selector>;
+}

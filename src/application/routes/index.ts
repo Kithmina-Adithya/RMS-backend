@@ -19,15 +19,10 @@ import { ActivityLogDataSourceImpl } from "../../data/data-sources/postgresql/ac
 
 import { FeatureRepositoryImpl } from "../../domain/repositories/feature-repository";
 import { FeatureDataSourceImpl } from "../../data/data-sources/postgresql/feature-data-source";
-import { GetFeaturesByRole } from "../../domain/use-cases/feature_use_cases/get-feature-by-role";
-import { AssignFeaturesToRole } from "../../domain/use-cases/feature_use_cases/assign-feature-to-role";
-import { GetAllFeatures } from "../../domain/use-cases/feature_use_cases/get-all-features";
-import { GetFeaturesByUser } from "../../domain/use-cases/feature_use_cases/get-features-by-user";
-import { AssignFeaturesToUser } from "../../domain/use-cases/feature_use_cases/assign-features-to-user";
-import { RemoveFeatureFromUser } from "../../domain/use-cases/feature_use_cases/remove-feature-from-user";
 import FeatureRouter from "./feature-router";
 import JobProfileRouter from "./job-profile-router";
 import DepartmentRouter from "./department-router";
+import VacancyRouter from "./vacancy-router";
 
 export default class AppRoute {
 
@@ -58,7 +53,6 @@ export default class AppRoute {
     // Initialize feature dependencies
     const featureDataSource = new FeatureDataSourceImpl();
     const featureRepository = new FeatureRepositoryImpl(featureDataSource);
-
   
     const loginUseCase = new Login(
       authRepository,
@@ -80,6 +74,7 @@ export default class AppRoute {
     const featureRouter = FeatureRouter();
     const jobProfileRouter = JobProfileRouter();
     const departmentRouter = DepartmentRouter();
+    const vacancyRouter = VacancyRouter();
 
     router.get("/", (_req, res) => {
       res.send("Response from Sample Service");
@@ -87,12 +82,13 @@ export default class AppRoute {
 
     const authMiddleware = authenticateToken(process.env.JWT_SECRET || 'your-secret-key');
 
-    // router.use("/samples", authMiddleware, sampleRouter);gi
+    // router.use("/samples", authMiddleware, sampleRouter);
     router.use("/users", authMiddleware, userRouter);
     router.use("/roles", authMiddleware, roleRouter);
     router.use("/features", authMiddleware, featureRouter);
     router.use("/job-profiles", authMiddleware, jobProfileRouter);
     router.use("/departments", authMiddleware, departmentRouter);
+    router.use('/vacancy', authMiddleware, vacancyRouter);
 
     this.initializedRouter = router;
     return router;

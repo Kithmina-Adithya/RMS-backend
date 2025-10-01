@@ -1,0 +1,68 @@
+export interface VacancyCard {
+  vacancy_id: number;
+  job_profile_id: number;
+  job_profile_title: string;
+  department_name: string;
+  count: number;
+  start_date: Date;
+  end_date: Date;
+  status: string;
+}
+
+export interface Vacancy {
+  vacancy_id: number;
+  job_profile_id: number;
+  count: number;
+  start_date: Date;
+  end_date: Date;
+  status?: string;
+  cv_selectors: number[];
+  interview_process: string[];
+  performedByUserId?: number;
+  created_at: Date;
+  updated_at: Date;
+  application_count?: number;
+  max_vacancy_count?: number;
+  selector_details?: SelectorDetail[];
+}
+
+export interface SelectorDetail {
+  id: number;
+  name: string;
+}
+
+export interface CreateVacancyRequest {
+  job_profile_id: number;
+  count: number;
+  start_date: Date;
+  end_date: Date;
+  status?: string;
+  cv_selectors: number[];
+  interview_process: string[];
+  performedByUserId: number;
+}
+
+export interface UpdateVacancyRequest {
+    job_profile_id?: number;
+    vacancy_id: number;
+    count?: number;
+    start_date?: Date;
+    end_date?: Date;
+    status?: string;
+    cv_selectors?: number[];
+    interview_process?: string[];
+    performedByUserId?: number;
+    added_selectors?: number[];
+    removed_selectors?: number[];
+}
+
+export interface RemoveVacancyRequest {
+    vacancy_id: number;
+    performedByUserId: number;
+    status: string;
+}
+
+export interface InterviewProcessWithId {
+    interview_process_id: number;
+    name: string;
+}

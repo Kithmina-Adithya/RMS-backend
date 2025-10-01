@@ -1,0 +1,173 @@
+import { ErrorCodes } from "../../../config/error.codes";
+import { ErrorMessages } from "../../../config/error.messages";
+import { ErrorTypes } from "../../../config/error.types";
+import { BadRequestError } from "../../../utils/Errors";
+import { ACTIVITY_LOG_ACTIONS } from "../../constants/activity-log-actions";
+import { JobProfileDataSource } from "../../interfaces/repositories/job-profile-repository";
+import { UserRepository } from "../../interfaces/repositories/user-repository";
+import { VacancyRepository } from "../../interfaces/repositories/vacancy-repository";
+import { UpdateVacancyUseCase } from "../../interfaces/use-cases/vacancy/update-vacancy-use-case";
+import { Vacancy, UpdateVacancyRequest } from "../../models/vacancy";
+import { ActivityLogService } from "../../services/Activity_Logs/activity-log-service";
+
+export class UpdateVacancy implements UpdateVacancyUseCase{
+    vacancyRepository: VacancyRepository;
+    userRepository: UserRepository;
+    jobProfileRepository: JobProfileDataSource;
+    activityLogService: ActivityLogService;
+
+    constructor(vacancyRepository: VacancyRepository, userRepository: UserRepository, jobProfileRepository: JobProfileDataSource, activityLogService: ActivityLogService){
+        this.vacancyRepository = vacancyRepository;
+        this.userRepository = userRepository;
+        this.jobProfileRepository = jobProfileRepository;
+        this.activityLogService = activityLogService;
+    }
+
+    async execute(vacancyData: UpdateVacancyRequest): Promise<Vacancy> {
+        // Basic validation
+        if(!vacancyData.job_profile_id || !vacancyData.count || !vacancyData.start_date || !vacancyData.end_date || !vacancyData.performedByUserId){
+            throw new BadRequestError(
+                ErrorCodes.E13,
+                ErrorMessages.E13,
+                true,
+                ErrorTypes.DATA
+            );
+        }
+
+        // check the date validation (cannot be past date, end date should be after start date)
+        const currentDate = new Date();
+        if(vacancyData.start_date < currentDate){
+            throw new BadRequestError(
+                ErrorCodes.E20,
+                ErrorMessages.E20, // Date cannot be in the past
+                true,
+                ErrorTypes.DATA
+            );
+        }
+
+        // if start date in future set status --> "Upcoming", if not "Active"
+        if(vacancyData.start_date > currentDate){
+            vacancyData.status = "Upcoming";
+        } else {
+            vacancyData.status = "Active";
+        }
+
+        if(vacancyData.end_date <= vacancyData.start_date){
+            throw new BadRequestError(
+                ErrorCodes.E21,
+                ErrorMessages.E21, // End date should be after start date
+                true,
+                ErrorTypes.DATA
+            );
+        }
+
+        // check if cv_selectors and interview_process are provided, if not assign empty array
+        if(!vacancyData.cv_selectors){
+            vacancyData.cv_selectors = [];
+        }
+        if(!vacancyData.interview_process){
+            vacancyData.interview_process = [];
+        }
+
+        // check the performedByUserId is in the user repository
+        const user = await this.userRepository.findById(vacancyData.performedByUserId);
+        if(!user){
+            throw new BadRequestError(
+                ErrorCodes.E22,
+                ErrorMessages.E22, // User not found
+                true,
+                ErrorTypes.DATA
+            );
+        }
+
+        // check the maximum vacancy count for the job profile
+        const jobProfile = await this.jobProfileRepository.findById(vacancyData.job_profile_id);
+        if(!jobProfile){
+            throw new BadRequestError(
+                ErrorCodes.E8,
+                ("Job Profile " + ErrorMessages.E8), // Data not found
+                true,
+                ErrorTypes.DATA
+            );
+        }
+
+        // maxVacancyCount = jobProfile.carder_amount - jobProfile.no_of_users; if not "please provide valid number of vacancy count"
+        const maxVacancyCount = (jobProfile.carder_amount || 0) - (jobProfile.no_of_users || 0);
+        if(vacancyData.count > maxVacancyCount){
+            throw new BadRequestError(
+                ErrorCodes.E13,
+                ("The maximum vacancy count is " + maxVacancyCount + ". Please provide a valid number of vacancy count."), // Invalid Request Body
+                true,
+                ErrorTypes.DATA
+            );
+        }
+
+        // needed to check the vacancy exists
+        const vacancy = await this.vacancyRepository.getVacancyById(vacancyData.vacancy_id);
+        if(!vacancy){
+            throw new BadRequestError(
+                ErrorCodes.E8,
+                ("Vacancy with ID " + vacancyData.vacancy_id + " not found."), // Vacancy not found
+                true,
+                ErrorTypes.DATA
+            );
+        }
+
+        // check if the added_selectors are valid users
+        if(vacancyData.added_selectors && vacancyData.added_selectors.length > 0){
+            for(const selectorId of vacancyData.added_selectors){
+                const selector = await this.userRepository.findById(selectorId);
+                if(!selector){
+                    throw new BadRequestError(
+                        ErrorCodes.E22,
+                        ("User with ID " + selectorId + " not found."), // User not found
+                        true,
+                        ErrorTypes.DATA
+                    );
+                }
+            }
+        }
+
+        // check if the removed_selectors are in the selectors of the vacancy
+        if(vacancyData.removed_selectors && vacancyData.removed_selectors.length > 0){
+            const currentSelectors = vacancy.cv_selectors || [];
+            for(const selectorId of vacancyData.removed_selectors){
+                if(!currentSelectors.includes(selectorId)){
+                    throw new BadRequestError(
+                        ErrorCodes.E22,
+                        ("User with ID " + selectorId + " is not a current selector."), // User not found
+                        true,
+                        ErrorTypes.DATA
+                    );
+                }
+            }
+        }
+
+        try {
+            const Vacancy = await this.vacancyRepository.updateVacancy(vacancyData);
+            // log activity
+            await this.activityLogService.logVacancyAction(
+                vacancyData.performedByUserId,
+                Vacancy.vacancy_id,
+                ACTIVITY_LOG_ACTIONS.UPDATE_VACANCY,
+                `Updated vacancy for Job Profile ID: ${vacancyData.job_profile_id} with count: ${vacancyData.count}`
+            );
+            return Vacancy;
+        } catch (error) {
+            // Log activity
+            await this.activityLogService.logVacancyAction(
+                vacancyData.performedByUserId,
+                0,
+                ACTIVITY_LOG_ACTIONS.UPDATE_VACANCY,
+                `Failed to update vacancy for Job Profile ID: ${vacancyData.job_profile_id}`
+            );
+
+            throw new BadRequestError(
+                ErrorCodes.E4,
+                ErrorMessages.E4,
+                true,
+                ErrorTypes.DATA
+            );
+        }
+    }
+}

@@ -17,7 +17,7 @@ export class CreateFeatureUserTable1692680000000 implements MigrationInterface {
                         isNullable: false,
                     },
                     {
-                        name: 'user_id',
+                        name: 'userId',
                         type: 'integer',
                         isPrimary: true,
                         isNullable: false,
@@ -44,7 +44,7 @@ export class CreateFeatureUserTable1692680000000 implements MigrationInterface {
         }));
 
         await queryRunner.createForeignKey('feature_user', new TableForeignKey({
-            columnNames: ['user_id'],
+            columnNames: ['userId'],
             referencedColumnNames: ['id'],
             referencedTableName: 'users',
             onDelete: 'CASCADE',

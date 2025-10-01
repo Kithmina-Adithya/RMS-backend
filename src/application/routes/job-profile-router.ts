@@ -33,6 +33,7 @@ import { ApproveJobProfile } from '../../domain/use-cases/job_profile_use_case/a
 import { DeleteJobProfile } from '../../domain/use-cases/job_profile_use_case/delete-job-profile';
 import { updatePendingJobProfile } from '../../domain/use-cases/job_profile_use_case/update-pending-job-profile';
 import { RejectJobProfile } from '../../domain/use-cases/job_profile_use_case/reject-job-profile';
+import { ErrorMessages } from '../../config/error.messages';
 
 export default function JobProfileRouter() {
     const jobProfileRouter = express.Router();
@@ -109,31 +110,31 @@ export default function JobProfileRouter() {
 
     // Get job profile by ID
     jobProfileRouter.get("/:id", async (req: Request, res: Response) => {
-    try {
-        const jobProfileId = parseInt(req.params.id);
-        const useCase = new GetJobProfileByIdUseCase(jobProfileRepository, deptRepositoryImpl);
-        const jobProfile = await useCase.execute(jobProfileId);
-        
-        if (!jobProfile) {
-        return res.status(404).json({
-            success: false,
-            message: successCodes.NOT_FOUND
-        });
-        }
+        try {
+            const jobProfileId = parseInt(req.params.id);
+            const useCase = new GetJobProfileByIdUseCase(jobProfileRepository, deptRepositoryImpl);
+            const jobProfile = await useCase.execute(jobProfileId);
+            
+            if (!jobProfile) {
+            return res.status(404).json({
+                success: false,
+                message: ErrorMessages.E8
+            });
+            }
 
-        res.status(200).json({
-            success: true,
-            message: successCodes.SUCCESSFULLY_DATA_RETRIVED,
-            data: jobProfile
-        });
-    } catch (error) {
-        console.error("Error fetching job profile:", error);
-        res.status(500).json({
-            success: false,
-            message: successCodes.FAILD_TO_RETRIVE_DATA,
-            error: error instanceof Error ? error.message : "Unknown error"
-        });
-    }
+            res.status(200).json({
+                success: true,
+                message: successCodes.SUCCESSFULLY_DATA_RETRIVED,
+                data: jobProfile
+            });
+        } catch (error) {
+            console.error("Error fetching job profile:", error);
+            res.status(500).json({
+                success: false,
+                message: successCodes.FAILD_TO_RETRIVE_DATA,
+                error: error instanceof Error ? error.message : "Unknown error"
+            });
+        }
     });
 
     // Get job profiles by department
