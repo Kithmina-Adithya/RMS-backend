@@ -54,12 +54,12 @@ export class JobProfileEntity {
   users!: UserEntity[];
 }
 
-// alter table job_profiles
-// add column carder_amount int,
-// add column certifications text,
-// add column status varchar(20),
-// add column rejection_reason text,
-// add column reporting_job_id int;
+ //alter table job_profiles
+ //add column carder_amount int,
+ //add column certifications text,
+ //add column status varchar(20),
+ //add column rejection_reason text,
+ //add column reporting_job_id int;
 
 // alter table job_profiles rename job_title to job_profile_title;
  
