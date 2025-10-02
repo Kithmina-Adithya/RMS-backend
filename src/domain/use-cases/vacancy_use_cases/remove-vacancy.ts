@@ -2,7 +2,6 @@ import { RemoveVacancyUseCase } from "../../interfaces/use-cases/vacancy/remove-
 import { Vacancy, RemoveVacancyRequest } from "../../models/vacancy";
 import { VacancyRepository } from "../../interfaces/repositories/vacancy-repository";
 import { UserRepository } from "../../interfaces/repositories/user-repository";
-import { JobProfileDataSource } from "../../interfaces/repositories/job-profile-repository";
 import { ActivityLogService } from "../../services/Activity_Logs/activity-log-service";
 import { ACTIVITY_LOG_ACTIONS } from "../../constants/activity-log-actions";
 import { BadRequestError } from "../../../utils/Errors";

@@ -5,4 +5,7 @@ export interface VacancyDataSource{
     getVacancyById(vacancyId: number): Promise<Vacancy | null>;
     getApplicationIdsByJobProfileId(jobProfileId: number): Promise<number[]>;
     getSelectorIdsByVacancyId(vacancyId: number): Promise<number[]>;
+    updateVacancyStatusesToActive(): Promise<number>;
+    closeExpiredVacancies(): Promise<number>;
+    getUpcomingVacancies(daysAhead?: number): Promise<VacancyCard[]>;
 }

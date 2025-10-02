@@ -5,7 +5,7 @@ import { ApplicationEntity } from "../../../infrastructure/entities/application-
 import { InterviewEntity } from "../../../infrastructure/entities/interview-entity";
 import { InterviewStatusEntity } from "../../../infrastructure/entities/interview-status-entity";
 import { InterviewUserEntity } from "../../../infrastructure/entities/interview-user-entity";
-import { Repository } from "typeorm";
+import { In, Repository } from "typeorm";
 
 
 export class InterviewRepositoryImpl implements InterviewDataSource {
@@ -155,5 +155,14 @@ export class InterviewRepositoryImpl implements InterviewDataSource {
         } finally {
             await queryRunner.release();
         }
+    }
+
+    // Delete interviews by their process IDs
+    async deleteInterviewsByProcessIds(interview_process_id: number[]): Promise<boolean> {
+        if (!interview_process_id || interview_process_id.length === 0) {
+            return false;
+        }
+        const deleteResult = await this.interviewRepository.delete({ interview_process_id: In(interview_process_id) });
+        return (deleteResult.affected ?? 0) > 0;
     }
 }

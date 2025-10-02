@@ -52,11 +52,11 @@ export class RejectJobProfile implements RejectJobProfileUseCase {
                 true,
                 ErrorTypes.DATA
             );
-        } else if (existingJobProfile.status !== 'Active') {
+        } else if (existingJobProfile.status !== 'Pending') {
             // throw a error if the job profile is not in active status
             throw new BadRequestError(
                 ErrorCodes.E14,
-                "Only job profiles with 'Active' status can be rejected",
+                "Only job profiles with 'Pending' status can be rejected",
                 true,
                 ErrorTypes.DATA
             );

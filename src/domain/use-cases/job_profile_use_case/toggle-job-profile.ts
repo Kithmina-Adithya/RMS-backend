@@ -80,7 +80,7 @@ export class ToggleJobProfile implements ToggleJobProfileUseCase {
             jobProfileData.performedByUserId, 
             jobProfileData.job_profile_id, 
             ACTIVITY_LOG_ACTIONS.JOB_PROFILE_UPDATED,
-            `Job profile ${existingJobProfile.job_profile_title} ${status === 'activate' ? 'activated' : 'deactivated'}`);
+            `Job profile ${existingJobProfile.job_profile_title} ${status === 'activate' ? 'activated' : 'Inactivated'}`);
         return toggledJobProfile;
     }
 }

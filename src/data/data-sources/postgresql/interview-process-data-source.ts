@@ -25,4 +25,12 @@ export class InterviewProcessRepositoryImpl implements InterviewProcessDataSourc
             updated_at: savedEntity.updated_at
         };
     }
+
+    async deleteInterviewProcessesByVacancyId(vacancyId: number): Promise<boolean> {
+        const deleteResult = await this.interviewProcessRepository.delete({ vacancy_id: vacancyId });
+        if(deleteResult.affected !== undefined && deleteResult.affected === 0) {
+            return false; // No records deleted
+        }
+        return (deleteResult.affected ?? 0) > 0;
+    }
 }

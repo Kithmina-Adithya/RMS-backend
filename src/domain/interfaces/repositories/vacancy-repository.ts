@@ -8,4 +8,5 @@ export interface VacancyRepository {
     getInterviewProcessById(vacancyId: number): Promise<InterviewProcessWithId[]>;
     getApplicationIdsByJobProfileId(jobProfileId: number): Promise<number[]>;
     assignSelectorsToApplications(vacancyData: AssignSelectorRequest): Promise<Vacancy>;
+    deleteVacancy(vacancyId: number): Promise<boolean>;
 }

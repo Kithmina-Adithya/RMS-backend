@@ -24,6 +24,11 @@ import { InterviewEntity } from '../../infrastructure/entities/interview-entity'
 import { assign } from 'nodemailer/lib/shared';
 import { AssignApplicationsToSelectors } from '../../domain/use-cases/vacancy_use_cases/assign-selectors';
 import { ApplicationRepositoryImpl } from '../../data/data-sources/postgresql/application-data-source';
+import { VacancySchedulerService } from '../../domain/services/Scheduler/vacancySchedular';
+import winston from 'winston';
+import { DeleteUpcomingVacancy } from '../../domain/use-cases/vacancy_use_cases/delete-vacancy';
+import { SelectorRepositoryImpl } from '../../data/data-sources/postgresql/selector-data-source';
+import { InterviewProcessRepositoryImpl } from '../../data/data-sources/postgresql/interview-process-data-source';
 
 export default function VacancyRouter() {
     const vacancyRouter = express.Router();
@@ -55,10 +60,56 @@ export default function VacancyRouter() {
     // Application injection
     const applicationRepository = new ApplicationRepositoryImpl();
 
-    const createVacancyUseCase = new CreateVacancy(vacancyRepository, userRepositoryImpl, jobProfileRepository, activityLogService);
-    const updateVacancyUseCase = new UpdateVacancy(vacancyRepository, userRepositoryImpl, jobProfileRepository, activityLogService);
-    const removeVacancyUseCase = new RemoveVacancy(vacancyRepository, userRepositoryImpl, interviewRepositoryImpl, interviewEmailService, activityLogService);
-    const assignApplicationsToSelectorsUseCase = new AssignApplicationsToSelectors(vacancyRepository, userRepositoryImpl, activityLogService);
+    // Selector injection
+    const selectorRepositoryImpl = new SelectorRepositoryImpl();
+
+    // Interview Process injection
+    const interviewProcessRepositoryImpl = new InterviewProcessRepositoryImpl();
+
+    const createVacancyUseCase = new CreateVacancy(
+        vacancyRepository, 
+        userRepositoryImpl, 
+        jobProfileRepository, 
+        activityLogService
+    );
+    const updateVacancyUseCase = new UpdateVacancy(
+        vacancyRepository, 
+        userRepositoryImpl, 
+        jobProfileRepository, 
+        activityLogService
+    );
+    const removeVacancyUseCase = new RemoveVacancy(
+        vacancyRepository, 
+        userRepositoryImpl, 
+        interviewRepositoryImpl, 
+        interviewEmailService, 
+        activityLogService
+    );
+    const deleteUpcomingVacancyUseCase = new DeleteUpcomingVacancy(
+        vacancyRepository, 
+        userRepositoryImpl,  
+        interviewRepositoryImpl, 
+        selectorRepositoryImpl, 
+        interviewProcessRepositoryImpl, 
+        interviewEmailService, 
+        activityLogService
+    );
+    const assignApplicationsToSelectorsUseCase = new AssignApplicationsToSelectors(
+        vacancyRepository, 
+        userRepositoryImpl, 
+        activityLogService
+    );
+
+    const logger = winston.createLogger({
+        level: 'info',
+        format: winston.format.json(),
+        transports: [
+            new winston.transports.Console(),
+            new winston.transports.File({ filename: 'vacancy-scheduler.log' })
+        ]
+    });
+
+    const vacancySchedulerService = new VacancySchedulerService(logger, vacancyRepository, userRepositoryImpl);
 
     vacancyRouter.get('/cards', async (req: Request, res: Response) => {
         try {
@@ -162,6 +213,25 @@ export default function VacancyRouter() {
         }
     });
 
+    // Delete upcoming vacancies
+    vacancyRouter.put('/delete', async (req: Request, res: Response) => {
+        try {
+            const vacancy = await deleteUpcomingVacancyUseCase.execute(req.body);
+            res.status(200).json({
+                success: true,
+                message: "Successfully removed upcoming vacancy",
+                data: vacancy
+            });
+        } catch (error) {
+            console.error("Error removing upcoming vacancy:", error);
+            res.status(500).json({
+                success: false,
+                message: successCodes.FAILD_TO_DELETE_DATA,
+                error: error instanceof Error ? error.message : "Unknown error"
+            });
+        }
+    });
+
     // Assign applications to selectors
     vacancyRouter.post('/assign', async (req: Request, res: Response) => {
         try {
@@ -214,6 +284,46 @@ export default function VacancyRouter() {
             });
         } catch (error) {
             console.error("Error fetching applications:", error);
+            res.status(500).json({
+                success: false,
+                message: successCodes.FAILD_TO_RETRIVE_DATA,
+                error: error instanceof Error ? error.message : "Unknown error"
+            });
+        }
+    });
+
+    // Admin access to trigger vacancy status update
+    vacancyRouter.post('/triggerVacancy/:Id', async (req: Request, res: Response) => {  
+        try {
+            const performedById = parseInt(req.params.Id);
+            const vacancyResults = await vacancySchedulerService.manualTrigger(performedById);
+            res.status(200).json({
+                success: true,
+                message: "Vacancy status update triggered",
+                data: vacancyResults
+            });
+        } catch (error) {
+            console.error("Error triggering vacancy status update:", error);
+            res.status(500).json({
+                success: false,
+                message: successCodes.FAILD_TO_RETRIVE_DATA,
+                error: error instanceof Error ? error.message : "Unknown error"
+            });
+        }
+    });
+
+    // Get upcoming vacancies 7 days ahead by default
+    vacancyRouter.get('/upcoming?days=7', async (req: Request, res: Response) => {
+        try {
+            const daysAhead = parseInt(req.query.days as string) || 7;
+            const upcomingVacancies = await vacancySchedulerService.getUpcomingVacancies(daysAhead);
+            res.status(200).json({
+                success: true,
+                message: successCodes.SUCCESSFULLY_DATA_RETRIVED,
+                data: upcomingVacancies
+            });
+        } catch (error) {
+            console.error("Error fetching upcoming vacancies:", error);
             res.status(500).json({
                 success: false,
                 message: successCodes.FAILD_TO_RETRIVE_DATA,

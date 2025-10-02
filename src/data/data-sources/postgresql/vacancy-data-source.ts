@@ -368,4 +368,118 @@ export class VacancyRepositoryImpl implements VacancyDataSource {
             await queryRunner.release();
         }
     }
+
+    // update vacancy status where start date is today or in the past
+    async updateVacancyStatusesToActive(): Promise<number> {
+        const queryRunner = AppDataSource.createQueryRunner();
+        await queryRunner.connect();
+        await queryRunner.startTransaction();
+
+        try {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0); // Set to beginning of day
+
+            // Find all vacancies
+            const result = await queryRunner.manager
+                .createQueryBuilder()
+                .update(VacancyEntity)
+                .set({ 
+                    status: 'Active',
+                    updated_at: new Date()
+                })
+                .where('start_date <= :today', { today })
+                .andWhere('status != :status', { status: 'Active' })
+                .andWhere('(end_date >= :today OR end_date IS NULL)', { today })
+                .execute();
+
+            await queryRunner.commitTransaction();
+            
+            return result.affected || 0;
+        } catch (error) {
+            await queryRunner.rollbackTransaction();
+            console.error('Error updating vacancy statuses to Active:', error);
+            throw error;
+        } finally {
+            await queryRunner.release();
+        }
+    }
+
+    // Close expired vacancies where end date has passed
+    async closeExpiredVacancies(): Promise<number> {
+        const queryRunner = AppDataSource.createQueryRunner();
+        await queryRunner.connect();
+        await queryRunner.startTransaction();
+
+        try {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+
+            const result = await queryRunner.manager
+                .createQueryBuilder()
+                .update(VacancyEntity)
+                .set({ 
+                    status: 'Closed',
+                    updated_at: new Date()
+                })
+                .where('end_date < :today', { today })
+                .andWhere('status != :status', { status: 'Closed' })
+                .andWhere('status = :activeStatus', { activeStatus: 'Active' })
+                .execute();
+
+            await queryRunner.commitTransaction();
+            
+            return result.affected || 0;
+        } catch (error) {
+            await queryRunner.rollbackTransaction();
+            console.error('Error closing expired vacancies:', error);
+            throw error;
+        } finally {
+            await queryRunner.release();
+        }
+    }
+
+    // Get upcoming vacancies 
+    async getUpcomingVacancies(daysAhead: number = 7): Promise<VacancyCard[]> {
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        
+        const futureDate = new Date(today);
+        futureDate.setDate(futureDate.getDate() + daysAhead);
+
+        const vacancies = await this.vacancyRepository
+            .createQueryBuilder('vacancy')
+            .leftJoinAndSelect('vacancy.jobProfile', 'jobProfile')
+            .leftJoinAndSelect('jobProfile.department', 'department')
+            .where('vacancy.start_date > :today', { today })
+            .andWhere('vacancy.start_date <= :futureDate', { futureDate })
+            .andWhere('vacancy.status != :status', { status: 'Active' })
+            .orderBy('vacancy.start_date', 'ASC')
+            .getMany();
+
+        return vacancies.map(vacancy => ({
+            vacancy_id: vacancy.vacancy_id,
+            job_profile_id: vacancy.job_profile_id,
+            job_profile_title: vacancy.jobProfile?.job_profile_title || '',
+            department_name: vacancy.jobProfile?.department?.department_name || '',
+            count: vacancy.count,
+            start_date: vacancy.start_date,
+            end_date: vacancy.end_date,
+            status: vacancy.status
+        })) as VacancyCard[];
+    }
+
+    // Delete upcoming vacancy by id
+    async deleteVacancy(vacancyId: number): Promise<boolean> {
+        const deletedVacancy = await this.vacancyRepository.findOne({
+            where: { vacancy_id: vacancyId },
+            relations: ['jobProfile', 'jobProfile.department']
+        });
+
+        if (!deletedVacancy) {
+            throw new Error(`Vacancy with ID ${vacancyId} not found`);
+        }
+
+        const result = await this.vacancyRepository.delete(deletedVacancy.vacancy_id);
+        return (result.affected ?? 0) > 0;
+    }
 }

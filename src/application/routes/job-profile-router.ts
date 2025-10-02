@@ -275,7 +275,7 @@ export default function JobProfileRouter() {
     // Deactivate job profile
     jobProfileRouter.put("/deactivate/:id", async (req: Request, res: Response) => {
         try {
-            const status = 'Deactivate';
+            const status = 'Inactive';
             const jobProfile = await toggleJobProfileUseCase.execute(req.body, status);
             res.status(200).json({
                 success: true,

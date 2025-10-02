@@ -3,7 +3,6 @@ import { UserEntity } from "../../../infrastructure/entities/user-entity";
 import { User, CreateUserRequest, UpdateUserRequest} from "../../../domain/models/user";
 import { UserDataSource } from "../../interfaces/user-entity-datasource";
 import * as bcrypt from 'bcryptjs';
-import { AppDataSource } from "../../../infrastructure/connection/datasource";
 
 export class PostgreSQLUserDataSource implements UserDataSource {
   private userRepository: Repository<UserEntity>;

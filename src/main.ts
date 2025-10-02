@@ -2,7 +2,7 @@ import config from "./config/config";
 // npx ts-node src/main.ts
 import express from "express";
 const helmet = require("helmet");
-import winston from "winston";
+import winston, { Logger } from "winston";
 import AppRoute from "./application/routes";
 import handleError from "./application/middlewares/error.middleware";
 import handleNotFoundError from "./application/middlewares/notfounderror.middleware";
@@ -14,6 +14,12 @@ require("dotenv").config();
 import 'dotenv/config';
 
 import { ConnectToDatabase } from "./infrastructure/connection/index";
+import { VacancyRepositoryImpl } from "./data/data-sources/postgresql/vacancy-data-source";
+import { VacancySchedulerService } from "./domain/services/Scheduler/vacancySchedular";
+import { UserRepositoryImpl } from "./domain/repositories/user-repository";
+import { PostgreSQLUserDataSource } from "./data/data-sources/postgresql/user-data-source";
+import { UserEntity } from "./infrastructure/entities/user-entity";
+import { AppDataSource } from "./infrastructure/connection/datasource";
 
 (async () => {
     const server = express();
@@ -60,7 +66,19 @@ import { ConnectToDatabase } from "./infrastructure/connection/index";
     //     console.log("MongoDB database connection established successfully");
     // });
 
-    ConnectToDatabase();
+    // Connection to DB
+    await ConnectToDatabase();
+
+    // Initialize vacancy scheduler
+    const vacancyRepository = new VacancyRepositoryImpl();
+
+    const userRepository = AppDataSource.getRepository(UserEntity);
+    const userDataSource = new PostgreSQLUserDataSource(userRepository);
+    const userRepositoryImpl = new UserRepositoryImpl(userDataSource);
+    
+    const vacancySchedulerService = new VacancySchedulerService(logger, vacancyRepository, userRepositoryImpl);
+    vacancySchedulerService.initializeScheduler();
+
     console.log("API_VERSION_PREFIX_V1", process.env.API_VERSION_PREFIX_V1);
     server.use(
         "/" + process.env.API_VERSION_PREFIX_V1,

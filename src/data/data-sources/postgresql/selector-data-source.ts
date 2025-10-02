@@ -21,4 +21,12 @@ export class SelectorRepositoryImpl implements SelectorDataSource {
             created_at: savedEntity.created_at
         };
     }
+
+    async deleteSelectorsByVacancyId(vacancyId: number): Promise<boolean> {
+        const deleteResult = await this.SelectorRepository.delete({ vacancy_id: vacancyId });
+        if(deleteResult.affected !== undefined && deleteResult.affected === 0) {
+            return false; // No records deleted
+        }
+        return (deleteResult.affected ?? 0) > 0;
+    }
 }
