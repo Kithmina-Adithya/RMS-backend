@@ -7,6 +7,17 @@ import { ActivityLogEntity } from "../entities/activity-log-entity";
 import { FeatureEntity } from "../entities/feature-entity";
 import { JobProfileEntity } from "../entities/job-profile-entity";
 import { DepartmentEntity } from "../entities/department-entity";
+import { VacancyEntity } from "../entities/vacancy-entity";
+import { CandidateEntity } from "../entities/candidates-entity";
+import { ApplicationEntity } from "../entities/application-entity";
+import { ApplicationInterviewEntity } from "../entities/application-interview-entity";
+import { FeedbackEntity } from "../entities/feedback-entity";
+import { InterviewEntity } from "../entities/interview-entity";
+import { InterviewProcessEntity } from "../entities/interview-process-entity";
+import { InterviewStatusEntity } from "../entities/interview-status-entity";
+import { InterviewUserEntity } from "../entities/interview-user-entity";
+import { SelectorEntity } from "../entities/selectors-entity";
+import { UserFeedbackEntity } from "../entities/user-feedback-entity";
 
 export const AppDataSource = new DataSource({
   type: "postgres",
@@ -23,7 +34,19 @@ export const AppDataSource = new DataSource({
     ActivityLogEntity,
     FeatureEntity,
     JobProfileEntity,
-    DepartmentEntity
+    DepartmentEntity,
+    VacancyEntity,
+    CandidateEntity,
+    ApplicationEntity,
+    ApplicationInterviewEntity,
+    FeedbackEntity,
+    InterviewEntity,
+    InterviewProcessEntity,
+    InterviewStatusEntity,
+    InterviewUserEntity,
+    SelectorEntity,
+    UserFeedbackEntity,
+    VacancyEntity
   ],
   migrationsRun: true,
   migrations: ["build/infrastructure/database/migrations/*.js"],

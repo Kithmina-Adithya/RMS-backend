@@ -1,0 +1,41 @@
+import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, ManyToOne, OneToMany, JoinColumn } from "typeorm";
+import { JobProfileEntity } from "./job-profile-entity";
+import { InterviewProcessEntity } from "./interview-process-entity";
+import { SelectorEntity } from "./selectors-entity";
+
+@Entity("vacancy")
+export class VacancyEntity {
+  @PrimaryGeneratedColumn()
+  vacancy_id!: number;
+
+  @Column({ type: "integer" })
+  job_profile_id!: number;
+
+  @Column({ type: "date" })
+  start_date!: Date;
+
+  @Column({ type: "date" })
+  end_date!: Date;
+
+  @Column({ type: "integer" })
+  count!: number;
+
+  @Column({ type: "varchar", length: 50, default: "Open" })
+  status!: string;
+
+  @CreateDateColumn()
+  created_at!: Date;
+
+  @UpdateDateColumn()
+  updated_at!: Date;
+
+  @ManyToOne(() => JobProfileEntity, jobProfile => jobProfile.vacancies)
+  @JoinColumn({ name: "job_profile_id" })
+  jobProfile!: JobProfileEntity;
+
+  @OneToMany(() => InterviewProcessEntity, interviewProcess => interviewProcess.vacancy)
+  interviewProcesses!: InterviewProcessEntity[];
+
+  @OneToMany(() => SelectorEntity, selector => selector.vacancy)
+  selectors!: SelectorEntity[];
+}

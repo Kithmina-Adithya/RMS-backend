@@ -59,6 +59,8 @@ export default function AuthRouter(loginUseCase: LoginUseCase): Router {
         return;
       }
 
+      console.error('Login route error:', error);
+
       res.status(500).json({
         success: false,
         message: successCodes.INTERNAL_SERVER_ERROR

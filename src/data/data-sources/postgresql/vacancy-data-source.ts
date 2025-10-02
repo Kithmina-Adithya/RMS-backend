@@ -1,0 +1,371 @@
+import { Repository } from "typeorm";
+import { VacancyDataSource } from "../../../data/interfaces/vacancy-datasource";
+import { VacancyEntity } from "../../../infrastructure/entities/vacancy-entity";
+import { Vacancy, VacancyCard, CreateVacancyRequest, UpdateVacancyRequest, InterviewProcessWithId, AssignSelectorRequest } from "../../../domain/models/vacancy";
+import { AppDataSource } from "../../../infrastructure/connection/datasource";
+import { SelectorEntity } from "../../../infrastructure/entities/selectors-entity";
+import { InterviewProcessEntity } from "../../../infrastructure/entities/interview-process-entity";
+
+export class VacancyRepositoryImpl implements VacancyDataSource {
+    private vacancyRepository: Repository<VacancyEntity>;
+    private selectorRepository: Repository<SelectorEntity>;
+    private interviewProcessRepository: Repository<InterviewProcessEntity>;
+
+    constructor() {
+        this.vacancyRepository = AppDataSource.getRepository(VacancyEntity);
+        this.selectorRepository = AppDataSource.getRepository(SelectorEntity);
+        this.interviewProcessRepository = AppDataSource.getRepository(InterviewProcessEntity);
+    }
+
+    // get details of all vacancies for vacancy cards
+    async getAllVacancyDetails(): Promise<VacancyCard[]> {
+        const vacancies = await this.vacancyRepository.find({
+            relations: ['jobProfile', 'jobProfile.department'],
+            order: { created_at: 'DESC' }
+        });
+        return vacancies.map(vacancy => ({
+            vacancy_id: vacancy.vacancy_id,
+            job_profile_id: vacancy.job_profile_id,
+            job_profile_title: vacancy.jobProfile?.job_profile_title || '',
+            department_name: vacancy.jobProfile?.department?.department_name || '',
+            count: vacancy.count,
+            start_date: vacancy.start_date,
+            end_date: vacancy.end_date,
+            status: vacancy.status
+        })) as VacancyCard[];
+    }
+
+    // get selector ids by vacancy id
+    async getSelectorIdsByVacancyId(vacancyId: number): Promise<number[]> {
+        const selectors = await this.selectorRepository.find({
+            where: { vacancy_id: vacancyId }
+        });
+        return selectors.map(s => s.userId);
+    }   
+
+    // get vacancy details by id for vacancy card
+    async getVacancyById(vacancyId: number): Promise<Vacancy | null> {
+        const vacancy = await this.vacancyRepository.findOne({
+            where: { vacancy_id: vacancyId },
+            relations: [
+                'jobProfile', 
+                'jobProfile.department',
+                'jobProfile.users',
+                'selectors',
+                'selectors.user',
+                'interviewProcesses'
+            ]
+        }); 
+        if (!vacancy) {
+            return null;
+        }   
+
+        // Get application count for this vacancy
+        const applicationCount = await AppDataSource
+            .createQueryBuilder()
+            .select('COUNT(DISTINCT a.application_id)', 'count')
+            .from('application', 'a')
+            .where('a.job_profile_id = :job_profile_id', { job_profile_id: vacancy.job_profile_id })
+            .getRawOne();
+
+        // Calculate maximum vacancy count
+        // carder_amount - current_number of users with this job profile
+        const carderAmount = vacancy.jobProfile?.carder_amount || 0;
+        const currentUsers = vacancy.jobProfile?.users?.length || 0;
+        const maxVacancyCount = carderAmount - currentUsers;
+
+        return {
+            vacancy_id: vacancy.vacancy_id,
+            job_profile_id: vacancy.job_profile_id,
+            count: vacancy.count,
+            start_date: vacancy.start_date,
+            end_date: vacancy.end_date,
+            status: vacancy.status,
+            application_count: parseInt(applicationCount?.count || '0'),
+            max_vacancy_count: maxVacancyCount,
+            selector_details: vacancy.selectors?.map(s => ({
+                id: s.userId,
+                name: s.user?.name || ''
+            })) || [],
+            interview_process: vacancy.interviewProcesses?.map(ip => ip.name) || [],
+        } as Vacancy;
+    }
+
+    // get application ids by job profile id, status -> "Pending" only
+    async getApplicationIdsByJobProfileId(jobProfileId: number): Promise<number[]> {
+        const applications = await AppDataSource
+            .createQueryBuilder()
+            .select('a.application_id', 'id')
+            .from('application', 'a')
+            .where('a.job_profile_id = :job_profile_id', { job_profile_id: jobProfileId })
+            .andWhere('a.status = :status', { status: 'Pending' })
+            .getRawMany();
+
+        return applications.map(app => app.id);
+    }
+    
+
+    // get interview process by vacancy id
+    async getInterviewProcessById(vacancyId: number): Promise<InterviewProcessWithId[]> {
+        const vacancy = await this.vacancyRepository.findOne({
+            where: { vacancy_id: vacancyId },
+            relations: ['interviewProcesses']
+        });
+
+        return vacancy?.interviewProcesses.map(ip => ({
+            interview_process_id: ip.interview_process_id,
+            name: ip.name
+        })) || [];
+    }
+
+    async createVacancy(vacancyData: CreateVacancyRequest): Promise<Vacancy> {
+        const queryRunner = AppDataSource.createQueryRunner();
+        await queryRunner.connect();
+        await queryRunner.startTransaction();
+
+        try {
+            // Create the vacancy entity
+            const vacancyEntity = this.vacancyRepository.create({
+                job_profile_id: vacancyData.job_profile_id,
+                start_date: vacancyData.start_date,
+                end_date: vacancyData.end_date,
+                count: vacancyData.count,
+                status: vacancyData.status
+            });
+
+            // Save the vacancy
+            const savedVacancy = await queryRunner.manager.save(VacancyEntity, vacancyEntity);
+
+            // Create selectors if provided
+            if (vacancyData.cv_selectors && vacancyData.cv_selectors.length > 0) {
+                const selectorEntities = vacancyData.cv_selectors.map(userId => 
+                    this.selectorRepository.create({
+                        userId: userId,
+                        vacancy_id: savedVacancy.vacancy_id
+                    })
+                );
+                await queryRunner.manager.save(SelectorEntity, selectorEntities);
+            }
+
+            // Create interview processes if provided
+            if (vacancyData.interview_process && vacancyData.interview_process.length > 0) {
+                const interviewProcessEntities = vacancyData.interview_process.map(processName => 
+                    this.interviewProcessRepository.create({
+                        name: processName,
+                        vacancy_id: savedVacancy.vacancy_id
+                    })
+                );
+                await queryRunner.manager.save(InterviewProcessEntity, interviewProcessEntities);
+            }
+
+            await queryRunner.commitTransaction();
+
+            // Fetch the complete vacancy with relations
+            const completeVacancy = await this.vacancyRepository.findOne({
+                where: { vacancy_id: savedVacancy.vacancy_id },
+                relations: ['jobProfile', 'selectors', 'interviewProcesses']
+            });
+
+            if (!completeVacancy) {
+                throw new Error("Failed to retrieve created vacancy");
+            }
+
+            return {
+                vacancy_id: completeVacancy.vacancy_id,
+                job_profile_id: completeVacancy.job_profile_id,
+                start_date: completeVacancy.start_date,
+                end_date: completeVacancy.end_date,
+                count: completeVacancy.count,
+                status: completeVacancy.status,
+                cv_selectors: completeVacancy.selectors.map(s => s.userId),
+                interview_process: completeVacancy.interviewProcesses.map(ip => ip.name),
+                created_at: completeVacancy.created_at,
+                updated_at: completeVacancy.updated_at
+            } as Vacancy;
+
+        } catch (error) {
+            await queryRunner.rollbackTransaction();
+            throw error;
+        } finally {
+            await queryRunner.release();
+        }
+    }
+
+    // Update vacancy details
+    async updateVacancy(vacancyData: UpdateVacancyRequest): Promise<Vacancy> {
+        const queryRunner = AppDataSource.createQueryRunner();
+        await queryRunner.connect();
+        await queryRunner.startTransaction();
+
+        try {
+            // check if vacancy exists
+            const existingVacancy = await this.vacancyRepository.findOne({ where: { vacancy_id: vacancyData.vacancy_id } });
+            if (!existingVacancy) {
+                throw new Error("Vacancy not found");
+            }
+
+            // update vacancy basic details
+            const updateData: Partial<VacancyEntity> = {};
+            if (vacancyData.count !== undefined) updateData.count = vacancyData.count;
+            if (vacancyData.start_date !== undefined) updateData.start_date = vacancyData.start_date;
+            if (vacancyData.end_date !== undefined) updateData.end_date = vacancyData.end_date;
+            if (vacancyData.status !== undefined) updateData.status = vacancyData.status;
+
+            if (Object.keys(updateData).length > 0) {
+                await queryRunner.manager.update(
+                    VacancyEntity,
+                    { vacancy_id: vacancyData.vacancy_id },
+                    updateData
+                );
+            }
+
+            // Handle selector updates
+            if (vacancyData.added_selectors && vacancyData.added_selectors.length > 0) {
+                // Add new selectors
+                const newSelectors = vacancyData.added_selectors.map(userId =>
+                    this.selectorRepository.create({
+                        userId: userId,
+                        vacancy_id: vacancyData.vacancy_id
+                    })
+                );
+                await queryRunner.manager.save(SelectorEntity, newSelectors);
+            }
+
+            // In here needed to check the selectors have any applications to select
+            if (vacancyData.removed_selectors && vacancyData.removed_selectors.length > 0) {
+                // Remove selectors
+                await queryRunner.manager.delete(SelectorEntity, {
+                    vacancy_id: vacancyData.vacancy_id,
+                    userId: vacancyData.removed_selectors as any // TypeORM In operator
+                });
+            }
+
+            // Reset interview process if provided
+            if (vacancyData.interview_process && vacancyData.interview_process.length > 0) {
+                // Delete all existing interview processes for this vacancy
+                await queryRunner.manager.delete(InterviewProcessEntity, {
+                    vacancy_id: vacancyData.vacancy_id
+                });
+
+                // Create new interview processes
+                const newInterviewProcesses = vacancyData.interview_process.map(processName =>
+                    this.interviewProcessRepository.create({
+                        name: processName,
+                        vacancy_id: vacancyData.vacancy_id
+                    })
+                );
+                await queryRunner.manager.save(InterviewProcessEntity, newInterviewProcesses);
+            }
+
+            await queryRunner.commitTransaction();
+
+            // Fetch the updated vacancy with all relations
+            const updatedVacancy = await this.vacancyRepository.findOne({
+                where: { vacancy_id: vacancyData.vacancy_id },
+                relations: [
+                    'jobProfile',
+                    'jobProfile.department',
+                    'jobProfile.users',
+                    'selectors',
+                    'selectors.user',
+                    'interviewProcesses'
+                ]
+            });
+
+            if (!updatedVacancy) {
+                throw new Error("Failed to retrieve updated vacancy");
+            }
+
+            // Get application count for this vacancy
+            const applicationCount = await AppDataSource
+                .createQueryBuilder()
+                .select('COUNT(DISTINCT a.application_id)', 'count')
+                .from('application', 'a')
+                .where('a.job_profile_id = :job_profile_id', { job_profile_id: updatedVacancy.job_profile_id })
+                .getRawOne();
+
+            // Calculate maximum vacancy count
+            const carderAmount = updatedVacancy.jobProfile?.carder_amount || 0;
+            const currentUsers = updatedVacancy.jobProfile?.users?.length || 0;
+            const maxVacancyCount = carderAmount - currentUsers;
+
+            return {
+                vacancy_id: updatedVacancy.vacancy_id,
+                job_profile_id: updatedVacancy.job_profile_id,
+                count: updatedVacancy.count,
+                start_date: updatedVacancy.start_date,
+                end_date: updatedVacancy.end_date,
+                status: updatedVacancy.status,
+                application_count: parseInt(applicationCount?.count || '0'),
+                max_vacancy_count: maxVacancyCount,
+                selector_details: updatedVacancy.selectors?.map(s => ({
+                    id: s.userId,
+                    name: s.user?.name || ''
+                })) || [],
+                interview_process: updatedVacancy.interviewProcesses?.map(ip => ip.name) || [],
+                created_at: updatedVacancy.created_at,
+                updated_at: updatedVacancy.updated_at
+            } as Vacancy;
+        } catch (error) {
+            await queryRunner.rollbackTransaction();
+            console.error("Error updating vacancy:", error);
+            throw error;
+        } finally {
+            await queryRunner.release();
+        }
+    }
+
+    // Assign selectors to applications for a vacancy
+    async assignSelectorsToApplications(vacancyData: AssignSelectorRequest): Promise<Vacancy> {
+        const queryRunner = AppDataSource.createQueryRunner();
+        await queryRunner.connect();
+        await queryRunner.startTransaction();
+
+        try {
+            // First, get all application IDs for this vacancy's job_profile
+            const allApplicationIds = await this.getApplicationIdsByJobProfileId(
+                (await this.getVacancyById(vacancyData.vacancy_id))!.job_profile_id
+            );
+
+            // Clear selector_id for all applications of this vacancy (set to NULL)
+            if (allApplicationIds.length > 0) {
+                await queryRunner.manager
+                    .createQueryBuilder()
+                    .update('application')
+                    .set({ selector_id: null })
+                    .where('application_id IN (:...ids)', { ids: allApplicationIds })
+                    .execute();
+            }
+                
+            // Update selector_id for each assigned application
+            for (const assignment of vacancyData.selector_assignments) {
+                if (assignment.application_ids.length > 0) {
+                    await queryRunner.manager
+                        .createQueryBuilder()
+                        .update('application')
+                        .set({ selector_id: assignment.selector_id })
+                        .where('application_id IN (:...ids)', { ids: assignment.application_ids })
+                        .execute();
+                }
+            }
+
+            await queryRunner.commitTransaction();
+
+            // Fetch the updated vacancy with all relations
+            const updatedVacancy = await this.getVacancyById(vacancyData.vacancy_id);
+            
+            if (!updatedVacancy) {
+                throw new Error("Failed to retrieve vacancy after assigning selectors");
+            }
+
+            return updatedVacancy;
+
+        } catch (error) {
+            await queryRunner.rollbackTransaction();
+            console.error("Error assigning selectors to applications:", error);
+            throw error;
+        } finally {
+            await queryRunner.release();
+        }
+    }
+}

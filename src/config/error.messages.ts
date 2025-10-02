@@ -17,7 +17,9 @@ export enum ErrorMessages {
     E16="Invalid Credentials",
     E17='CONNREFUSED',
     E18='TIMEDOUT',
-    E19='Please assign a department head to get the approval for this Job Profile'
-
+    E19='Please assign a department head to get the approval for this Job Profile',
+    E20='Date cannot be in the past',
+    E21='End date should be after start date',
+    E22='User not found'
 };
   

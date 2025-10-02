@@ -1,0 +1,24 @@
+import { AppDataSource } from "../../../infrastructure/connection/datasource";
+import { SelectorEntity } from "../../../infrastructure/entities/selectors-entity";
+import { SelectorDataSource } from "../../interfaces/selector-datasource";
+import { Selector } from "../../../domain/models/selector";
+import { Repository } from "typeorm";
+
+export class SelectorRepositoryImpl implements SelectorDataSource {
+    private SelectorRepository: Repository<SelectorEntity>;
+
+    constructor() {
+        this.SelectorRepository = AppDataSource.getRepository(SelectorEntity);
+    }
+
+    async create(userId: number, vacancy_id: number): Promise<Selector> {
+        const entity = this.SelectorRepository.create({ userId, vacancy_id });
+        const savedEntity = await this.SelectorRepository.save(entity);
+        return {
+            id: savedEntity.id,
+            userId: savedEntity.userId,
+            vacancy_id: savedEntity.vacancy_id,
+            created_at: savedEntity.created_at
+        };
+    }
+}
