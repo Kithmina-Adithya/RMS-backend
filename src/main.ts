@@ -66,8 +66,20 @@ import { AppDataSource } from "./infrastructure/connection/datasource";
     //     console.log("MongoDB database connection established successfully");
     // });
 
-    // Connection to DB
-    await ConnectToDatabase();
+    try {
+        await ConnectToDatabase();
+        
+        // Wait a bit to ensure connection is fully ready
+        await new Promise(resolve => setTimeout(resolve, 1000));
+        
+        // Verify connection is initialized
+        if (!AppDataSource.isInitialized) {
+            throw new Error('Database connection not initialized');
+        }
+    } catch (error) {
+        logger.error('Failed to connect to database:', error);
+        process.exit(1);
+    }
 
     // Initialize vacancy scheduler
     const vacancyRepository = new VacancyRepositoryImpl();
@@ -76,8 +88,12 @@ import { AppDataSource } from "./infrastructure/connection/datasource";
     const userDataSource = new PostgreSQLUserDataSource(userRepository);
     const userRepositoryImpl = new UserRepositoryImpl(userDataSource);
     
-    const vacancySchedulerService = new VacancySchedulerService(logger, vacancyRepository, userRepositoryImpl);
-    vacancySchedulerService.initializeScheduler();
+    try {
+        const vacancySchedulerService = new VacancySchedulerService(logger, vacancyRepository, userRepositoryImpl);
+        vacancySchedulerService.initializeScheduler();
+    } catch (error) {
+        logger.error('Failed to initialize vacancy scheduler:', error);
+    }
 
     console.log("API_VERSION_PREFIX_V1", process.env.API_VERSION_PREFIX_V1);
     server.use(

@@ -45,6 +45,11 @@ export class VacancyRepositoryImpl implements VacancyDataSource {
 
     // get vacancy details by id for vacancy card
     async getVacancyById(vacancyId: number): Promise<Vacancy | null> {
+        // Add validation
+        if (!vacancyId || isNaN(vacancyId) || vacancyId <= 0) {
+            throw new Error(`Invalid vacancy ID: ${vacancyId}`);
+        }
+
         const vacancy = await this.vacancyRepository.findOne({
             where: { vacancy_id: vacancyId },
             relations: [
@@ -439,20 +444,24 @@ export class VacancyRepositoryImpl implements VacancyDataSource {
     }
 
     // Get upcoming vacancies 
-    async getUpcomingVacancies(daysAhead: number = 7): Promise<VacancyCard[]> {
+    async getUpcomingVacancies(daysAhead: 3): Promise<VacancyCard[]> {
         const today = new Date();
-        today.setHours(0, 0, 0, 0);
-        
-        const futureDate = new Date(today);
-        futureDate.setDate(futureDate.getDate() + daysAhead);
+        const todayUTC = new Date(Date.UTC(
+            today.getFullYear(),
+            today.getMonth(),
+            today.getDate(),
+            0, 0, 0, 0
+        ));
+
+        const futureDate = new Date(todayUTC);
+        futureDate.setUTCDate(futureDate.getUTCDate() + daysAhead);
 
         const vacancies = await this.vacancyRepository
             .createQueryBuilder('vacancy')
             .leftJoinAndSelect('vacancy.jobProfile', 'jobProfile')
             .leftJoinAndSelect('jobProfile.department', 'department')
-            .where('vacancy.start_date > :today', { today })
+            .where('vacancy.start_date >= :today', { today: todayUTC }) 
             .andWhere('vacancy.start_date <= :futureDate', { futureDate })
-            .andWhere('vacancy.status != :status', { status: 'Active' })
             .orderBy('vacancy.start_date', 'ASC')
             .getMany();
 

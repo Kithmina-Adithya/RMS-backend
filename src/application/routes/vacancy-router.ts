@@ -219,11 +219,11 @@ export default function VacancyRouter() {
             const vacancy = await deleteUpcomingVacancyUseCase.execute(req.body);
             res.status(200).json({
                 success: true,
-                message: "Successfully removed upcoming vacancy",
+                message: "Successfully deleted upcoming vacancy",
                 data: vacancy
             });
         } catch (error) {
-            console.error("Error removing upcoming vacancy:", error);
+            console.error("Error deleting upcoming vacancy:", error);
             res.status(500).json({
                 success: false,
                 message: successCodes.FAILD_TO_DELETE_DATA,
@@ -293,9 +293,10 @@ export default function VacancyRouter() {
     });
 
     // Admin access to trigger vacancy status update
-    vacancyRouter.post('/triggerVacancy/:Id', async (req: Request, res: Response) => {  
+    vacancyRouter.post('/triggerVacancy', async (req: Request, res: Response) => {  
         try {
-            const performedById = parseInt(req.params.Id);
+            const performedById = parseInt(req.body.performedByUserId);
+            console.log("Trigger requested by user ID:", req.body.performedByUserId);
             const vacancyResults = await vacancySchedulerService.manualTrigger(performedById);
             res.status(200).json({
                 success: true,
@@ -313,7 +314,7 @@ export default function VacancyRouter() {
     });
 
     // Get upcoming vacancies 7 days ahead by default
-    vacancyRouter.get('/upcoming?days=7', async (req: Request, res: Response) => {
+    vacancyRouter.get('/upcoming/new', async (req: Request, res: Response) => {
         try {
             const daysAhead = parseInt(req.query.days as string) || 7;
             const upcomingVacancies = await vacancySchedulerService.getUpcomingVacancies(daysAhead);
