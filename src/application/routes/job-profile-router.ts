@@ -275,7 +275,7 @@ export default function JobProfileRouter() {
     // Deactivate job profile
     jobProfileRouter.put("/deactivate/:id", async (req: Request, res: Response) => {
         try {
-            const status = 'Inactive';
+            const status = process.env.INACTIVE_STATUS || 'Inactive';
             const jobProfile = await toggleJobProfileUseCase.execute(req.body, status);
             res.status(200).json({
                 success: true,
@@ -295,7 +295,7 @@ export default function JobProfileRouter() {
     // Activate job profile
     jobProfileRouter.put("/activate/:id", async (req: Request, res: Response) => {
         try {
-            const status = 'Active';
+            const status = process.env.ACTIVE_STATUS || 'Active';
             const jobProfile = await toggleJobProfileUseCase.execute(req.body, status);
             res.status(200).json({
                 success: true,

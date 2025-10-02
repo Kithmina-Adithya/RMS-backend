@@ -389,11 +389,11 @@ export class VacancyRepositoryImpl implements VacancyDataSource {
                 .createQueryBuilder()
                 .update(VacancyEntity)
                 .set({ 
-                    status: 'Active',
+                    status: process.env.ACTIVE_STATUS,
                     updated_at: new Date()
                 })
                 .where('start_date <= :today', { today })
-                .andWhere('status != :status', { status: 'Active' })
+                .andWhere('status != :status', { status: process.env.ACTIVE_STATUS})
                 .andWhere('(end_date >= :today OR end_date IS NULL)', { today })
                 .execute();
 
@@ -428,7 +428,7 @@ export class VacancyRepositoryImpl implements VacancyDataSource {
                 })
                 .where('end_date < :today', { today })
                 .andWhere('status != :status', { status: 'Closed' })
-                .andWhere('status = :activeStatus', { activeStatus: 'Active' })
+                .andWhere('status = :activeStatus', { activeStatus: process.env.ACTIVE_STATUS })
                 .execute();
 
             await queryRunner.commitTransaction();

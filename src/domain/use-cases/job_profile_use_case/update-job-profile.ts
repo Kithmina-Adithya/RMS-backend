@@ -100,6 +100,16 @@ export class UpdateJobProfile implements UpdateJobProfileUseCase {
             );
         }
 
+        // Only allow active job profiles to be updated
+        if(existingJobProfile.status !== process.env.ACTIVE_STATUS){
+            throw new BadRequestError(
+                ErrorCodes.E13,
+                "Only active job profiles can be updated",
+                true,
+                ErrorTypes.DATA
+            );
+        }
+
         // exclude performedByUserId from the update data
         const { performedByUserId, job_profile_id, ...updateData } = jobProfileData;
         const updatedJobProfile = await this.jobProfileRepository.update(jobProfileData.job_profile_id, updateData) as JobProfile;

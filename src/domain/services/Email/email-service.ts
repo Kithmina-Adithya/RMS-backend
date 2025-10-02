@@ -45,7 +45,7 @@ export class UserEmailService {
         }
 
         // get the user active status for the ID
-        if (userData.is_active !== undefined) updatedFields.push(`Active Status: ${userData.is_active ? 'Active' : 'Inactive'}`);
+        if (userData.is_active !== undefined) updatedFields.push(`Active Status: ${userData.is_active ? process.env.ACTIVE_STATUS : process.env.INACTIVE_STATUS}`);
         if (userData.profile_picture_url) updatedFields.push(`Profile Picture URL: ${userData.profile_picture_url}`);
 
         const emailData: EmailData = {
