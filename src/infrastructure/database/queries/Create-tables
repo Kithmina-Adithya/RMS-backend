@@ -1,0 +1,270 @@
+CREATE TABLE "candidates" (
+    "candidate_id" SERIAL PRIMARY KEY,
+    "name" VARCHAR(255) NOT NULL,
+    "email" VARCHAR(255) UNIQUE NOT NULL,
+    "phone_number" VARCHAR(20),
+    "join_date" DATE,
+    "status" VARCHAR(50) NOT NULL DEFAULT 'Active',
+    "created_at" TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updated_at" TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE "vacancy" (
+    "vacancy_id" SERIAL PRIMARY KEY,
+    "job_profile_id" INTEGER NOT NULL,
+    "start_date" DATE NOT NULL,
+    "end_date" DATE NOT NULL,
+    "count" INTEGER NOT NULL,
+    "status" VARCHAR(50) NOT NULL DEFAULT 'Open',
+    "created_at" TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updated_at" TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+ALTER TABLE "vacancy"
+ADD CONSTRAINT "FK_vacancy_job_profile"
+FOREIGN KEY ("job_profile_id")
+REFERENCES "job_profiles" ("job_profile_id")
+ON DELETE RESTRICT
+ON UPDATE CASCADE;
+
+CREATE TABLE "application" (
+    "application_id" SERIAL PRIMARY KEY,
+    "candidate_id" INTEGER NOT NULL,
+    "knowledge_score" DECIMAL(5,2),
+    "skill_score" DECIMAL(5,2),
+    "value_score" DECIMAL(5,2),
+    "experience_score" DECIMAL(5,2),
+    "certification_score" DECIMAL(5,2),
+    "AI_report_link" TEXT,
+    "CV_PDF_link" TEXT,
+    "job_profile_id" INTEGER NOT NULL,
+    "selector_id" INTEGER,
+    "status" VARCHAR(50) NOT NULL DEFAULT 'Pending',
+    "created_at" TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updated_at" TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Foreign key: candidate_id → candidates(candidate_id)
+ALTER TABLE "application"
+ADD CONSTRAINT "FK_application_candidate"
+FOREIGN KEY ("candidate_id")
+REFERENCES "candidates" ("candidate_id")
+ON DELETE CASCADE
+ON UPDATE CASCADE;
+
+-- Foreign key: job_profile_id → job_profiles(job_profile_id)
+ALTER TABLE "application"
+ADD CONSTRAINT "FK_application_job_profile"
+FOREIGN KEY ("job_profile_id")
+REFERENCES "job_profiles" ("job_profile_id")
+ON DELETE RESTRICT
+ON UPDATE CASCADE;
+
+-- Foreign key: selector_id → users(userId)
+ALTER TABLE "application"
+ADD CONSTRAINT "FK_application_selector"
+FOREIGN KEY ("selector_id")
+REFERENCES "users" ("userId")
+ON DELETE SET NULL
+ON UPDATE CASCADE;
+
+CREATE TABLE "interview_process" (
+    "interview_process_id" SERIAL PRIMARY KEY,
+    "name" VARCHAR(255) NOT NULL,
+    "vacancy_id" INTEGER NOT NULL,
+    "created_at" TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updated_at" TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Foreign key: vacancy_id → vacancy(vacancy_id)
+ALTER TABLE "interview_process"
+ADD CONSTRAINT "FK_interview_process_vacancy"
+FOREIGN KEY ("vacancy_id")
+REFERENCES "vacancy" ("vacancy_id")
+ON DELETE CASCADE
+ON UPDATE CASCADE;
+
+CREATE TABLE "interview" (
+    "interview_id" SERIAL PRIMARY KEY,
+    "interview_process_id" INTEGER NOT NULL,
+    "date" DATE NOT NULL,
+    "time_slot" VARCHAR(50) NOT NULL,
+    "meeting_URL" TEXT,
+    "details" TEXT,
+    "created_at" TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updated_at" TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Foreign key: interview_process_id → interview_process(interview_process_id)
+ALTER TABLE "interview"
+ADD CONSTRAINT "FK_interview_interview_process"
+FOREIGN KEY ("interview_process_id")
+REFERENCES "interview_process" ("interview_process_id")
+ON DELETE CASCADE
+ON UPDATE CASCADE;
+
+
+CREATE TABLE "interview_status" (
+    "interview_status_id" SERIAL PRIMARY KEY,
+    "application_id" INTEGER NOT NULL,
+    "interview_id" INTEGER NOT NULL,
+    "status" VARCHAR(50) NOT NULL DEFAULT 'Scheduled',
+    "created_at" TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updated_at" TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Foreign key: application_id → application(application_id)
+ALTER TABLE "interview_status"
+ADD CONSTRAINT "FK_interview_status_application"
+FOREIGN KEY ("application_id")
+REFERENCES "application" ("application_id")
+ON DELETE CASCADE
+ON UPDATE CASCADE;
+
+-- Foreign key: interview_id → interview(interview_id)
+ALTER TABLE "interview_status"
+ADD CONSTRAINT "FK_interview_status_interview"
+FOREIGN KEY ("interview_id")
+REFERENCES "interview" ("interview_id")
+ON DELETE CASCADE
+ON UPDATE CASCADE;
+
+
+CREATE TABLE "application_interview" (
+    "id" SERIAL PRIMARY KEY,
+    "interview_id" INTEGER NOT NULL,
+    "application_id" INTEGER NOT NULL,
+    "created_at" TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Foreign key: interview_id → interview(interview_id)
+ALTER TABLE "application_interview"
+ADD CONSTRAINT "FK_application_interview_interview"
+FOREIGN KEY ("interview_id")
+REFERENCES "interview" ("interview_id")
+ON DELETE CASCADE
+ON UPDATE CASCADE;
+
+-- Foreign key: application_id → application(application_id)
+ALTER TABLE "application_interview"
+ADD CONSTRAINT "FK_application_interview_application"
+FOREIGN KEY ("application_id")
+REFERENCES "application" ("application_id")
+ON DELETE CASCADE
+ON UPDATE CASCADE;
+
+-- Unique constraint to prevent duplicate pairs
+ALTER TABLE "application_interview"
+ADD CONSTRAINT "UQ_application_interview"
+UNIQUE ("interview_id", "application_id");
+
+
+CREATE TABLE "interview_user" (
+    "id" SERIAL PRIMARY KEY,
+    "userId" INTEGER NOT NULL,
+    "interview_id" INTEGER NOT NULL,
+    "created_at" TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Foreign key: userId → users(userId)
+ALTER TABLE "interview_user"
+ADD CONSTRAINT "FK_interview_user_user"
+FOREIGN KEY ("userId")
+REFERENCES "users" ("userId")
+ON DELETE CASCADE
+ON UPDATE CASCADE;
+
+-- Foreign key: interview_id → interview(interview_id)
+ALTER TABLE "interview_user"
+ADD CONSTRAINT "FK_interview_user_interview"
+FOREIGN KEY ("interview_id")
+REFERENCES "interview" ("interview_id")
+ON DELETE CASCADE
+ON UPDATE CASCADE;
+
+-- Unique constraint to prevent duplicate (user, interview) pairs
+ALTER TABLE "interview_user"
+ADD CONSTRAINT "UQ_interview_user"
+UNIQUE ("userId", "interview_id");
+
+
+-- Create table
+CREATE TABLE "selectors" (
+    "id" SERIAL PRIMARY KEY,
+    "userId" INTEGER NOT NULL,
+    "vacancy_id" INTEGER NOT NULL,
+    "created_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Foreign key: userId → users.userId
+ALTER TABLE "selectors"
+ADD CONSTRAINT "FK_selectors_user"
+FOREIGN KEY ("userId") REFERENCES "users"("userId")
+ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- Foreign key: vacancy_id → vacancy.vacancy_id
+ALTER TABLE "selectors"
+ADD CONSTRAINT "FK_selectors_vacancy"
+FOREIGN KEY ("vacancy_id") REFERENCES "vacancy"("vacancy_id")
+ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- Unique constraint: prevent duplicate (userId, vacancy_id)
+ALTER TABLE "selectors"
+ADD CONSTRAINT "UQ_selectors" UNIQUE ("userId", "vacancy_id");
+
+
+-- Create table
+CREATE TABLE "feedback" (
+    "feedback_id" SERIAL PRIMARY KEY,
+    "application_id" INTEGER NOT NULL,
+    "interview_id" INTEGER NOT NULL,
+    "status" VARCHAR(50) DEFAULT 'Pending',
+    "created_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    "updated_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Add trigger-like functionality for updated_at (if using PostgreSQL you’ll need a trigger, 
+-- but TypeORM handles onUpdate automatically in migrations; here we simulate with column definition)
+
+-- Foreign key: application_id → application.application_id
+ALTER TABLE "feedback"
+ADD CONSTRAINT "FK_feedback_application"
+FOREIGN KEY ("application_id") REFERENCES "application"("application_id")
+ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- Foreign key: interview_id → interview.interview_id
+ALTER TABLE "feedback"
+ADD CONSTRAINT "FK_feedback_interview"
+FOREIGN KEY ("interview_id") REFERENCES "interview"("interview_id")
+ON DELETE CASCADE ON UPDATE CASCADE;
+
+
+-- Create table
+CREATE TABLE "user_feedback" (
+    "id" SERIAL PRIMARY KEY,
+    "userId" INTEGER NOT NULL,
+    "feedback_id" INTEGER NOT NULL,
+    "general_score" DECIMAL(5,2),
+    "comm_score" DECIMAL(5,2),
+    "comment" TEXT,
+    "created_at" TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updated_at" TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Foreign key: userId → users.userId
+ALTER TABLE "user_feedback"
+ADD CONSTRAINT "FK_user_feedback_user"
+FOREIGN KEY ("userId") REFERENCES "users"("userId")
+ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- Foreign key: feedback_id → feedback.feedback_id
+ALTER TABLE "user_feedback"
+ADD CONSTRAINT "FK_user_feedback_feedback"
+FOREIGN KEY ("feedback_id") REFERENCES "feedback"("feedback_id")
+ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- Unique constraint to prevent duplicate entries
+ALTER TABLE "user_feedback"
+ADD CONSTRAINT "UQ_user_feedback" UNIQUE ("userId", "feedback_id");
+
+
