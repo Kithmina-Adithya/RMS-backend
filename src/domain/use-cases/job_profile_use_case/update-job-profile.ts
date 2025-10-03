@@ -67,6 +67,19 @@ export class UpdateJobProfile implements UpdateJobProfileUseCase {
             );
         }
 
+        //  Check if the reporting job profile exists, if provided
+        if(jobProfileData.reporting_job_id){
+            const reportingJobProfile = await this.jobProfileRepository.findActiveJobProfiles(jobProfileData.reporting_job_id);
+            if(!reportingJobProfile){
+                throw new NotFoundError(
+                    ErrorCodes.E8,
+                    "Reporting job profile not found or not active",
+                    true,
+                    ErrorTypes.DATA
+                );
+            }
+        }
+
         // validate the reporting_job_id exists if provided
         if(jobProfileData.reporting_job_id){
             const reportingJobProfile = await this.jobProfileRepository.findById(jobProfileData.reporting_job_id);

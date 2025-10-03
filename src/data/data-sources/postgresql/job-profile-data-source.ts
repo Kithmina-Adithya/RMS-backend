@@ -27,6 +27,14 @@ export class JobProfileRepositoryImpl implements JobProfileDataSource{
         return jobProfile ? this.mapToResponse(jobProfile) : null;
     }
 
+    async findActiveJobProfiles(job_profile_id: number): Promise<JobProfileResponse[]> {
+        const jobProfiles = await this.JobProfileRepository.find({
+            where: { status: 'Active', job_profile_id: job_profile_id },
+            relations: ['department', 'users']
+        });
+        return jobProfiles.map(this.mapToResponse);
+    }
+
     async findByDepartmentId(department_Id: number): Promise<JobProfileResponse[]> {
         const jobProfiles = await this.JobProfileRepository.find({
             where: { department_id: department_Id },

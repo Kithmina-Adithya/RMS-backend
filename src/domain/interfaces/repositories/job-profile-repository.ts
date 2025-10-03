@@ -3,6 +3,7 @@ import { JobProfile, JobProfileResponse, CreateJobProfileRequest } from "../../m
 export interface JobProfileDataSource {
     findAll(): Promise<JobProfileResponse[]>;
     findById(jobProfileId: number): Promise<JobProfileResponse | null>;
+    findActiveJobProfiles(job_profile_id: number): Promise<JobProfileResponse[]>;
     findByDepartmentId(department_id: number): Promise<JobProfileResponse[]>;
     // findApprovedJobProfiles(): Promise<JobProfileResponse[]>;
     create(jobProfile: CreateJobProfileRequest): Promise<JobProfileResponse>;

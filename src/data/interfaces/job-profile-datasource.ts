@@ -3,6 +3,7 @@ import { JobProfile, JobProfileResponse, CreateJobProfileRequest, JobProfileCard
 export interface JobProfileDataSource {
     findAll(): Promise<JobProfileResponse[]>;
     findById(jobProfileId: number): Promise<JobProfileResponse | null>;
+    findActiveJobProfiles(job_profile_id: number): Promise<JobProfileResponse[]>;
     findByDepartmentId(department_id: number): Promise<JobProfileResponse[]>;
     findJPforCardView(): Promise<JobProfileCardViewResponse[]>;
     create(jobProfile: CreateJobProfileRequest): Promise<JobProfileResponse>;

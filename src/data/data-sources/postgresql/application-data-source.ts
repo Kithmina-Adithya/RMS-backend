@@ -29,4 +29,17 @@ export class ApplicationRepositoryImpl implements ApplicationDataSource {
             selector_name: app.selector?.name ?? "", // handle case where selector might be null
         }));
     }
+
+    async countApplicationsBySelector(selectorId: number): Promise<number> {
+        return this.applicationRepository.count({ where: { selector_id: selectorId } });    
+    }
+
+    async assignApplicationToSelector(applicationId: number, selectorId: number): Promise<boolean> {
+        return this.applicationRepository.update({ application_id: applicationId }, { selector_id: selectorId })
+            .then(result => result.affected !== undefined && result.affected > 0);
+    }
+    
+    async countBySelector(selectorId: number): Promise<number> {
+        return this.applicationRepository.count({ where: { selector_id: selectorId } });
+    }
 }

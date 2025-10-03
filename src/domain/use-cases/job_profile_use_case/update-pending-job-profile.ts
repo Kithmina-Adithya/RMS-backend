@@ -78,6 +78,19 @@ export class updatePendingJobProfile implements UpdatePendingJobProfileUseCase {
             );
         }
 
+        //  Check if the reporting job profile exists, if provided
+        if(jobProfileData.reporting_job_id){
+            const reportingJobProfile = await this.jobProfileRepository.findActiveJobProfiles(jobProfileData.reporting_job_id);
+            if(!reportingJobProfile){
+                throw new NotFoundError(
+                    ErrorCodes.E8,
+                    "Reporting job profile not found or not active",
+                    true,
+                    ErrorTypes.DATA
+                );
+            }
+        }
+
         // Needed to check if the performedByUserId is in the users table
         const performingUser = await this.userRepository.findById(jobProfileData.performedByUserId);
         if(!performingUser){

@@ -10,18 +10,25 @@ import { UserRepository } from "../../interfaces/repositories/user-repository";
 import { JobProfileDataSource } from "../../interfaces/repositories/job-profile-repository";
 import { ActivityLogService } from "../../services/Activity_Logs/activity-log-service";
 import { ACTIVITY_LOG_ACTIONS } from "../../constants/activity-log-actions";
+import { Selector } from "../../models/selector";
+import { SelectorRepository } from "../../interfaces/repositories/selector-repository";
+import { ApplicationDistributionService } from "../../../infrastructure/services/Application-distribution-service";
 
 export class CreateVacancy implements CreateVacancyUseCase {
     vacancyRepository: VacancyRepository;
     userRepository: UserRepository;
     jobProfileRepository: JobProfileDataSource;
     activityLogService: ActivityLogService;
+    selectorRepository: SelectorRepository;
+    applicationDistributionService: ApplicationDistributionService;
 
-    constructor(vacancyRepository: VacancyRepository, userRepository: UserRepository, jobProfileRepository: JobProfileDataSource, activityLogService: ActivityLogService) {
+    constructor(vacancyRepository: VacancyRepository, userRepository: UserRepository, jobProfileRepository: JobProfileDataSource, activityLogService: ActivityLogService, selectorRepository: SelectorRepository, applicationDistributionService: ApplicationDistributionService) {
         this.vacancyRepository = vacancyRepository;
         this.userRepository = userRepository;
         this.jobProfileRepository = jobProfileRepository;
         this.activityLogService = activityLogService;
+        this.selectorRepository = selectorRepository;
+        this.applicationDistributionService = applicationDistributionService;
     }
 
     async execute(vacancyData: CreateVacancyRequest): Promise<Vacancy> {
@@ -37,6 +44,10 @@ export class CreateVacancy implements CreateVacancyUseCase {
 
         // check the date validation (cannot be past date, end date should be after start date)
         const currentDate = new Date();
+        // convert start_date and end_date to Date object
+        vacancyData.start_date = new Date(vacancyData.start_date);
+        vacancyData.end_date = new Date(vacancyData.end_date);
+        
         if(vacancyData.start_date < currentDate){
             throw new BadRequestError(
                 ErrorCodes.E20,
@@ -119,6 +130,40 @@ export class CreateVacancy implements CreateVacancyUseCase {
         // create vacancy in the database
         try{
             const newVacancy = await this.vacancyRepository.createVacancy(vacancyData);
+
+            // // Create selector entries for each CV selector
+            // for(const selectorId of vacancyData.cv_selectors){
+            //     await this.selectorRepository.create(selectorId, newVacancy.vacancy_id);
+            // }
+
+            // Distribute existing pending applications to selectors
+            if(vacancyData.cv_selectors.length > 0){
+                try {
+                    const distributedCount = await this.applicationDistributionService.distributeApplicationsToSelectors(
+                        newVacancy.vacancy_id,
+                        vacancyData.job_profile_id
+                    );
+
+                    // Log distribution if applications were distributed
+                    if(distributedCount > 0){
+                        await this.activityLogService.logVacancyAction(
+                            vacancyData.performedByUserId,
+                            newVacancy.vacancy_id,
+                            ACTIVITY_LOG_ACTIONS.DISTRIBUTE_APPLICATIONS,
+                            `Distributed ${distributedCount} applications among ${vacancyData.cv_selectors.length} selectors`
+                        );
+                    }
+                } catch(distError) {
+                    // Log the distribution error but don't fail the vacancy creation
+                    console.error("Failed to distribute applications:", distError);
+                    await this.activityLogService.logVacancyAction(
+                        vacancyData.performedByUserId,
+                        newVacancy.vacancy_id,
+                        ACTIVITY_LOG_ACTIONS.DISTRIBUTE_APPLICATIONS,
+                        `Failed to distribute applications: ${distError}`
+                    );
+                }
+            }
 
             // log activity
             await this.activityLogService.logVacancyAction(

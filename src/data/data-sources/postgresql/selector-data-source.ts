@@ -29,4 +29,14 @@ export class SelectorRepositoryImpl implements SelectorDataSource {
         }
         return (deleteResult.affected ?? 0) > 0;
     }
+
+    async findByVacancyId(vacancyId: number): Promise<Selector[]> {
+        const selectors = await this.SelectorRepository.find({ where: { vacancy_id: vacancyId } });
+        return selectors.map(selector => ({
+            id: selector.id,
+            userId: selector.userId,
+            vacancy_id: selector.vacancy_id,
+            created_at: selector.created_at
+        }));
+    }
 }

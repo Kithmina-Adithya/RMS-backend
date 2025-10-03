@@ -29,6 +29,7 @@ import winston from 'winston';
 import { DeleteUpcomingVacancy } from '../../domain/use-cases/vacancy_use_cases/delete-vacancy';
 import { SelectorRepositoryImpl } from '../../data/data-sources/postgresql/selector-data-source';
 import { InterviewProcessRepositoryImpl } from '../../data/data-sources/postgresql/interview-process-data-source';
+import { ApplicationDistributionService } from '../../infrastructure/services/Application-distribution-service';
 
 export default function VacancyRouter() {
     const vacancyRouter = express.Router();
@@ -66,11 +67,16 @@ export default function VacancyRouter() {
     // Interview Process injection
     const interviewProcessRepositoryImpl = new InterviewProcessRepositoryImpl();
 
+    // Application Assignment service
+    const applicationDistributionService = new ApplicationDistributionService(applicationRepository, selectorRepositoryImpl, vacancyRepository);
+
     const createVacancyUseCase = new CreateVacancy(
         vacancyRepository, 
         userRepositoryImpl, 
         jobProfileRepository, 
-        activityLogService
+        activityLogService,
+        selectorRepositoryImpl,
+        applicationDistributionService
     );
     const updateVacancyUseCase = new UpdateVacancy(
         vacancyRepository, 

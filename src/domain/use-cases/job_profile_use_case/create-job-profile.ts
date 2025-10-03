@@ -66,6 +66,19 @@ export class CreateJobProfile implements CreateJobProfileUseCase{
             );
         }
 
+        //  Check if the reporting job profile exists, if provided
+        if(jobProfileData.reporting_job_id){
+            const reportingJobProfile = await this.jobProfileRepository.findActiveJobProfiles(jobProfileData.reporting_job_id);
+            if(!reportingJobProfile){
+                throw new NotFoundError(
+                    ErrorCodes.E8,
+                    "Reporting job profile not found or not active",
+                    true,
+                    ErrorTypes.DATA
+                );
+            }
+        }
+
         // Check for duplicate job titles within the same department
         const existingJobProfiles = await this.jobProfileRepository.findByDepartmentId(jobProfileData.department_id);
         const duplicateJobProfile = existingJobProfiles.find(jp => jp.job_profile_title.toLowerCase() === jobProfileData.job_profile_title.toLowerCase());
