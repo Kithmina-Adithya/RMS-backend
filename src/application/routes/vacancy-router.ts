@@ -82,7 +82,8 @@ export default function VacancyRouter() {
         vacancyRepository, 
         userRepositoryImpl, 
         jobProfileRepository, 
-        activityLogService
+        activityLogService,
+        selectorRepositoryImpl
     );
     const removeVacancyUseCase = new RemoveVacancy(
         vacancyRepository, 

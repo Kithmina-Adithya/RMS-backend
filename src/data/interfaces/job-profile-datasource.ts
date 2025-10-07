@@ -10,4 +10,5 @@ export interface JobProfileDataSource {
     update(jobProfileId: number, jobProfile: Partial<JobProfile>): Promise<JobProfileResponse | null>;
 
     getReportingJobRole(jobProfileId: number): Promise<JobProfileReporting | null>;
+    getNonVacancyJobProfiles(): Promise<JobProfileResponse[]>;
 }

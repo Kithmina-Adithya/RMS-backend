@@ -14,7 +14,7 @@ export class AddDepartmentHeadToDepartments1693000000000 implements MigrationInt
         // Add foreign key constraint
         await queryRunner.createForeignKey("departments", new TableForeignKey({
             columnNames: ["department_head_id"],
-            referencedColumnNames: ["id"],
+            referencedColumnNames: ["userId"],
             referencedTableName: "users",
             onDelete: "SET NULL",
             onUpdate: "CASCADE",

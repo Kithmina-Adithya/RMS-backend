@@ -45,7 +45,7 @@ export class CreateFeatureUserTable1692680000000 implements MigrationInterface {
 
         await queryRunner.createForeignKey('feature_user', new TableForeignKey({
             columnNames: ['userId'],
-            referencedColumnNames: ['id'],
+            referencedColumnNames: ['userId'],
             referencedTableName: 'users',
             onDelete: 'CASCADE',
             onUpdate: 'CASCADE',

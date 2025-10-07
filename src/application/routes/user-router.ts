@@ -27,6 +27,8 @@ import { SuccessHttpStatusCode } from "../../config/success.http.status.codes";
 import successCodes from "../../config/success.codes";
 import { ErrorCodes } from "../../config/error.codes";
 import { ErrorHttpStatusCode } from "../../config/error.http.status.codes";
+import { checkFeatureAccess } from "../middlewares/feature-middleware";
+import { FEATURE_IDS } from "../../domain/constants/Features";
 
 export default function UserRouter() {
   const router = express.Router();
@@ -62,6 +64,7 @@ export default function UserRouter() {
   // POST /api/users - Create a new user
   router.post(
     "/",
+    checkFeatureAccess(FEATURE_IDS.USER_CREATE),
     validationMiddleware(createUserValidation),
     async (req: Request, res: Response) => {
       try {

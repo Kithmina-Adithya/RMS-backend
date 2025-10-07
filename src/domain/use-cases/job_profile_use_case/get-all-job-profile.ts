@@ -11,6 +11,15 @@ export class GetAllJobProfilesUseCase {
     }
 }
 
+export class GetNonVacancyJobProfilesUseCase {
+  constructor(private jobProfileRepository: JobProfileDataSource) {}
+
+  async execute(): Promise<JobProfileResponse[]> {
+    const job_profiles = await this.jobProfileRepository.getNonVacancyJobProfiles();
+    return job_profiles;
+  }
+}
+
 export class GetJobProfileByIdUseCase {
   constructor(private jobProfileRepository: JobProfileDataSource, private departmentRepository: DepartmentDataSource) {}
 
