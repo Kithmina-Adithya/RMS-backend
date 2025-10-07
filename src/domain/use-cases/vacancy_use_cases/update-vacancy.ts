@@ -4,6 +4,7 @@ import { ErrorTypes } from "../../../config/error.types";
 import { BadRequestError } from "../../../utils/Errors";
 import { ACTIVITY_LOG_ACTIONS } from "../../constants/activity-log-actions";
 import { JobProfileDataSource } from "../../interfaces/repositories/job-profile-repository";
+import { SelectorRepository } from "../../interfaces/repositories/selector-repository";
 import { UserRepository } from "../../interfaces/repositories/user-repository";
 import { VacancyRepository } from "../../interfaces/repositories/vacancy-repository";
 import { UpdateVacancyUseCase } from "../../interfaces/use-cases/vacancy/update-vacancy-use-case";
@@ -15,17 +16,19 @@ export class UpdateVacancy implements UpdateVacancyUseCase{
     userRepository: UserRepository;
     jobProfileRepository: JobProfileDataSource;
     activityLogService: ActivityLogService;
+    selectorRepository: SelectorRepository;
 
-    constructor(vacancyRepository: VacancyRepository, userRepository: UserRepository, jobProfileRepository: JobProfileDataSource, activityLogService: ActivityLogService){
+    constructor(vacancyRepository: VacancyRepository, userRepository: UserRepository, jobProfileRepository: JobProfileDataSource, activityLogService: ActivityLogService, selectorRepository: SelectorRepository){
         this.vacancyRepository = vacancyRepository;
         this.userRepository = userRepository;
         this.jobProfileRepository = jobProfileRepository;
+        this.selectorRepository = selectorRepository;
         this.activityLogService = activityLogService;
     }
 
     async execute(vacancyData: UpdateVacancyRequest): Promise<Vacancy> {
         // Basic validation
-        if(!vacancyData.job_profile_id || !vacancyData.count || !vacancyData.start_date || !vacancyData.end_date || !vacancyData.performedByUserId){
+        if(!vacancyData.job_profile_id || !vacancyData.performedByUserId){
             throw new BadRequestError(
                 ErrorCodes.E13,
                 ErrorMessages.E13,
@@ -34,33 +37,49 @@ export class UpdateVacancy implements UpdateVacancyUseCase{
             );
         }
 
-        // check the date validation (cannot be past date, end date should be after start date)
-        const currentDate = new Date();
-        if(vacancyData.start_date < currentDate){
+        // needed to check the vacancy exists
+        const vacancy = await this.vacancyRepository.getVacancyById(vacancyData.vacancy_id);
+        if(!vacancy){
             throw new BadRequestError(
-                ErrorCodes.E20,
-                ErrorMessages.E20, // Date cannot be in the past
+                ErrorCodes.E8,
+                ("Vacancy with ID " + vacancyData.vacancy_id + " not found."), // Vacancy not found
                 true,
                 ErrorTypes.DATA
             );
         }
+        
 
-        // if start date in future set status --> "Upcoming", if not "Active"
-        if(vacancyData.start_date > currentDate){
-            vacancyData.status = "Upcoming";
-        } else {
-            vacancyData.status = "Active";
+
+        // if start date and end date are provided, check the date validation,
+        if(vacancyData.start_date && vacancyData.end_date){
+            // check the date validation (cannot be past date, end date should be after start date)
+            const currentDate = new Date();
+            if(vacancyData.start_date < currentDate){
+                throw new BadRequestError(
+                    ErrorCodes.E20,
+                    ErrorMessages.E20, // Date cannot be in the past
+                    true,
+                    ErrorTypes.DATA
+                );
+            }
+
+            // if start date in future set status --> "Upcoming", if not "Active"
+            if(vacancyData.start_date > currentDate){
+                vacancyData.status = "Upcoming";
+            } else {
+                vacancyData.status = "Active";
+            }
+
+            if(vacancyData.end_date <= vacancyData.start_date){
+                    throw new BadRequestError(
+                        ErrorCodes.E21,
+                        ErrorMessages.E21, // End date should be after start date
+                        true,
+                        ErrorTypes.DATA
+                    );
+                }
         }
-
-        if(vacancyData.end_date <= vacancyData.start_date){
-            throw new BadRequestError(
-                ErrorCodes.E21,
-                ErrorMessages.E21, // End date should be after start date
-                true,
-                ErrorTypes.DATA
-            );
-        }
-
+            
         // check if cv_selectors and interview_process are provided, if not assign empty array
         if(!vacancyData.cv_selectors){
             vacancyData.cv_selectors = [];
@@ -93,7 +112,7 @@ export class UpdateVacancy implements UpdateVacancyUseCase{
 
         // maxVacancyCount = jobProfile.carder_amount - jobProfile.no_of_users; if not "please provide valid number of vacancy count"
         const maxVacancyCount = (jobProfile.carder_amount || 0) - (jobProfile.no_of_users || 0);
-        if(vacancyData.count > maxVacancyCount){
+        if(vacancyData.count && vacancyData.count > maxVacancyCount){
             throw new BadRequestError(
                 ErrorCodes.E13,
                 ("The maximum vacancy count is " + maxVacancyCount + ". Please provide a valid number of vacancy count."), // Invalid Request Body
@@ -102,19 +121,8 @@ export class UpdateVacancy implements UpdateVacancyUseCase{
             );
         }
 
-        // needed to check the vacancy exists
-        const vacancy = await this.vacancyRepository.getVacancyById(vacancyData.vacancy_id);
-        if(!vacancy){
-            throw new BadRequestError(
-                ErrorCodes.E8,
-                ("Vacancy with ID " + vacancyData.vacancy_id + " not found."), // Vacancy not found
-                true,
-                ErrorTypes.DATA
-            );
-        }
-
         // check if the added_selectors are valid users
-        if(vacancyData.added_selectors && vacancyData.added_selectors.length > 0){
+        if(vacancyData.added_selectors && vacancyData   .added_selectors.length > 0){
             for(const selectorId of vacancyData.added_selectors){
                 const selector = await this.userRepository.findById(selectorId);
                 if(!selector){
@@ -130,9 +138,11 @@ export class UpdateVacancy implements UpdateVacancyUseCase{
 
         // check if the removed_selectors are in the selectors of the vacancy
         if(vacancyData.removed_selectors && vacancyData.removed_selectors.length > 0){
-            const currentSelectors = vacancy.cv_selectors || [];
+            const currentSelectors = await this.selectorRepository.findByVacancyId(vacancyData.vacancy_id);
+            console.log("Current Selectors: ", currentSelectors);
             for(const selectorId of vacancyData.removed_selectors){
-                if(!currentSelectors.includes(selectorId)){
+                const isCurrentSelector = currentSelectors.find(s => s.userId === selectorId);
+                if(!isCurrentSelector){
                     throw new BadRequestError(
                         ErrorCodes.E22,
                         ("User with ID " + selectorId + " is not a current selector."), // User not found

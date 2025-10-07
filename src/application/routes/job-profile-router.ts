@@ -5,6 +5,7 @@ import {
     GetJobProfileByIdUseCase,
     GetJobProfilesByDepartmentUseCase,
     GetJobProfilesForCardViewUseCase,
+    GetNonVacancyJobProfilesUseCase,
 } from '../../domain/use-cases/job_profile_use_case/get-all-job-profile';
 import { validationMiddleware } from '../middlewares/validation.middleware';
 import { createJobProfileValidation, updateJobProfileValidation, updatePendingJobProfileValidation } from '../../validations/JobProfiles';
@@ -34,6 +35,8 @@ import { DeleteJobProfile } from '../../domain/use-cases/job_profile_use_case/de
 import { updatePendingJobProfile } from '../../domain/use-cases/job_profile_use_case/update-pending-job-profile';
 import { RejectJobProfile } from '../../domain/use-cases/job_profile_use_case/reject-job-profile';
 import { ErrorMessages } from '../../config/error.messages';
+import { checkFeatureAccess } from '../middlewares/feature-middleware';
+import { FEATURE_IDS } from '../../domain/constants/Features';
 
 export default function JobProfileRouter() {
     const jobProfileRouter = express.Router();
@@ -88,6 +91,26 @@ export default function JobProfileRouter() {
     }
     });
 
+    jobProfileRouter.get('/vacancy', async (req: Request, res: Response) => {
+        try {
+        const useCase = new GetNonVacancyJobProfilesUseCase(jobProfileRepository);
+        const jobProfiles = await useCase.execute();
+        
+        res.status(200).json({
+            success: true,
+            message: successCodes.SUCCESSFULLY_DATA_RETRIVED,
+            data: jobProfiles
+        });
+    } catch (error) {
+        console.error("Error fetching job profiles:", error);
+        res.status(500).json({
+            success: false,
+            message: successCodes.FAILD_TO_RETRIVE_DATA,
+            error: error instanceof Error ? error.message : "Unknown error"
+        });
+    }
+    });
+
     jobProfileRouter.get('/cards', async (req: Request, res: Response) => {
         try {
             const useCase = new GetJobProfilesForCardViewUseCase(jobProfileRepository);
@@ -109,7 +132,10 @@ export default function JobProfileRouter() {
     });
 
     // Get job profile by ID
-    jobProfileRouter.get("/:id", async (req: Request, res: Response) => {
+    jobProfileRouter.get(
+        "/:id", 
+        checkFeatureAccess(FEATURE_IDS.JOB_PROFILE_VIEW),
+        async (req: Request, res: Response) => {
         try {
             const jobProfileId = parseInt(req.params.id);
             const useCase = new GetJobProfileByIdUseCase(jobProfileRepository, deptRepositoryImpl);

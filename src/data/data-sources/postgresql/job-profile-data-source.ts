@@ -27,6 +27,17 @@ export class JobProfileRepositoryImpl implements JobProfileDataSource{
         return jobProfile ? this.mapToResponse(jobProfile) : null;
     }
 
+    // get job profiles and if there are vacancies for that job profile, then set a flag true
+    async getNonVacancyJobProfiles(): Promise<JobProfileResponse[]> {
+        const jobProfiles = await this.JobProfileRepository.find({
+            relations: ['department', 'users', 'vacancies']
+        });
+        return jobProfiles.map(entity => ({
+            ...this.mapToResponse(entity),
+            has_vacancies: entity.vacancies && entity.vacancies.length > 0
+        }));
+    }
+
     async findActiveJobProfiles(job_profile_id: number): Promise<JobProfileResponse[]> {
         const jobProfiles = await this.JobProfileRepository.find({
             where: { status: 'Active', job_profile_id: job_profile_id },

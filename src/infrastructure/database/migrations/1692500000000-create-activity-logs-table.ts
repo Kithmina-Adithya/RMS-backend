@@ -42,7 +42,7 @@ export class CreateActivityLogsTable1692500000000 implements MigrationInterface 
             'activitylogs',
             new TableForeignKey({
                 columnNames: ['userId'],
-                referencedColumnNames: ['id'],
+                referencedColumnNames: ['userId'],
                 referencedTableName: 'users',
                 onDelete: 'CASCADE',
                 onUpdate: 'CASCADE',

@@ -95,13 +95,13 @@ import { AppDataSource } from "./infrastructure/connection/datasource";
         logger.error('Failed to initialize vacancy scheduler:', error);
     }
 
-    console.log("API_VERSION_PREFIX_V1", process.env.API_VERSION_PREFIX_V1);
+    console.log("\nAPI_VERSION_PREFIX_V1", process.env.API_VERSION_PREFIX_V1);
     server.use(
         "/" + process.env.API_VERSION_PREFIX_V1,
         await new AppRoute().setRoutes()
     );
     server.listen(config.PORT, () =>
-        console.log("Running on http://localhost:" + config.PORT + "/" + process.env.API_VERSION_PREFIX_V1)
+        console.log("Running on http://localhost:" + config.PORT + "/" + process.env.API_VERSION_PREFIX_V1 + "\n")
     );
     server.use(handleError);
     server.use(handleNotFoundError);

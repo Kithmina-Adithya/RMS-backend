@@ -1,4 +1,5 @@
 import { MigrationInterface, QueryRunner, Table, TableForeignKey } from "typeorm";
+import * as bcrypt from 'bcrypt';
 
 export class CreateUsersTable1692300000000 implements MigrationInterface {
     name = 'CreateUsersTable1692300000000'
@@ -9,7 +10,7 @@ export class CreateUsersTable1692300000000 implements MigrationInterface {
                 name: "users",
                 columns: [
                     {
-                        name: "id",
+                        name: "userId",
                         type: "integer",
                         isPrimary: true,
                         isGenerated: true,
@@ -74,25 +75,6 @@ export class CreateUsersTable1692300000000 implements MigrationInterface {
             true
         );
 
-        // add admin manually
-        // INSERT INTO users (
-        //     name,
-        //     email,
-        //     password,
-        //     profile_picture_url,
-        //     is_active,
-        //     role_id,
-        //     job_profile_id
-        // ) VALUES (
-        //     'Samoda Wijesooriya',
-        //     'samodawijesooriya@gmail.com',
-        //     'samoda123',
-        //     'https://example.com/profile.jpg',
-        //     true,
-        //     1,
-        //     1
-        // );
-
         // Add foreign key to roles
         await queryRunner.createForeignKey("users", new TableForeignKey({
             columnNames: ["role_id"],
@@ -112,9 +94,38 @@ export class CreateUsersTable1692300000000 implements MigrationInterface {
             onUpdate: "CASCADE",
             name: "FK_users_job_profile"
         }));
+
+        // Insert admin user with hashed password
+        const hashedPassword = await bcrypt.hash('samoda123', 10);
+        
+        await queryRunner.query(`
+            INSERT INTO users (
+                name,
+                email,
+                password,
+                profile_picture_url,
+                is_active,
+                role_id,
+                job_profile_id
+            ) VALUES (
+                'Samoda Wijesooriya',
+                'samodawijesooriya@gmail.com',
+                '${hashedPassword}',
+                NULL,
+                true,
+                1,
+                1
+            )
+        `);
     }
 
     public async down(queryRunner: QueryRunner): Promise<void> {
+        // Delete admin user first
+        await queryRunner.query(`
+            DELETE FROM users 
+            WHERE email = 'samodawijesooriya@gmail.com'
+        `);
+        
         await queryRunner.dropForeignKey("users", "FK_users_role");
         await queryRunner.dropForeignKey("users", "FK_users_job_profile");
         await queryRunner.dropTable("users");

@@ -61,6 +61,24 @@ export interface JobProfileResponse {
   no_of_users?: number;
 }
 
+export interface JobProfileGetAllResponse {
+  job_profile_id: number;
+  job_profile_title: string;
+  department_id: number;
+  skills?: string;
+  values?: string;
+  knowledge?: string;
+  experience?: string;
+  certifications?: string;
+  carder_amount?: number;
+  reporting_job_id?: number;
+  status?: string;
+  rejection_reason?: string;
+  department_name?: string;
+  no_of_users?: number;
+  has_vacancies?: boolean;
+}
+
 export interface JobProfileCardViewResponse {
   job_profile_id: number,
   job_profile_title: string,
