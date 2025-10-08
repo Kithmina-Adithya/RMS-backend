@@ -121,14 +121,28 @@ export class UpdateVacancy implements UpdateVacancyUseCase{
             );
         }
 
-        // check if the added_selectors are valid users
-        if(vacancyData.added_selectors && vacancyData   .added_selectors.length > 0){
+        // check if the added_selectors are valid users and not already assigned
+        if(vacancyData.added_selectors && vacancyData.added_selectors.length > 0){
+            const currentSelectors = await this.selectorRepository.findByVacancyId(vacancyData.vacancy_id);
+            
+            // Validate all selectors first
             for(const selectorId of vacancyData.added_selectors){
                 const selector = await this.userRepository.findById(selectorId);
                 if(!selector){
                     throw new BadRequestError(
                         ErrorCodes.E22,
-                        ("User with ID " + selectorId + " not found."), // User not found
+                        ("User with ID " + selectorId + " not found."),
+                        true,
+                        ErrorTypes.DATA
+                    );
+                }
+                
+                // Check if selector is already assigned to this vacancy
+                const isAlreadyAssigned = currentSelectors.find(s => s.userId === selectorId);
+                if(isAlreadyAssigned){
+                    throw new BadRequestError(
+                        ErrorCodes.E23,
+                        ("User with ID " + selectorId + " is already assigned as a selector for this vacancy."),
                         true,
                         ErrorTypes.DATA
                     );
@@ -140,16 +154,33 @@ export class UpdateVacancy implements UpdateVacancyUseCase{
         if(vacancyData.removed_selectors && vacancyData.removed_selectors.length > 0){
             const currentSelectors = await this.selectorRepository.findByVacancyId(vacancyData.vacancy_id);
             console.log("Current Selectors: ", currentSelectors);
+            
+            // Validate all selectors first before removing
             for(const selectorId of vacancyData.removed_selectors){
                 const isCurrentSelector = currentSelectors.find(s => s.userId === selectorId);
                 if(!isCurrentSelector){
                     throw new BadRequestError(
                         ErrorCodes.E22,
-                        ("User with ID " + selectorId + " is not a current selector."), // User not found
+                        ("User with ID " + selectorId + " is not a current selector."),
                         true,
                         ErrorTypes.DATA
                     );
                 }
+            }
+            
+            // After validation, remove all selectors at once
+            const removed = await this.selectorRepository.removeSelectorsFromVacancy(
+                vacancyData.vacancy_id, 
+                vacancyData.removed_selectors
+            );
+            
+            if(!removed){
+                throw new BadRequestError(
+                    ErrorCodes.E23,
+                    ("Failed to remove selectors from vacancy."),
+                    true,
+                    ErrorTypes.DATA
+                );
             }
         }
 
