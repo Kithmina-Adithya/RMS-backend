@@ -235,16 +235,7 @@ export class VacancyRepositoryImpl implements VacancyDataSource {
                 );
                 await queryRunner.manager.save(SelectorEntity, newSelectors);
             }
-
-            // In here needed to check the selectors have any applications to select
-            if (vacancyData.removed_selectors && vacancyData.removed_selectors.length > 0) {
-                // Remove selectors
-                await queryRunner.manager.delete(SelectorEntity, {
-                    vacancy_id: vacancyData.vacancy_id,
-                    userId: vacancyData.removed_selectors as any // TypeORM In operator
-                });
-            }
-
+            
             // Reset interview process if provided
             if (vacancyData.interview_process && vacancyData.interview_process.length > 0) {
                 // Delete all existing interview processes for this vacancy
