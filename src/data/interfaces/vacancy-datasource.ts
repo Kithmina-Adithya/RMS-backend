@@ -8,4 +8,5 @@ export interface VacancyDataSource{
     updateVacancyStatusesToActive(): Promise<number>;
     closeExpiredVacancies(): Promise<number>;
     getUpcomingVacancies(daysAhead?: number): Promise<VacancyCard[]>;
+    getVacanciesByDepartmentId(departmentId: number): Promise<VacancyCard[]>;
 }

@@ -43,6 +43,25 @@ export class VacancyRepositoryImpl implements VacancyDataSource {
         return selectors.map(s => s.userId);
     }   
 
+    // get vacancies by department id for vacancy cards
+    async getVacanciesByDepartmentId(departmentId: number): Promise<VacancyCard[]> {
+        const vacancies = await this.vacancyRepository.find({
+            relations: ['jobProfile', 'jobProfile.department'],
+            where: { jobProfile: { department: { department_id: departmentId } } },
+            order: { created_at: 'DESC' }
+        }); 
+        return vacancies.map(vacancy => ({
+            vacancy_id: vacancy.vacancy_id,
+            job_profile_id: vacancy.job_profile_id,
+            job_profile_title: vacancy.jobProfile?.job_profile_title || '',
+            department_name: vacancy.jobProfile?.department?.department_name || '',
+            count: vacancy.count,
+            start_date: vacancy.start_date,
+            end_date: vacancy.end_date,
+            status: vacancy.status
+        })) as VacancyCard[];
+    }
+
     // get vacancy details by id for vacancy card
     async getVacancyById(vacancyId: number): Promise<Vacancy | null> {
         // Add validation

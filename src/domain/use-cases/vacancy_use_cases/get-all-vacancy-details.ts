@@ -26,6 +26,14 @@ export class GetVacancyByIdUseCase{
   }
 }
 
+export class GetVacancyByDepartmentIdUseCase{
+  constructor(private vacancyRepository: VacancyDataSource){}
+
+  async execute(departmentId: number): Promise<VacancyCard[]> {
+    return this.vacancyRepository.getVacanciesByDepartmentId(departmentId);
+  }
+}
+
 export class GetSelectorsByVacancyIdUseCase{
   constructor(
     private vacancyRepository: VacancyDataSource, 
