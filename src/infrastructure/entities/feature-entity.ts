@@ -1,10 +1,10 @@
-import { Entity, PrimaryGeneratedColumn, Column, ManyToMany } from "typeorm";
+import { Entity, PrimaryGeneratedColumn, Column, ManyToMany, PrimaryColumn } from "typeorm";
 import { RoleEntity } from "./role-entity";
 import { UserEntity } from "./user-entity";
 
 @Entity('features')
 export class FeatureEntity {
-    @PrimaryGeneratedColumn()
+    @PrimaryColumn({ type: 'varchar', length: 10 })
     feature_id!: string;
 
     @Column({ type: 'varchar', length: 100, unique: true })
