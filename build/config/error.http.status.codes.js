@@ -10,4 +10,5 @@ var ErrorHttpStatusCode;
     ErrorHttpStatusCode[ErrorHttpStatusCode["PRECONDITION_FAILED"] = 412] = "PRECONDITION_FAILED";
     ErrorHttpStatusCode[ErrorHttpStatusCode["INTERNAL_SERVER_ERROR"] = 500] = "INTERNAL_SERVER_ERROR";
     ErrorHttpStatusCode[ErrorHttpStatusCode["SERVICE_UNAVAILABLE"] = 503] = "SERVICE_UNAVAILABLE";
+    ErrorHttpStatusCode[ErrorHttpStatusCode["DUPLICATE"] = 409] = "DUPLICATE";
 })(ErrorHttpStatusCode || (exports.ErrorHttpStatusCode = ErrorHttpStatusCode = {}));

@@ -56,7 +56,7 @@ export class UserEntity {
   @JoinTable({
       name: 'feature_user',
       joinColumn: {
-          name: 'user_id',
+          name: 'userId',
           referencedColumnName: 'id'
       },
       inverseJoinColumn: {

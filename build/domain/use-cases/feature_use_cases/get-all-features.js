@@ -9,15 +9,29 @@ var __awaiter = (this && this.__awaiter) || function (thisArg, _arguments, P, ge
     });
 };
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.EntitiyTest1700544861525 = void 0;
-class EntitiyTest1700544861525 {
-    up(queryRunner) {
-        return __awaiter(this, void 0, void 0, function* () {
-        });
+exports.GetAllFeatures = void 0;
+class GetAllFeatures {
+    constructor(featureRepository) {
+        this.featureRepository = featureRepository;
     }
-    down(queryRunner) {
+    execute() {
         return __awaiter(this, void 0, void 0, function* () {
+            try {
+                const features = yield this.featureRepository.getAllFeatures();
+                return {
+                    success: true,
+                    message: 'All features retrieved successfully',
+                    data: features
+                };
+            }
+            catch (error) {
+                console.error('GetAllFeatures error:', error);
+                return {
+                    success: false,
+                    message: 'Failed to retrieve features'
+                };
+            }
         });
     }
 }
-exports.EntitiyTest1700544861525 = EntitiyTest1700544861525;
+exports.GetAllFeatures = GetAllFeatures;

@@ -57,7 +57,7 @@ export class CreateUserFeedbackTable1693150000011 implements MigrationInterface 
 
         await queryRunner.createForeignKey("user_feedback", new TableForeignKey({
             columnNames: ["userId"],
-            referencedColumnNames: ["userId"],
+            referencedColumnNames: ["id"],
             referencedTableName: "users",
             onDelete: "CASCADE",
             onUpdate: "CASCADE",

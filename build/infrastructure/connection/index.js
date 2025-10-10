@@ -14,7 +14,7 @@ const datasource_1 = require("./datasource");
 const ConnectToDatabase = () => __awaiter(void 0, void 0, void 0, function* () {
     datasource_1.AppDataSource.initialize()
         .then(() => {
-        console.log("Data Source has been initialized!");
+        console.log("Data Source has been initialized!\n");
     })
         .catch((err) => {
         console.error("Error during Data Source initialization", err);

@@ -13,6 +13,7 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 const config_1 = __importDefault(require("./config/config"));
+// npx ts-node src/main.ts
 const express_1 = __importDefault(require("express"));
 const helmet = require("helmet");
 const winston_1 = __importDefault(require("winston"));
@@ -22,13 +23,21 @@ const notfounderror_middleware_1 = __importDefault(require("./application/middle
 const { combine, timestamp, json } = winston_1.default.format;
 const morgan = require("morgan");
 const Writable = require("stream").Writable;
+const cors_1 = __importDefault(require("cors"));
 require("dotenv").config();
 require("dotenv/config");
 const index_1 = require("./infrastructure/connection/index");
+const vacancy_data_source_1 = require("./data/data-sources/postgresql/vacancy-data-source");
+const vacancySchedular_1 = require("./domain/services/Scheduler/vacancySchedular");
+const user_repository_1 = require("./domain/repositories/user-repository");
+const user_data_source_1 = require("./data/data-sources/postgresql/user-data-source");
+const user_entity_1 = require("./infrastructure/entities/user-entity");
+const datasource_1 = require("./infrastructure/connection/datasource");
 (() => __awaiter(void 0, void 0, void 0, function* () {
     const server = (0, express_1.default)();
     server.use(express_1.default.json());
     server.use(helmet());
+    server.use((0, cors_1.default)());
     class TerminalStream extends Writable {
         write(data) {
             // Here you send the log line to wherever you need
@@ -66,10 +75,34 @@ const index_1 = require("./infrastructure/connection/index");
     // connection.once("open", function() {
     //     console.log("MongoDB database connection established successfully");
     // });
-    (0, index_1.ConnectToDatabase)();
-    console.log("API_VERSION_PREFIX_V1", process.env.API_VERSION_PREFIX_V1);
+    try {
+        yield (0, index_1.ConnectToDatabase)();
+        // Wait a bit to ensure connection is fully ready
+        yield new Promise(resolve => setTimeout(resolve, 1000));
+        // Verify connection is initialized
+        if (!datasource_1.AppDataSource.isInitialized) {
+            throw new Error('Database connection not initialized');
+        }
+    }
+    catch (error) {
+        logger.error('Failed to connect to database:', error);
+        process.exit(1);
+    }
+    // Initialize vacancy scheduler
+    const vacancyRepository = new vacancy_data_source_1.VacancyRepositoryImpl();
+    const userRepository = datasource_1.AppDataSource.getRepository(user_entity_1.UserEntity);
+    const userDataSource = new user_data_source_1.PostgreSQLUserDataSource(userRepository);
+    const userRepositoryImpl = new user_repository_1.UserRepositoryImpl(userDataSource);
+    try {
+        const vacancySchedulerService = new vacancySchedular_1.VacancySchedulerService(logger, vacancyRepository, userRepositoryImpl);
+        vacancySchedulerService.initializeScheduler();
+    }
+    catch (error) {
+        logger.error('Failed to initialize vacancy scheduler:', error);
+    }
+    console.log("\nAPI_VERSION_PREFIX_V1", process.env.API_VERSION_PREFIX_V1);
     server.use("/" + process.env.API_VERSION_PREFIX_V1, yield new routes_1.default().setRoutes());
-    server.listen(config_1.default.PORT, () => console.log("Running on http://localhost:" + config_1.default.PORT));
+    server.listen(config_1.default.PORT, () => console.log("Running on http://localhost:" + config_1.default.PORT + "/" + process.env.API_VERSION_PREFIX_V1 + "\n"));
     server.use(error_middleware_1.default);
     server.use(notfounderror_middleware_1.default);
     // process.on('exit',()=>{

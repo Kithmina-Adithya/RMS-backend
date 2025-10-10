@@ -32,7 +32,7 @@ export class CreateInterviewUserTable1693150000008 implements MigrationInterface
 
         await queryRunner.createForeignKey("interview_user", new TableForeignKey({
             columnNames: ["userId"],
-            referencedColumnNames: ["userId"],
+            referencedColumnNames: ["id"],
             referencedTableName: "users",
             onDelete: "CASCADE",
             onUpdate: "CASCADE",

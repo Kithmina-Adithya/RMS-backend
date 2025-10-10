@@ -1,7 +1,8 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.validateParams = exports.validateBody = void 0;
+exports.validationMiddleware = exports.validateParams = exports.validateBody = void 0;
 const error_codes_1 = require("../../config/error.codes");
+const error_http_status_codes_1 = require("../../config/error.http.status.codes");
 const error_messages_1 = require("../../config/error.messages");
 const error_types_1 = require("../../config/error.types");
 const Errors_1 = require("../../utils/Errors");
@@ -30,3 +31,15 @@ const validateParams = (schema) => (req, res, next) => {
     }
 };
 exports.validateParams = validateParams;
+// Add this function for validating request body
+const validationMiddleware = (schema) => (req, res, next) => {
+    const { error } = schema.validate(req.body);
+    if (error) {
+        return res.status(error_http_status_codes_1.ErrorHttpStatusCode.UNAUTHORIZED).json({
+            success: false,
+            message: error.details[0].message
+        });
+    }
+    next();
+};
+exports.validationMiddleware = validationMiddleware;
