@@ -62,6 +62,30 @@ export class VacancyRepositoryImpl implements VacancyDataSource {
         })) as VacancyCard[];
     }
 
+    // find active vacancies by job profile id
+    async findActiveVacanciesByJobProfileId(jobProfileId: number): Promise<Vacancy[]> {
+        const vacancies = await this.vacancyRepository.find({
+            where: {
+                job_profile_id: jobProfileId,
+                status: process.env.ACTIVE_STATUS
+            },
+            relations: ['selectors', 'interviewProcesses']
+        });
+        
+        return vacancies.map(vacancy => ({
+            vacancy_id: vacancy.vacancy_id,
+            job_profile_id: vacancy.job_profile_id,
+            count: vacancy.count,
+            start_date: vacancy.start_date,
+            end_date: vacancy.end_date,
+            status: vacancy.status,
+            cv_selectors: vacancy.selectors?.map(s => s.userId) || [],
+            interview_process: vacancy.interviewProcesses?.map(ip => ip.name) || [],
+            created_at: vacancy.created_at,
+            updated_at: vacancy.updated_at
+        })) as Vacancy[];
+    }
+
     // get vacancy details by id for vacancy card
     async getVacancyById(vacancyId: number): Promise<Vacancy | null> {
         // Add validation

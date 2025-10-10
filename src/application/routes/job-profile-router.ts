@@ -37,6 +37,7 @@ import { RejectJobProfile } from '../../domain/use-cases/job_profile_use_case/re
 import { ErrorMessages } from '../../config/error.messages';
 import { checkFeatureAccess } from '../middlewares/feature-middleware';
 import { FEATURE_IDS } from '../../domain/constants/Features';
+import { VacancyRepositoryImpl } from '../../data/data-sources/postgresql/vacancy-data-source';
 
 export default function JobProfileRouter() {
     const jobProfileRouter = express.Router();
@@ -62,9 +63,12 @@ export default function JobProfileRouter() {
     const userDataSource = new PostgreSQLUserDataSource(userRepository);
     const userRepositoryImpl = new UserRepositoryImpl(userDataSource);
 
+    // Vacancy injection
+    const vacancyRepository = new VacancyRepositoryImpl();
+
     const createJobProfileUseCase = new CreateJobProfile(jobProfileRepository, deptRepositoryImpl, userRepositoryImpl, featureRepositoryImpl, activityLogService);
     const updateJobProfileUseCase = new UpdateJobProfile(jobProfileRepository, userRepositoryImpl, activityLogService);
-    const toggleJobProfileUseCase = new ToggleJobProfile(jobProfileRepository, userRepositoryImpl, activityLogService);
+    const toggleJobProfileUseCase = new ToggleJobProfile(jobProfileRepository, userRepositoryImpl, activityLogService, vacancyRepository);
     const approveJobProfileUseCase = new ApproveJobProfile(jobProfileRepository, userRepositoryImpl, featureRepositoryImpl, activityLogService);
     const rejectJobProfileUseCase = new RejectJobProfile(jobProfileRepository, userRepositoryImpl, featureRepositoryImpl, activityLogService);
     const deleteJobProfileUseCase = new DeleteJobProfile(jobProfileRepository, userRepositoryImpl, featureRepositoryImpl, activityLogService);

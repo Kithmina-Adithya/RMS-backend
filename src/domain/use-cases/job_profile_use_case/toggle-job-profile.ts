@@ -8,20 +8,25 @@ import { JobProfileDataSource } from "../../interfaces/repositories/job-profile-
 import { UserRepository } from "../../interfaces/repositories/user-repository";
 import { ActivityLogService } from "../../services/Activity_Logs/activity-log-service";
 import { ACTIVITY_LOG_ACTIONS } from "../../constants/activity-log-actions";
+import { Vacancy } from "../../models/vacancy";
+import { VacancyRepository } from "../../interfaces/repositories/vacancy-repository";
 
 export class ToggleJobProfile implements ToggleJobProfileUseCase {
     jobProfileRepository: JobProfileDataSource;
     userRepository: UserRepository;
     activityLogService: ActivityLogService;
+    vacancyRepository: VacancyRepository;
 
     constructor(
         jobProfileRepository: JobProfileDataSource,
         userRepository: UserRepository,
-        activityLogService: ActivityLogService
+        activityLogService: ActivityLogService,
+        vacancyRepository: VacancyRepository
     ) {
         this.jobProfileRepository = jobProfileRepository;
         this.userRepository = userRepository;
         this.activityLogService = activityLogService;
+        this.vacancyRepository = vacancyRepository;
     }
 
     // needed to add the vacancy validation for this
@@ -57,6 +62,19 @@ export class ToggleJobProfile implements ToggleJobProfileUseCase {
                 true,
                 ErrorTypes.DATA
             );
+        }
+
+        // check for any active vacancies linked to this job profile before inactivating
+        if(status === 'inactivate'){
+            const activeVacancies: Vacancy[] = await this.vacancyRepository.findActiveVacanciesByJobProfileId(jobProfileData.job_profile_id);
+            if(activeVacancies.length > 0){
+                throw new BadRequestError(  
+                    ErrorCodes.E25,
+                    `Cannot inactivate job profile with ID ${jobProfileData.job_profile_id} as there are active vacancies linked to it.`,
+                    true,   
+                    ErrorTypes.DATA
+                );
+            }
         }
 
         // validate performedByUserId exists
