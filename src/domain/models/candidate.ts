@@ -4,7 +4,7 @@ export interface Candidate {
     email: string;
     phone_number?: string;
     join_date?: Date;
-    status: string;
+    status?: string;
     created_at: Date;
     updated_at: Date;
 }
@@ -15,7 +15,7 @@ export interface CreateCandidateRequest {
     phone_number?: string;
     join_date?: Date;
     status?: string;
-    performedByUserId: number;
+    performedByUserId?: number;
 }
 
 export interface ExtractCVDetails {

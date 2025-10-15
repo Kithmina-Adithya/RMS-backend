@@ -15,6 +15,14 @@ export interface JobProfile {
   updated_at?: Date;
 }
 
+export interface JobProfileWithVacancyDetails {
+  job_profile_id: number;
+  job_profile_title: string;
+  department_id: number;
+  department_name?: string;
+  vacancy_id: number;
+}
+
 export interface CreateJobProfileRequest {
   job_profile_title: string;
   department_id: number;

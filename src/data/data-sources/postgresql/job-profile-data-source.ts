@@ -1,7 +1,7 @@
 import { Repository } from "typeorm";
 import { JobProfileEntity } from "../../../infrastructure/entities/job-profile-entity";
 import { JobProfileDataSource } from "../../interfaces/job-profile-datasource";
-import { JobProfile, JobProfileResponse, CreateJobProfileRequest, JobProfileReporting } from "../../../domain/models/job-profile";
+import { JobProfile, JobProfileResponse, CreateJobProfileRequest, JobProfileReporting, JobProfileWithVacancyDetails } from "../../../domain/models/job-profile";
 import { AppDataSource } from "../../../infrastructure/connection/datasource";
 
 export class JobProfileRepositoryImpl implements JobProfileDataSource{
@@ -121,6 +121,33 @@ export class JobProfileRepositoryImpl implements JobProfileDataSource{
             job_profile_title: jobProfile.job_profile_title,
         };
         return jobProfileResponse;
+    }
+
+    // get the vacancy details for the job profile
+    // export interface JobProfileWithVacancyDetails {
+    //     job_profile_id: number;
+    //     job_profile_title: string;
+    //     department_id: number;
+    //     department_name?: string;
+    //     vacancy_id: number;
+    // }
+    async findVacancyDetails(job_profile_id: number): Promise<JobProfileWithVacancyDetails | null> {
+        const jobProfile = await this.JobProfileRepository.findOne({
+            where: { job_profile_id: job_profile_id },
+            relations: ['department', 'vacancies']
+        });
+        if (!jobProfile || !jobProfile.vacancies || jobProfile.vacancies.length === 0) {
+            return null;
+        }
+        // return details of the first vacancy found
+        const vacancy = jobProfile.vacancies[0];
+        return {
+            job_profile_id: jobProfile.job_profile_id,
+            job_profile_title: jobProfile.job_profile_title,
+            department_id: jobProfile.department_id,
+            department_name: jobProfile.department?.department_name,
+            vacancy_id: vacancy.vacancy_id,
+        };
     }
 
     private mapToResponse(entity: JobProfileEntity): JobProfileResponse {

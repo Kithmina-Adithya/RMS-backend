@@ -1,3 +1,4 @@
+import { ca } from "zod/v4/locales/index.cjs";
 import { ErrorCodes } from "../../../config/error.codes";
 import { ErrorTypes } from "../../../config/error.types";
 import { BadRequestError } from "../../../utils/Errors";
@@ -64,22 +65,24 @@ export class CreateCandidate implements CreateCandidateUseCase  {
         const createdCandidate = await this.candidateRepository.create(candidate);
 
         // Check the activity logs
-        if(!createdCandidate){
-            // log failure
-            this.activityLogService.logCandidateAction(
-                candidate.performedByUserId, 
-                NaN,
-                ACTIVITY_LOG_ACTIONS.CANDIDATE_CREATION_FAILED,
-                `Failed to create candidate with email ${candidate.email}`
-             )
-        } else{
-            // log success
-            this.activityLogService.logCandidateAction(
-                candidate.performedByUserId, 
-                createdCandidate.candidate_id,
-                ACTIVITY_LOG_ACTIONS.CANDIDATE_CREATED,
-                `Created candidate with email ${candidate.email}`
-             )
+        if(candidate.performedByUserId) {
+            if(!createdCandidate){
+                // log failure
+                this.activityLogService.logCandidateAction(
+                    candidate.performedByUserId, 
+                    NaN,
+                    ACTIVITY_LOG_ACTIONS.CANDIDATE_CREATION_FAILED,
+                    `Failed to create candidate with email ${candidate.email}`
+                )
+            } else{
+                // log success
+                this.activityLogService.logCandidateAction(
+                    candidate.performedByUserId, 
+                    createdCandidate.candidate_id,
+                    ACTIVITY_LOG_ACTIONS.CANDIDATE_CREATED,
+                    `Created candidate with email ${candidate.email}`
+                )
+            }
         }
         return createdCandidate;
     }
