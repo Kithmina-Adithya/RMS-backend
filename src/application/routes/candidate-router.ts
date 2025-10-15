@@ -13,10 +13,12 @@ import { ActivityLogService } from "../../domain/services/Activity_Logs/activity
 import { ActivityLogRepositoryImpl } from "../../domain/repositories/activity-log-repository";
 import { ActivityLogDataSourceImpl } from "../../data/data-sources/postgresql/activity-log-data-source";
 import { ActivityLogEntity } from "../../infrastructure/entities/activity-log-entity";
-import { jobProfilePDF, candidateCVs } from "../../infrastructure/services/multer_PDF";
-import { CleanupService, CVExtractionService } from "../../domain/use-cases/AI_use_case/extract_cv_pdf";
 import successCodes from "../../config/success.codes";
 import { InterviewProcessEntity } from "../../infrastructure/entities/interview-process-entity";
+import { UserRepositoryImpl } from "../../domain/repositories/user-repository";
+import { PostgreSQLUserDataSource } from "../../data/data-sources/postgresql/user-data-source";
+import { UserEntity } from "../../infrastructure/entities/user-entity";
+import { GetCandidateAllImpl } from "../../domain/use-cases/candidate_use_case/get-candidate-all";
 
 export default function CandidateRouter() {
     const CandidateRouter = express.Router();
@@ -30,7 +32,13 @@ export default function CandidateRouter() {
     const interviewProcessRepository = AppDataSource.getRepository(InterviewProcessEntity);
     const CandidateDataSource = new CandidateDataSourceImpl(candidateRepository, interviewProcessRepository);
 
+    // User injection
+    const userRepository = AppDataSource.getRepository(UserEntity);
+    const userDataSource = new PostgreSQLUserDataSource(userRepository);
+    const userRepositoryImpl = new UserRepositoryImpl(userDataSource);
+
     const createCandidateUseCase = new CreateCandidate(CandidateDataSource, activityLogService);
+    const getCandidateAllImpl = new GetCandidateAllImpl(CandidateDataSource, userRepositoryImpl);
 
     CandidateRouter.post(
         "/",
@@ -60,6 +68,26 @@ export default function CandidateRouter() {
             res.status(SuccessHttpStatusCode.OK).json({
                 success: true,
                 data: interviewProcess,
+            });
+        } catch (error) {
+            console.error('Error fetching interview process:', error);
+            res.status(ErrorHttpStatusCode.INTERNAL_SERVER_ERROR).json({
+                success: false,
+                message: successCodes.FAILD_TO_RETRIVE_DATA,
+                error: error instanceof Error ? error.message : "Unknown error"
+            });
+        }
+    });
+
+    // The main API for getting the candidate details
+    CandidateRouter.get('/all', async (req: Request, res: Response) => {
+        try {
+            const vacancy_id = parseInt(req.body.vacancy_id);
+            const userId = parseInt(req.body.userId);
+            const candidateAll = await getCandidateAllImpl.execute(vacancy_id, userId);
+            res.status(SuccessHttpStatusCode.OK).json({
+                success: true,
+                data: candidateAll,
             });
         } catch (error) {
             console.error('Error fetching interview process:', error);
