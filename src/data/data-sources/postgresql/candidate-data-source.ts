@@ -2,12 +2,15 @@ import { Repository } from "typeorm";
 import { CandidateDataSource } from "../../interfaces/candidate-datasource";
 import { CandidateEntity } from "../../../infrastructure/entities/candidates-entity";
 import { Candidate, CreateCandidateRequest } from "../../../domain/models/candidate";
+import { InterviewProcess } from "../../../domain/models/interview-process";
 
 export class CandidateDataSourceImpl implements CandidateDataSource{
     private candidateRepository: Repository<CandidateEntity>;
+    private interviewProcessRepository: Repository<InterviewProcess>;
 
-    constructor(candidateRepository: Repository<CandidateEntity>) {
+    constructor(candidateRepository: Repository<CandidateEntity>, interviewProcessRepository: Repository<InterviewProcess>) {
         this.candidateRepository = candidateRepository;
+        this.interviewProcessRepository = interviewProcessRepository;
     }
 
     async create(candidate: CreateCandidateRequest): Promise<Candidate> {
@@ -50,5 +53,10 @@ export class CandidateDataSourceImpl implements CandidateDataSource{
     async findByName(name: string): Promise<Candidate | null> {
         const candidate = await this.candidateRepository.findOne({ where: { name } });
         return candidate || null;
+    }
+
+    async getInterviewProcess(vacancy_id: number): Promise<InterviewProcess | null> {
+        const interviewProcess = await this.interviewProcessRepository.findOne({ where: { vacancy_id } });
+        return interviewProcess || null;
     }
 }

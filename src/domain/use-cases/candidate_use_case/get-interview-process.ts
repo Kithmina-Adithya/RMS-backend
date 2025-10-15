@@ -1,0 +1,20 @@
+import { InterviewProcess } from "../../models/interview-process";
+import { CandidateRepository } from "../../interfaces/repositories/candidate-repository";
+import { GetInterviewProcessUseCase } from "../../interfaces/use-cases/candidate/get-interview-process-use-case";
+
+export class GetInterviewProcess implements GetInterviewProcessUseCase {
+    candidateRepository: CandidateRepository;
+
+    constructor(candidateRepository: CandidateRepository) {
+        this.candidateRepository = candidateRepository;
+    }
+
+    async execute(vacancy_id: number): Promise<InterviewProcess> {
+        // Fetch the interview process details for the given vacancy ID
+        const interviewProcess = await this.candidateRepository.getInterviewProcess(vacancy_id);
+        if (!interviewProcess) {
+            throw new Error("Interview process not found");
+        }
+        return interviewProcess;
+    }
+}
