@@ -23,6 +23,22 @@ export class CreateInterviewUserTable1693150000008 implements MigrationInterface
                     type: "integer"
                 },
                 {
+                    name: "comment",
+                    type: "text",
+                    isNullable: true
+                },
+                {
+                    name: "communication_score",
+                    type: "integer",
+                    isNullable: true
+                },
+                {
+                    name: "status",
+                    type: "varchar",
+                    length: "50",
+                    default: "'pending'"
+                },
+                {
                     name: "created_at",
                     type: "timestamp",
                     default: "CURRENT_TIMESTAMP"

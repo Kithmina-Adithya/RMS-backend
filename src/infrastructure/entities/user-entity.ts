@@ -4,7 +4,6 @@ import { ActivityLogEntity } from "./activity-log-entity";
 import { JobProfileEntity } from "./job-profile-entity";
 import { FeatureEntity } from "./feature-entity";
 import { DepartmentEntity } from "./department-entity";
-import { UserFeedbackEntity } from "./user-feedback-entity";
 import { SelectorEntity } from "./selectors-entity";
 import { InterviewUserEntity } from "./interview-user-entity";
 import { ApplicationEntity } from "./application-entity";
@@ -56,7 +55,7 @@ export class UserEntity {
   @JoinTable({
       name: 'feature_user',
       joinColumn: {
-          name: 'user_id',
+          name: 'userId',
           referencedColumnName: 'id'
       },
       inverseJoinColumn: {
@@ -77,7 +76,4 @@ export class UserEntity {
 
   @OneToMany(() => SelectorEntity, selector => selector.user)
   selectors!: SelectorEntity[];
-
-  @OneToMany(() => UserFeedbackEntity, userFeedback => userFeedback.user)
-  userFeedbacks!: UserFeedbackEntity[];
 }

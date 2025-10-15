@@ -26,7 +26,26 @@ export interface Vacancy {
   selector_details?: SelectorDetail[];
 }
 
+export interface VacancyCandidatePage {
+  vacancy_id: number;
+  job_profile_id: number;
+  job_profile_title: string;
+  department_name: string;
+  carder_amount: number;
+  count: number;
+  status?: string;
+  application_count?: number;
+  selector_details?: SelectorDetail[];
+  interviewers?: InterviewerDetail[];
+  vacancy_completion?: number; // count - amount recruited / count * 100
+}
+
 export interface SelectorDetail {
+  id: number;
+  name: string;
+}
+
+export interface InterviewerDetail {
   id: number;
   name: string;
 }

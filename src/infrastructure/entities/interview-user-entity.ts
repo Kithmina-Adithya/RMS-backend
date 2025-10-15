@@ -13,6 +13,15 @@ export class InterviewUserEntity {
   @Column({ type: "integer" })
   interview_id!: number;
 
+  @Column({ type: "text", nullable: true })
+  comment?: string;
+
+  @Column({ type: "integer", nullable: true })
+  communication_score?: number;
+
+  @Column({ type: 'varchar', length: 50, default: 'pending' })
+  status!: string;
+
   @CreateDateColumn()
   created_at!: Date;
 

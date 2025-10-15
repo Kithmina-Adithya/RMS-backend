@@ -213,58 +213,7 @@ ALTER TABLE "selectors"
 ADD CONSTRAINT "UQ_selectors" UNIQUE ("userId", "vacancy_id");
 
 
--- Create table
-CREATE TABLE "feedback" (
-    "feedback_id" SERIAL PRIMARY KEY,
-    "application_id" INTEGER NOT NULL,
-    "interview_id" INTEGER NOT NULL,
-    "status" VARCHAR(50) DEFAULT 'Pending',
-    "created_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    "updated_at" TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
 
 -- Add trigger-like functionality for updated_at (if using PostgreSQL you’ll need a trigger, 
 -- but TypeORM handles onUpdate automatically in migrations; here we simulate with column definition)
-
--- Foreign key: application_id → application.application_id
-ALTER TABLE "feedback"
-ADD CONSTRAINT "FK_feedback_application"
-FOREIGN KEY ("application_id") REFERENCES "application"("application_id")
-ON DELETE CASCADE ON UPDATE CASCADE;
-
--- Foreign key: interview_id → interview.interview_id
-ALTER TABLE "feedback"
-ADD CONSTRAINT "FK_feedback_interview"
-FOREIGN KEY ("interview_id") REFERENCES "interview"("interview_id")
-ON DELETE CASCADE ON UPDATE CASCADE;
-
-
--- Create table
-CREATE TABLE "user_feedback" (
-    "id" SERIAL PRIMARY KEY,
-    "userId" INTEGER NOT NULL,
-    "feedback_id" INTEGER NOT NULL,
-    "general_score" DECIMAL(5,2),
-    "comm_score" DECIMAL(5,2),
-    "comment" TEXT,
-    "created_at" TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    "updated_at" TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
-);
-
--- Foreign key: userId → users.userId
-ALTER TABLE "user_feedback"
-ADD CONSTRAINT "FK_user_feedback_user"
-FOREIGN KEY ("userId") REFERENCES "users"("userId")
-ON DELETE CASCADE ON UPDATE CASCADE;
-
--- Foreign key: feedback_id → feedback.feedback_id
-ALTER TABLE "user_feedback"
-ADD CONSTRAINT "FK_user_feedback_feedback"
-FOREIGN KEY ("feedback_id") REFERENCES "feedback"("feedback_id")
-ON DELETE CASCADE ON UPDATE CASCADE;
-
--- Unique constraint to prevent duplicate entries
-ALTER TABLE "user_feedback"
-ADD CONSTRAINT "UQ_user_feedback" UNIQUE ("userId", "feedback_id");
-
 

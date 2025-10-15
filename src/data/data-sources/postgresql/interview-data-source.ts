@@ -3,7 +3,6 @@ import { InterviewCancellationInfo } from "../../../domain/models/interview";
 import { AppDataSource } from "../../../infrastructure/connection/datasource";
 import { ApplicationEntity } from "../../../infrastructure/entities/application-entity";
 import { InterviewEntity } from "../../../infrastructure/entities/interview-entity";
-import { InterviewStatusEntity } from "../../../infrastructure/entities/interview-status-entity";
 import { InterviewUserEntity } from "../../../infrastructure/entities/interview-user-entity";
 import { In, Repository } from "typeorm";
 
@@ -28,9 +27,8 @@ export class InterviewRepositoryImpl implements InterviewDataSource {
 
     const interviews = await this.interviewRepository
         .createQueryBuilder('interview')
-        .leftJoinAndSelect('interview.interviewStatuses', 'status')
         .where('interview.interview_process_id IN (:...ids)', { ids: interviewProcessIds })
-        .andWhere('status.status = :status', { status: 'Scheduled' })
+        .andWhere('interview.status = :status', { status: 'Scheduled' })
         .getMany();
 
         return interviews;
@@ -42,24 +40,15 @@ export class InterviewRepositoryImpl implements InterviewDataSource {
         // Get interview details with status
         const interview = await this.interviewRepository.findOne({
             where: { interview_id: interviewId },
-            relations: ['interviewStatuses', 'interviewStatuses.application']
+            relations: ['application', 'application.candidate']
         });
 
         if (!interview) return null;
 
-        // Get candidate information from application
-        const scheduledStatus = interview.interviewStatuses.find(
-            status => status.status === 'Scheduled'
-        );
+        // Check if interview is scheduled
+        if (interview.status !== 'Scheduled') return null;
 
-        if (!scheduledStatus) return null;
-
-        const application = await this.applicationRepository.findOne({
-            where: { application_id: scheduledStatus.application_id },
-            relations: ['candidate']
-        });
-
-        if (!application || !application.candidate) return null;
+        if (!interview.application || !interview.application.candidate) return null;
 
         // Get interviewer information
         const interviewUsers = await this.interviewUserRepository.find({
@@ -77,8 +66,8 @@ export class InterviewRepositoryImpl implements InterviewDataSource {
 
         return {
             interview_id: interviewId,
-            candidate_email: application.candidate.email,
-            candidate_name: application.candidate.name,
+            candidate_email: interview.application.candidate.email,
+            candidate_name: interview.application.candidate.name,
             interviewer_emails: interviewerEmails,
             interviewer_names: interviewerNames,
             interview_date: interview.date,
@@ -91,16 +80,16 @@ export class InterviewRepositoryImpl implements InterviewDataSource {
         interviewIds: number[]
     ): Promise<InterviewCancellationInfo[]> {
         if (!interviewIds || interviewIds.length === 0) {
-        return [];
+            return [];
         }
 
         const cancellationInfos: InterviewCancellationInfo[] = [];
 
         for (const interviewId of interviewIds) {
-        const info = await this.getInterviewCancellationInfo(interviewId);
-        if (info) {
-            cancellationInfos.push(info);
-        }
+            const info = await this.getInterviewCancellationInfo(interviewId);
+            if (info) {
+                cancellationInfos.push(info);
+            }
         }
 
         return cancellationInfos;
@@ -112,10 +101,10 @@ export class InterviewRepositoryImpl implements InterviewDataSource {
         await queryRunner.startTransaction();
 
         try {
-            // Update all interview statuses for this interview
+            // Update interview status
             await queryRunner.manager
                 .createQueryBuilder()
-                .update(InterviewStatusEntity)
+                .update(InterviewEntity)
                 .set({ status: 'Canceled' })
                 .where('interview_id = :id', { id: interviewId })
                 .andWhere('status = :status', { status: 'Scheduled' })
@@ -139,10 +128,10 @@ export class InterviewRepositoryImpl implements InterviewDataSource {
         await queryRunner.startTransaction();
 
         try {
-            // Update all interview statuses for these interviews
+            // Update interview statuses
             await queryRunner.manager
                 .createQueryBuilder()
-                .update(InterviewStatusEntity)
+                .update(InterviewEntity)
                 .set({ status: 'Canceled' })
                 .where('interview_id IN (:...ids)', { ids: interviewIds })
                 .andWhere('status = :status', { status: 'Scheduled' })
@@ -150,7 +139,7 @@ export class InterviewRepositoryImpl implements InterviewDataSource {
 
             await queryRunner.commitTransaction();
         } catch (error) {
-        await queryRunner.rollbackTransaction();
+            await queryRunner.rollbackTransaction();
             throw error;
         } finally {
             await queryRunner.release();

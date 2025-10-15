@@ -43,4 +43,9 @@ export class ActivityLogService {
     async logVacancyAction(performedByUserId: number, vacancyId: number, action: ActivityLogAction, details: string): Promise<void> {
         await this.logActivity(performedByUserId, action, `for Vacancy ID: ${vacancyId} ${details}`);
     }
+
+    // Log Candidate specific actions
+    async logCandidateAction(performedByUserId: number, candidateId: number, action: ActivityLogAction, details: string): Promise<void> {
+        await this.logActivity(performedByUserId, action, `for Candidate ID: ${candidateId} ${details}`);
+    }
 }
