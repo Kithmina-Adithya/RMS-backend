@@ -1,7 +1,7 @@
 import { MigrationInterface, QueryRunner, Table, TableForeignKey, Index } from 'typeorm';
 
-export class CreateActivityLogsTable1692500000000 implements MigrationInterface {
-    name = 'CreateActivityLogsTable1692500000000';
+export class CreateActivityLogsTable1692645000000 implements MigrationInterface {
+    name = 'CreateActivityLogsTable1692645000000';
 
     public async up(queryRunner: QueryRunner): Promise<void> {
         await queryRunner.createTable(
@@ -42,7 +42,7 @@ export class CreateActivityLogsTable1692500000000 implements MigrationInterface 
             'activitylogs',
             new TableForeignKey({
                 columnNames: ['userId'],
-                referencedColumnNames: ['userId'],
+                referencedColumnNames: ['id'],
                 referencedTableName: 'users',
                 onDelete: 'CASCADE',
                 onUpdate: 'CASCADE',

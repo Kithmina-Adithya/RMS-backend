@@ -15,7 +15,11 @@
     "start": "node build/main.js",
     "build": "tsc",
     "typeorm": "typeorm-ts-node-commonjs",
-    "migration:run": "npx typeorm-ts-node-commonjs migration:run -d ./build/infrastructure/connection/datasource.js"
+    "migration:generate": "typeorm-ts-node-commonjs migration:generate -d src/infrastructure/connection/datasource.ts",
+    "migration:create": "typeorm-ts-node-commonjs migration:create",
+    "migration:run": "typeorm-ts-node-commonjs migration:run -d src/infrastructure/connection/datasource.ts",
+    "migration:revert": "typeorm-ts-node-commonjs migration:revert -d src/infrastructure/connection/datasource.ts",
+    "migration:show": "typeorm-ts-node-commonjs migration:show -d src/infrastructure/connection/datasource.ts"
   },
   "dependencies": {
     "@types/form-data": "^2.2.1",

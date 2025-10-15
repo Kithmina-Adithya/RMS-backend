@@ -32,7 +32,7 @@ export class CreateSelectorsTable1693150000009 implements MigrationInterface {
 
         await queryRunner.createForeignKey("selectors", new TableForeignKey({
             columnNames: ["userId"],
-            referencedColumnNames: ["userId"],
+            referencedColumnNames: ["id"],
             referencedTableName: "users",
             onDelete: "CASCADE",
             onUpdate: "CASCADE",

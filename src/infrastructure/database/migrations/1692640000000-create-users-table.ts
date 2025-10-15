@@ -1,8 +1,8 @@
 import { MigrationInterface, QueryRunner, Table, TableForeignKey } from "typeorm";
 import * as bcrypt from 'bcrypt';
 
-export class CreateUsersTable1692300000000 implements MigrationInterface {
-    name = 'CreateUsersTable1692300000000'
+export class CreateUsersTable1692640000000 implements MigrationInterface {
+    name = 'CreateUsersTable1692640000000'
 
     public async up(queryRunner: QueryRunner): Promise<void> {
         await queryRunner.createTable(
@@ -10,7 +10,7 @@ export class CreateUsersTable1692300000000 implements MigrationInterface {
                 name: "users",
                 columns: [
                     {
-                        name: "userId",
+                        name: "id",
                         type: "integer",
                         isPrimary: true,
                         isGenerated: true,
@@ -114,7 +114,7 @@ export class CreateUsersTable1692300000000 implements MigrationInterface {
                 NULL,
                 true,
                 1,
-                1
+                NULL
             )
         `);
     }

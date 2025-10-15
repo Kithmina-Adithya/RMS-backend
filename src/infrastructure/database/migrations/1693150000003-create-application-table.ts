@@ -126,7 +126,7 @@ export class CreateApplicationTable1693150000003 implements MigrationInterface {
 
         await queryRunner.createForeignKey("application", new TableForeignKey({
             columnNames: ["selector_id"],
-            referencedColumnNames: ["userId"],
+            referencedColumnNames: ["id"],
             referencedTableName: "users",
             onDelete: "SET NULL",
             onUpdate: "CASCADE",

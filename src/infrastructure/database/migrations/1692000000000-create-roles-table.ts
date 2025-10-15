@@ -42,7 +42,7 @@ export class CreateRolesTable1692000000000 implements MigrationInterface {
             true
         );
 
-        // // Insert default roles
+        // Insert default roles
         await queryRunner.query(`
             INSERT INTO roles (role_name, is_active) VALUES 
             ('Admin', true),

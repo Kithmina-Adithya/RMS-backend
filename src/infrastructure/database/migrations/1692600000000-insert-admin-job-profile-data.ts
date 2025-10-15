@@ -25,8 +25,6 @@ export class InsertAdminJobProfileData1692600000000 implements MigrationInterfac
                 values,
                 knowledge,
                 experience,
-                approved_by,
-                is_approved,
                 created_at,
                 updated_at
             ) VALUES (
@@ -36,8 +34,6 @@ export class InsertAdminJobProfileData1692600000000 implements MigrationInterfac
                 'Integrity, Accountability, Continuous Learning, Problem-Solving, Attention to Detail, Team Collaboration, Security-First Mindset, Customer Service Orientation',
                 'IT Infrastructure, Database Systems (PostgreSQL, MySQL), Operating Systems (Linux, Windows), Virtualization Technologies, Cloud Platforms, Security Protocols, Network Protocols, System Monitoring Tools, Backup Solutions, Compliance Standards (ISO 27001, SOC 2)',
                 '5+ years in system administration, 3+ years with cloud platforms, Experience with enterprise-level infrastructure, Database administration experience, Security incident response experience, Project management experience preferred',
-                NULL,
-                true,
                 CURRENT_TIMESTAMP,
                 CURRENT_TIMESTAMP
             )
