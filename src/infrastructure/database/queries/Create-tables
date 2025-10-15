@@ -217,3 +217,37 @@ ADD CONSTRAINT "UQ_selectors" UNIQUE ("userId", "vacancy_id");
 -- Add trigger-like functionality for updated_at (if using PostgreSQL you’ll need a trigger, 
 -- but TypeORM handles onUpdate automatically in migrations; here we simulate with column definition)
 
+-- Step 1: Add missing columns
+ALTER TABLE interview
+ADD COLUMN application_id INTEGER;
+ 
+ALTER TABLE interview
+ADD COLUMN vacancy_id INTEGER;
+ 
+ALTER TABLE interview
+ADD COLUMN status VARCHAR(50) NOT NULL DEFAULT 'Scheduled';
+ 
+-- Step 2: Add the foreign key constraints
+ALTER TABLE interview
+ADD CONSTRAINT fk_interview_application
+FOREIGN KEY (application_id)
+REFERENCES application(application_id)
+ON UPDATE CASCADE
+ON DELETE CASCADE;
+ 
+ALTER TABLE interview
+ADD CONSTRAINT fk_interview_vacancy
+FOREIGN KEY (vacancy_id)
+REFERENCES vacancy(vacancy_id)
+ON UPDATE CASCADE
+ON DELETE CASCADE;
+ 
+-- Step 1: Add missing columns
+ALTER TABLE interview_user
+ADD COLUMN communication_score INTEGER;
+ 
+ALTER TABLE interview_user
+ADD COLUMN status VARCHAR(50) DEFAULT 'pending';
+ 
+ALTER TABLE interview_user
+ADD COLUMN comment TEXT;
