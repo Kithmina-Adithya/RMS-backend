@@ -1,4 +1,4 @@
-import { JobProfile, JobProfileResponse, CreateJobProfileRequest, JobProfileCardViewResponse, JobProfileReporting } from "../../domain/models/job-profile";
+import { JobProfile, JobProfileResponse, CreateJobProfileRequest, JobProfileCardViewResponse, JobProfileReporting, JobProfileWithVacancyDetails } from "../../domain/models/job-profile";
 
 export interface JobProfileDataSource {
     findAll(): Promise<JobProfileResponse[]>;
@@ -11,4 +11,6 @@ export interface JobProfileDataSource {
 
     getReportingJobRole(jobProfileId: number): Promise<JobProfileReporting | null>;
     getNonVacancyJobProfiles(): Promise<JobProfileResponse[]>;
+
+    findVacancyDetails(job_profile_id: number): Promise<JobProfileWithVacancyDetails | null>;
 }
