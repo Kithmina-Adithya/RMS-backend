@@ -15,6 +15,8 @@ import { ActivityLogDataSourceImpl } from "../../data/data-sources/postgresql/ac
 import { ActivityLogEntity } from "../../infrastructure/entities/activity-log-entity";
 import { jobProfilePDF, candidateCVs } from "../../infrastructure/services/multer_PDF";
 import { CleanupService, CVExtractionService } from "../../domain/use-cases/AI_use_case/extract_cv_pdf";
+import successCodes from "../../config/success.codes";
+import { InterviewProcessEntity } from "../../infrastructure/entities/interview-process-entity";
 
 export default function CandidateRouter() {
     const CandidateRouter = express.Router();
@@ -25,7 +27,8 @@ export default function CandidateRouter() {
     const activityLogService = new ActivityLogService(activityLogRepositoryImpl);
 
     const candidateRepository = AppDataSource.getRepository(CandidateEntity);
-    const CandidateDataSource = new CandidateDataSourceImpl(candidateRepository);
+    const interviewProcessRepository = AppDataSource.getRepository(InterviewProcessEntity);
+    const CandidateDataSource = new CandidateDataSourceImpl(candidateRepository, interviewProcessRepository);
 
     const createCandidateUseCase = new CreateCandidate(CandidateDataSource, activityLogService);
 
@@ -49,6 +52,24 @@ export default function CandidateRouter() {
             }
     });
 
+    // Get the interview process details for a vacancy
+    CandidateRouter.get('/interview-process/:vacancy_id', async (req: Request, res: Response) => {
+        const vacancy_id = parseInt(req.params.vacancy_id);
+        try {
+            const interviewProcess = await CandidateDataSource.getInterviewProcess(vacancy_id);
+            res.status(SuccessHttpStatusCode.OK).json({
+                success: true,
+                data: interviewProcess,
+            });
+        } catch (error) {
+            console.error('Error fetching interview process:', error);
+            res.status(ErrorHttpStatusCode.INTERNAL_SERVER_ERROR).json({
+                success: false,
+                message: successCodes.FAILD_TO_RETRIVE_DATA,
+                error: error instanceof Error ? error.message : "Unknown error"
+            });
+        }
+    });
 
     return CandidateRouter;
 }

@@ -21,6 +21,7 @@ import { PostgreSQLUserDataSource } from "../../data/data-sources/postgresql/use
 import { UserEntity } from "../../infrastructure/entities/user-entity";
 import { ApplicationRepositoryImpl } from "../../data/data-sources/postgresql/application-data-source";
 import { JobProfileRepositoryImpl } from "../../data/data-sources/postgresql/job-profile-data-source";
+import { InterviewProcessEntity } from "../../infrastructure/entities/interview-process-entity";
 
 export default function ApplicationRouter() {
     const applicationRouter = express.Router();
@@ -31,7 +32,8 @@ export default function ApplicationRouter() {
     const activityLogService = new ActivityLogService(activityLogRepositoryImpl);
 
     const candidateRepository = AppDataSource.getRepository(CandidateEntity);
-    const CandidateDataSource = new CandidateDataSourceImpl(candidateRepository);
+    const interviewProcessRepository = AppDataSource.getRepository(InterviewProcessEntity);
+    const CandidateDataSource = new CandidateDataSourceImpl(candidateRepository, interviewProcessRepository);
 
     // User injection
     const userRepository = AppDataSource.getRepository(UserEntity);
@@ -69,6 +71,7 @@ export default function ApplicationRouter() {
             }
 
             const applicationData = await createApplicationUseCase.execute(req.body, uploadedFiles);
+
             console.log('Application Data:', applicationData);
             // Clean up uploaded files after successful extraction
             cleanupFiles.cleanupFiles(uploadedFiles);

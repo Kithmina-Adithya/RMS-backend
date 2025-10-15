@@ -116,6 +116,8 @@ export class ApplicationRepositoryImpl implements ApplicationDataSource {
             throw new Error("Failed to retrieve the created application");
         }
 
+        // add sample data to the application data
+
         return {
             application_id: applicationRecord.application_id,
             candidate_id: applicationRecord.candidate_id,
