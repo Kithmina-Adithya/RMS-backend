@@ -6,4 +6,7 @@ export interface ApplicationDataSource {
     countApplicationsBySelector(selectorId: number): Promise<number>;
     assignApplicationToSelector(applicationId: number, selectorId: number): Promise<boolean>;
     countBySelector(selectorId: number): Promise<number>;
+
+    // Get shortlisting count
+    getShortlistCountsForVacancies(job_profile_id: number): Promise<number>;
 }

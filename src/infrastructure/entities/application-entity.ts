@@ -2,9 +2,9 @@ import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateCol
 import { CandidateEntity } from "./candidates-entity";
 import { JobProfileEntity } from "./job-profile-entity";
 import { UserEntity } from "./user-entity";
-import { InterviewStatusEntity } from "./interview-status-entity";
 import { ApplicationInterviewEntity } from "./application-interview-entity";
-import { FeedbackEntity } from "./feedback-entity";
+import { VacancyEntity } from "./vacancy-entity";
+import { InterviewEntity } from "./interview-entity";
 
 @Entity("application")
 export class ApplicationEntity {
@@ -39,6 +39,9 @@ export class ApplicationEntity {
   job_profile_id!: number;
 
   @Column({ type: "integer", nullable: true })
+  vacancy_id!: number;
+
+  @Column({ type: "integer", nullable: true })
   selector_id?: number;
 
   @Column({ type: "varchar", length: 50, default: "Pending" })
@@ -62,12 +65,13 @@ export class ApplicationEntity {
   @JoinColumn({ name: "selector_id" })
   selector?: UserEntity;
 
-  @OneToMany(() => InterviewStatusEntity, interviewStatus => interviewStatus.application)
-  interviewStatuses!: InterviewStatusEntity[];
+  @ManyToOne(() => VacancyEntity, vacancy => vacancy.applications)
+  @JoinColumn({ name: "vacancy_id" })
+  vacancy!: VacancyEntity;
 
   @OneToMany(() => ApplicationInterviewEntity, applicationInterview => applicationInterview.application)
   applicationInterviews!: ApplicationInterviewEntity[];
-
-  @OneToMany(() => FeedbackEntity, feedback => feedback.application)
-  feedbacks!: FeedbackEntity[];
+  
+  @OneToMany(() => InterviewEntity, interview => interview.application)
+  interviews!: InterviewEntity[];
 }

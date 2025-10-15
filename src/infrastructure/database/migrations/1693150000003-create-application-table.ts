@@ -68,6 +68,11 @@ export class CreateApplicationTable1693150000003 implements MigrationInterface {
                     type: "integer"
                 },
                 {
+                    name: "vacancy_id",
+                    type: "integer",
+                    isNullable: true
+                },
+                {
                     name: "selector_id",
                     type: "integer",
                     isNullable: true
@@ -111,6 +116,15 @@ export class CreateApplicationTable1693150000003 implements MigrationInterface {
         }));
 
         await queryRunner.createForeignKey("application", new TableForeignKey({
+            columnNames: ["vacancy_id"],
+            referencedColumnNames: ["vacancy_id"],
+            referencedTableName: "vacancy",
+            onDelete: "RESTRICT",
+            onUpdate: "CASCADE",
+            name: "FK_application_vacancy"
+        }));
+
+        await queryRunner.createForeignKey("application", new TableForeignKey({
             columnNames: ["selector_id"],
             referencedColumnNames: ["id"],
             referencedTableName: "users",
@@ -122,6 +136,7 @@ export class CreateApplicationTable1693150000003 implements MigrationInterface {
 
     public async down(queryRunner: QueryRunner): Promise<void> {
         await queryRunner.dropForeignKey("application", "FK_application_selector");
+        await queryRunner.dropForeignKey("application", "FK_application_vacancy");
         await queryRunner.dropForeignKey("application", "FK_application_job_profile");
         await queryRunner.dropForeignKey("application", "FK_application_candidate");
         await queryRunner.dropTable("application");

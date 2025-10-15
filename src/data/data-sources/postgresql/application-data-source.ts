@@ -42,4 +42,14 @@ export class ApplicationRepositoryImpl implements ApplicationDataSource {
     async countBySelector(selectorId: number): Promise<number> {
         return this.applicationRepository.count({ where: { selector_id: selectorId } });
     }
+
+    async getShortlistCountsForVacancies(job_profile_id: number): Promise<number> {
+        const count = await this.applicationRepository
+            .createQueryBuilder("application")
+            .where("application.job_profile_id = :jobProfileId", { jobProfileId: job_profile_id })
+            .andWhere("application.status = :status", { status: "Pending" })
+            .getCount();
+
+        return count;
+    }
 }

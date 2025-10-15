@@ -1,9 +1,9 @@
 import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, ManyToOne, OneToMany, JoinColumn } from "typeorm";
 import { InterviewProcessEntity } from "./interview-process-entity";
-import { InterviewStatusEntity } from "./interview-status-entity";
 import { ApplicationInterviewEntity } from "./application-interview-entity";
 import { InterviewUserEntity } from "./interview-user-entity";
-import { FeedbackEntity } from "./feedback-entity";
+import { VacancyEntity } from "./vacancy-entity";
+import { ApplicationEntity } from "./application-entity";
 
 @Entity("interview")
 export class InterviewEntity {
@@ -12,6 +12,12 @@ export class InterviewEntity {
 
   @Column({ type: "integer" })
   interview_process_id!: number;
+
+  @Column({ type: "integer" })
+  vacancy_id!: number;
+
+  @Column({ type: "integer" })
+  application_id!: number;
 
   @Column({ type: "date" })
   date!: Date;
@@ -25,6 +31,9 @@ export class InterviewEntity {
   @Column({ type: "text", nullable: true })
   details?: string;
 
+  @Column({ type: "varchar", length: 50, default: "Scheduled" })
+  status!: string;
+
   @CreateDateColumn()
   created_at!: Date;
 
@@ -35,15 +44,17 @@ export class InterviewEntity {
   @JoinColumn({ name: "interview_process_id" })
   interviewProcess!: InterviewProcessEntity;
 
-  @OneToMany(() => InterviewStatusEntity, interviewStatus => interviewStatus.interview)
-  interviewStatuses!: InterviewStatusEntity[];
+  @ManyToOne(() => VacancyEntity, vacancy => vacancy.interviews)
+  @JoinColumn({ name: "vacancy_id" })
+  vacancy!: VacancyEntity;
+
+  @ManyToOne(() => ApplicationEntity, application => application.interviews)
+  @JoinColumn({ name: "application_id" })
+  application!: ApplicationEntity;
 
   @OneToMany(() => ApplicationInterviewEntity, applicationInterview => applicationInterview.interview)
   applicationInterviews!: ApplicationInterviewEntity[];
 
   @OneToMany(() => InterviewUserEntity, interviewUser => interviewUser.interview)
   interviewUsers!: InterviewUserEntity[];
-
-  @OneToMany(() => FeedbackEntity, feedback => feedback.interview)
-  feedbacks!: FeedbackEntity[];
 }

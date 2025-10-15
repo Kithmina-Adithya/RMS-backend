@@ -2,6 +2,8 @@ import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateCol
 import { JobProfileEntity } from "./job-profile-entity";
 import { InterviewProcessEntity } from "./interview-process-entity";
 import { SelectorEntity } from "./selectors-entity";
+import { ApplicationEntity } from "./application-entity";
+import { InterviewEntity } from "./interview-entity";
 
 @Entity("vacancy")
 export class VacancyEntity {
@@ -38,4 +40,10 @@ export class VacancyEntity {
 
   @OneToMany(() => SelectorEntity, selector => selector.vacancy)
   selectors!: SelectorEntity[];
+
+  @OneToMany(() => ApplicationEntity, application => application.vacancy)
+  applications!: ApplicationEntity[];
+
+  @OneToMany(() => InterviewEntity, interview => interview.vacancy)
+  interviews!: InterviewEntity[];
 }

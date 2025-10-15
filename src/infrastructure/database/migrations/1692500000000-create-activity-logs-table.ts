@@ -53,7 +53,7 @@ export class CreateActivityLogsTable1692645000000 implements MigrationInterface 
 
     public async down(queryRunner: QueryRunner): Promise<void> {
         await queryRunner.dropForeignKey('activitylogs', 'FK_activity_logs_user');
-        await queryRunner.dropIndex('activitylogs', 'IDX_ACTIVITY_LOGS_USER_ID');
+        await queryRunner.dropIndex('activitylogs', 'IDX_ACTIVITY_LOGS_USERID');
         await queryRunner.dropIndex('activitylogs', 'IDX_ACTIVITY_LOGS_ACTION');
         await queryRunner.dropTable('activitylogs');
     }

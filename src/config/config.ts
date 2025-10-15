@@ -10,4 +10,5 @@ export default {
   PORT: process.env.PORT || 4001,
   LOG_LEVEL: process.env.LOG_LEVEL,
   MONGO_DB_URL: process.env.MONGO_DB_URL,
+  AI_BASE_URL: process.env.AI_BASE_URL,
 };

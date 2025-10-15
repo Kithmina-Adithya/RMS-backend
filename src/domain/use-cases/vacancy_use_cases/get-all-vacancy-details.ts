@@ -1,4 +1,4 @@
-import { VacancyCard, Vacancy } from "../../models/vacancy";
+import { VacancyCard, Vacancy, VacancyCandidatePage} from "../../models/vacancy";
 import { VacancyDataSource } from "../../../data/interfaces/vacancy-datasource";
 import { UserRepositoryImpl } from "../../repositories/user-repository";
 import { SelectorInfo } from "../../models/selector";
@@ -102,5 +102,14 @@ export class GetApplicationIdsByVacancyIdUseCase {
     
 
     return applicationIds;
+  }
+}
+
+export class GetActiveVacanciesUseCase {
+  constructor(private vacancyRepository: VacancyDataSource) {}
+
+  async execute(): Promise<VacancyCandidatePage[]> {
+    const activeVacancies = await this.vacancyRepository.getActiveVacancies();
+    return activeVacancies;
   }
 }

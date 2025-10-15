@@ -35,4 +35,14 @@ const jobProfilePDF = multer({
     }
 });
 
-export { jobProfilePDF };
+// Multer configuration for multiple CV uploads
+const candidateCVs = multer({
+    storage: storage,
+    fileFilter: fileFilter,
+    limits: {
+        fileSize: 10 * 1024 * 1024, // 10MB per file
+        files: 20 // Max 20 files
+    }
+});
+
+export { jobProfilePDF, candidateCVs };

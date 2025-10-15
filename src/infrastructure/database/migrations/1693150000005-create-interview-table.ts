@@ -19,6 +19,14 @@ export class CreateInterviewTable1693150000005 implements MigrationInterface {
                     type: "integer"
                 },
                 {
+                    name: "vacancy_id",
+                    type: "integer"
+                },
+                {
+                    name: "application_id",
+                    type: "integer"
+                },
+                {
                     name: "date",
                     type: "date"
                 },
@@ -36,6 +44,12 @@ export class CreateInterviewTable1693150000005 implements MigrationInterface {
                     name: "details",
                     type: "text",
                     isNullable: true
+                },
+                {
+                    name: "status",
+                    type: "varchar",
+                    length: "50",
+                    default: "'Scheduled'"
                 },
                 {
                     name: "created_at",
@@ -59,9 +73,29 @@ export class CreateInterviewTable1693150000005 implements MigrationInterface {
             onUpdate: "CASCADE",
             name: "FK_interview_interview_process"
         }));
+
+        await queryRunner.createForeignKey("interview", new TableForeignKey({
+            columnNames: ["vacancy_id"],
+            referencedColumnNames: ["vacancy_id"],
+            referencedTableName: "vacancy",
+            onDelete: "CASCADE",
+            onUpdate: "CASCADE",
+            name: "FK_interview_vacancy"
+        }));
+
+        await queryRunner.createForeignKey("interview", new TableForeignKey({
+            columnNames: ["application_id"],
+            referencedColumnNames: ["application_id"],
+            referencedTableName: "application",
+            onDelete: "CASCADE",
+            onUpdate: "CASCADE",
+            name: "FK_interview_application"
+        }));
     }
 
     public async down(queryRunner: QueryRunner): Promise<void> {
+        await queryRunner.dropForeignKey("interview", "FK_interview_application");
+        await queryRunner.dropForeignKey("interview", "FK_interview_vacancy");
         await queryRunner.dropForeignKey("interview", "FK_interview_interview_process");
         await queryRunner.dropTable("interview");
     }
