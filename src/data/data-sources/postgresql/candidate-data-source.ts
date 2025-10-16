@@ -186,11 +186,15 @@ export class CandidateDataSourceImpl implements CandidateDataSource{
             application.value_score,
             application.experience_score,
             application.certification_score
-        ].filter(score => score !== null && score !== undefined) as number[];
+        ]
+            .filter(score => score !== null && score !== undefined)
+            .map(score => parseFloat(score as string)) as number[];
+
+        console.log("scores array:", scores);
 
         let ai_score = scores.length > 0 
-            ? Math.round((scores.reduce((sum, score) => sum + score, 0) / scores.length) * 100) / 100
-            : undefined;
+            ? Math.round((scores.reduce((sum, score) => sum + score, 0) / scores.length))
+            : 0;
 
         return {
             application_id: application.application_id,
