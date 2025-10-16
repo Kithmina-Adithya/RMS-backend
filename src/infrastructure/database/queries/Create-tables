@@ -251,3 +251,68 @@ ADD COLUMN status VARCHAR(50) DEFAULT 'pending';
  
 ALTER TABLE interview_user
 ADD COLUMN comment TEXT;
+
+ALTER TABLE application
+ADD COLUMN vacancy_id INTEGER NULL;
+
+ALTER TABLE application
+ADD CONSTRAINT FK_application_vacancy
+FOREIGN KEY (vacancy_id)
+REFERENCES vacancy(vacancy_id)
+ON DELETE RESTRICT
+ON UPDATE CASCADE;
+
+// add approval tables
+CREATE TABLE hr_approval (
+    approval_id INTEGER PRIMARY KEY,
+    approver_id INTEGER NOT NULL,
+    status VARCHAR(50) DEFAULT 'Pending',
+    comments TEXT NULL,
+    approved_at TIMESTAMP NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT FK_hr_approval_user 
+        FOREIGN KEY (approver_id) 
+        REFERENCES users(id) 
+        ON DELETE CASCADE 
+        ON UPDATE CASCADE
+);
+
+CREATE TABLE department_head_approval (
+    approval_id INTEGER PRIMARY KEY,
+    approver_id INTEGER NOT NULL,
+    status VARCHAR(50) DEFAULT 'Pending',
+    comments TEXT NULL,
+    approved_at TIMESTAMP NULL,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT FK_department_head_approval_user 
+        FOREIGN KEY (approver_id) 
+        REFERENCES users(id) 
+        ON DELETE CASCADE 
+        ON UPDATE CASCADE
+);
+
+-- Add department_head_approval_id column
+ALTER TABLE application 
+ADD COLUMN department_head_approval_id INTEGER NULL;
+
+-- Add hr_approval_id column
+ALTER TABLE application 
+ADD COLUMN hr_approval_id INTEGER NULL;
+
+-- Add foreign key constraint for department_head_approval_id
+ALTER TABLE application 
+ADD CONSTRAINT FK_application_department_head_approval 
+FOREIGN KEY (department_head_approval_id) 
+REFERENCES department_head_approval(approval_id) 
+ON DELETE SET NULL 
+ON UPDATE CASCADE;
+
+-- Add foreign key constraint for hr_approval_id
+ALTER TABLE application 
+ADD CONSTRAINT FK_application_hr_approval 
+FOREIGN KEY (hr_approval_id) 
+REFERENCES hr_approval(approval_id) 
+ON DELETE SET NULL 
+ON UPDATE CASCADE;
