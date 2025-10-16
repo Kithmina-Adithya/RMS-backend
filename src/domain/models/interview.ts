@@ -8,3 +8,10 @@ export interface InterviewCancellationInfo {
   time_slot: string;
   meeting_URL?: string;
 }
+
+export interface Interview_User {
+  interview_id: number;
+  interview_user_id: number;
+  interview_user_email: string;
+  interview_user_name: string;
+}

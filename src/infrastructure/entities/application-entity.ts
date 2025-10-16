@@ -5,6 +5,8 @@ import { UserEntity } from "./user-entity";
 import { ApplicationInterviewEntity } from "./application-interview-entity";
 import { VacancyEntity } from "./vacancy-entity";
 import { InterviewEntity } from "./interview-entity";
+import { DepartmentHeadApprovalEntity } from "./department-head-approval-entity";
+import { HrApprovalEntity } from "./hr-approval-entity";
 
 @Entity("application")
 export class ApplicationEntity {
@@ -47,6 +49,12 @@ export class ApplicationEntity {
   @Column({ type: "varchar", length: 50, default: "Pending" })
   status!: string;
 
+  @Column({ type: "integer", nullable: true })
+  department_head_approval_id?: number;
+
+  @Column({ type: "integer", nullable: true })
+  hr_approval_id?: number;
+
   @CreateDateColumn()
   created_at!: Date;
 
@@ -74,4 +82,12 @@ export class ApplicationEntity {
   
   @OneToMany(() => InterviewEntity, interview => interview.application)
   interviews!: InterviewEntity[];
+
+  @ManyToOne(() => DepartmentHeadApprovalEntity, approval => approval.applications)
+  @JoinColumn({ name: "department_head_approval_id" })
+  departmentHeadApproval?: DepartmentHeadApprovalEntity;
+
+  @ManyToOne(() => HrApprovalEntity, approval => approval.applications)
+  @JoinColumn({ name: "hr_approval_id" })
+  hrApproval?: HrApprovalEntity;
 }

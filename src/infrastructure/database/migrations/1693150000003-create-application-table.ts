@@ -84,6 +84,16 @@ export class CreateApplicationTable1693150000003 implements MigrationInterface {
                     default: "'Pending'"
                 },
                 {
+                    name: "department_head_approval_id",
+                    type: "integer",
+                    isNullable: true
+                },
+                {
+                    name: "hr_approval_id",
+                    type: "integer",
+                    isNullable: true
+                },
+                {
                     name: "created_at",
                     type: "timestamp",
                     default: "CURRENT_TIMESTAMP"
@@ -132,9 +142,29 @@ export class CreateApplicationTable1693150000003 implements MigrationInterface {
             onUpdate: "CASCADE",
             name: "FK_application_selector"
         }));
+
+        await queryRunner.createForeignKey("application", new TableForeignKey({
+            columnNames: ["department_head_approval_id"],
+            referencedColumnNames: ["approval_id"],
+            referencedTableName: "department_head_approval",
+            onDelete: "SET NULL",
+            onUpdate: "CASCADE",
+            name: "FK_application_department_head_approval"
+        }));
+
+        await queryRunner.createForeignKey("application", new TableForeignKey({
+            columnNames: ["hr_approval_id"],
+            referencedColumnNames: ["approval_id"],
+            referencedTableName: "hr_approval",
+            onDelete: "SET NULL",
+            onUpdate: "CASCADE",
+            name: "FK_application_hr_approval"
+        }));
     }
 
     public async down(queryRunner: QueryRunner): Promise<void> {
+        await queryRunner.dropForeignKey("application", "FK_application_hr_approval");
+        await queryRunner.dropForeignKey("application", "FK_application_department_head_approval");
         await queryRunner.dropForeignKey("application", "FK_application_selector");
         await queryRunner.dropForeignKey("application", "FK_application_vacancy");
         await queryRunner.dropForeignKey("application", "FK_application_job_profile");
