@@ -22,6 +22,7 @@ export enum ErrorCodes {
     E23 = "000023", // failed to assign selectors to applications
     E24 = "000024", // error performing manual vacancy status update
     E25 = "000025", // error performing automatic vacancy status update
-    E26 = "000026"  // CVs not provided
+    E26 = "000026",  // CVs not provided
+    E27 = "000027", // Error checking application status
 };
   

@@ -1,6 +1,7 @@
 import exp from "constants";
 import { Candidate, CandidateDetailsResponse, CandidateDetailsResponseDPTUser, CreateCandidateRequest, GetCandidateAll } from "../../models/candidate";
 import { InterviewProcess } from "../../models/interview-process";
+import { ApplicationData } from "../../models/applications";
 
 export interface CandidateRepository {
     create(candidate: CreateCandidateRequest): Promise<Candidate>;
@@ -10,4 +11,5 @@ export interface CandidateRepository {
     getInterviewProcess(vacancy_id: number): Promise<InterviewProcess | null>;
     getAllCandidatesForDepartmentHead(vacancy_id: number): Promise<CandidateDetailsResponse>;
     getAllCandidatesForDepartmentUser(vacancy_id: number, userId: number): Promise<CandidateDetailsResponseDPTUser>;
+    getCandidateDetails(application_id: number): Promise<ApplicationData | null>;
 }

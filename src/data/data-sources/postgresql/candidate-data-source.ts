@@ -3,6 +3,7 @@ import { CandidateDataSource } from "../../interfaces/candidate-datasource";
 import { CandidateEntity } from "../../../infrastructure/entities/candidates-entity";
 import { Approved, Candidate, CandidateDetailsResponse, CandidateDetailsResponseDPTUser, CreateCandidateRequest, GetCandidateAll, Interview_Done, Interview_processing, Pending, Recruited, Rejected, Selected } from "../../../domain/models/candidate";
 import { InterviewProcess } from "../../../domain/models/interview-process";
+import { ApplicationData } from "../../../domain/models/applications";
 
 export class CandidateDataSourceImpl implements CandidateDataSource{
     private candidateRepository: Repository<CandidateEntity>;
@@ -303,6 +304,55 @@ export class CandidateDataSourceImpl implements CandidateDataSource{
             candidate_email: candidate.email,
             candidate_phone_number: candidate.phone_number,
             application_status: application.status
+        };
+    }
+    
+    // Get candidate details by application ID
+    async getCandidateDetails(application_id: number): Promise<ApplicationData | null> {
+        const result = await this.candidateRepository
+            .createQueryBuilder('candidate')
+            .leftJoinAndSelect('candidate.applications', 'application')
+            .leftJoinAndSelect('application.vacancy', 'vacancy')
+            .leftJoinAndSelect('application.selector', 'selector')
+            .leftJoinAndSelect('vacancy.jobProfile', 'job_profile')
+            .where('application.application_id = :application_id', { application_id })
+            .getOne();
+
+        if (!result || !result.applications || result.applications.length === 0) {
+            return null;
+        }
+
+        const application = result.applications[0];
+        
+        return {
+            application_id: application.application_id,
+            job_profile_id: application.vacancy?.jobProfile?.job_profile_id || 0,
+            job_profile_title: application.vacancy?.jobProfile?.job_profile_title || '',
+            vacancy_id: application.vacancy?.vacancy_id,
+            candidate_id: result.candidate_id,
+            name: result.name,
+            email: result.email,
+            phone_number: result.phone_number,
+            selector_id: application.selector?.id,
+            selector_name: application.selector?.name,
+            skills_score: application.skill_score,
+            values_score: application.value_score,
+            knowledge_score: application.knowledge_score,
+            experience_score: application.experience_score,
+            certifications_score: application.certification_score,
+            AI_report_link: application.AI_report_link,
+            CV_PDF_link: application.CV_PDF_link,
+            status: application.status,
+            created_at: application.created_at,
+            updated_at: application.updated_at,
+            job_profile_details: application.vacancy?.jobProfile ? {
+                job_profile_id: application.vacancy.jobProfile.job_profile_id,
+                skills: application.vacancy.jobProfile.skills,
+                values: application.vacancy.jobProfile.values,
+                knowledge: application.vacancy.jobProfile.knowledge,
+                experience: application.vacancy.jobProfile.experience,
+                certifications: application.vacancy.jobProfile.certifications
+            } : undefined
         };
     }
 }

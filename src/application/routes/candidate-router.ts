@@ -21,6 +21,10 @@ import { UserEntity } from "../../infrastructure/entities/user-entity";
 import { GetCandidateAllImpl } from "../../domain/use-cases/candidate_use_case/get-candidate-all";
 import { SelectorRepositoryImpl } from "../../data/data-sources/postgresql/selector-data-source";
 import { InterviewRepositoryImpl } from "../../data/data-sources/postgresql/interview-data-source";
+import { GetCandidateDetailsImpl } from "../../domain/use-cases/candidate_use_case/get-candidate-details";
+import { ApplicationRepositoryImpl } from "../../data/data-sources/postgresql/application-data-source";
+import { ShortlistCandidate } from "../../domain/use-cases/candidate_use_case/shortlist-candidate";
+import { GetCandidateInterviewDetails } from "../../domain/use-cases/candidate_use_case/get-interview-details";
 
 export default function CandidateRouter() {
     const CandidateRouter = express.Router();
@@ -45,8 +49,14 @@ export default function CandidateRouter() {
     // Interview Injection
     const interviewerRepositoryImpl = new InterviewRepositoryImpl();
 
+    // Application injection
+    const applicationRepositoryImpl = new ApplicationRepositoryImpl();
+
     const createCandidateUseCase = new CreateCandidate(CandidateDataSource, activityLogService);
     const getCandidateAllImpl = new GetCandidateAllImpl(CandidateDataSource, userRepositoryImpl, selectorRepositoryImpl, interviewerRepositoryImpl);
+    const getCandidateDetails = new GetCandidateDetailsImpl(CandidateDataSource);
+    const shortlistCandidateUseCase = new ShortlistCandidate(CandidateDataSource, applicationRepositoryImpl);
+    const getCandidateInterviewDetails = new GetCandidateInterviewDetails(applicationRepositoryImpl);
 
     CandidateRouter.post(
         "/",
@@ -88,7 +98,7 @@ export default function CandidateRouter() {
     });
 
     // The main API for getting the candidate details
-    CandidateRouter.get('/all', async (req: Request, res: Response) => {
+    CandidateRouter.post('/all', async (req: Request, res: Response) => {
         try {
             const vacancy_id = parseInt(req.body.vacancy_id);
             const userId = parseInt(req.body.userId);
@@ -99,6 +109,84 @@ export default function CandidateRouter() {
             });
         } catch (error) {
             console.error('Error fetching interview process:', error);
+            res.status(ErrorHttpStatusCode.INTERNAL_SERVER_ERROR).json({
+                success: false,
+                message: successCodes.FAILD_TO_RETRIVE_DATA,
+                error: error instanceof Error ? error.message : "Unknown error"
+            });
+        }
+    });
+
+    CandidateRouter.get('/details/:application_id', async (req: Request, res: Response) => {
+        try {
+            const application_id = parseInt(req.params.application_id);
+            const candidateDetails = await getCandidateDetails.execute(application_id);
+            res.status(SuccessHttpStatusCode.OK).json({
+                success: true,
+                data: candidateDetails,
+            });
+        } catch (error) {
+            console.error('Error fetching candidate details:', error);
+            res.status(ErrorHttpStatusCode.INTERNAL_SERVER_ERROR).json({
+                success: false,
+                message: successCodes.FAILD_TO_RETRIVE_DATA,
+                error: error instanceof Error ? error.message : "Unknown error"
+            });
+        }
+    });
+
+    // API for rejecting the candidate
+    CandidateRouter.put('/notShortlisted/:application_id', async (req: Request, res: Response) => {
+        try {
+            const application_id = parseInt(req.params.application_id);
+            const status = process.env.REJECTED_STATUS || "Rejected";
+            const result = await shortlistCandidateUseCase.execute(application_id, status);
+            res.status(SuccessHttpStatusCode.OK).json({
+                success: true,
+                data: result,
+                message: "Candidate marked as not shortlisted successfully"
+            });
+        } catch (error) {
+            console.error('Error marking candidate as not shortlisted:', error);
+            res.status(ErrorHttpStatusCode.INTERNAL_SERVER_ERROR).json({
+                success: false,
+                message: successCodes.FAILD_TO_RETRIVE_DATA,
+                error: error instanceof Error ? error.message : "Unknown error"
+            });
+        }
+    });
+
+    // API for shortlisting the candidate
+    CandidateRouter.put('/shortlisted/:application_id', async (req: Request, res: Response) => {
+        try {   
+            const application_id = parseInt(req.params.application_id);
+            const status = process.env.SELECTED_STATUS || "Selected";
+            const result = await shortlistCandidateUseCase.execute(application_id, status);
+            res.status(SuccessHttpStatusCode.OK).json({
+                success: true,
+                data: result,
+                message: "Candidate marked as selected successfully"
+            });
+        } catch (error) {
+            console.error('Error marking candidate as selected:', error);
+            res.status(ErrorHttpStatusCode.INTERNAL_SERVER_ERROR).json({
+                success: false,
+                message: successCodes.FAILD_TO_RETRIVE_DATA,
+                error: error instanceof Error ? error.message : "Unknown error"
+            });
+        }
+    });
+
+    CandidateRouter.get('/schedule/:application_id', async (req: Request, res: Response) => {
+        try {
+            const application_id = parseInt(req.params.application_id);
+            const schedule = await getCandidateInterviewDetails.execute(application_id);
+            res.status(SuccessHttpStatusCode.OK).json({
+                success: true,
+                data: schedule,
+            });
+        } catch (error) {
+            console.error('Error fetching candidate details to schedule:', error);
             res.status(ErrorHttpStatusCode.INTERNAL_SERVER_ERROR).json({
                 success: false,
                 message: successCodes.FAILD_TO_RETRIVE_DATA,

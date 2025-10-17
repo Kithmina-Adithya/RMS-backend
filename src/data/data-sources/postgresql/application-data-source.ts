@@ -3,7 +3,8 @@ import { AppDataSource } from "../../../infrastructure/connection/datasource";
 import { ApplicationEntity } from "../../../infrastructure/entities/application-entity";
 import { ApplicationData, ApplicationInfo, CreateApplicationRequest } from "../../../domain/models/applications";
 import { ApplicationDataSource } from "../../interfaces/application-datasource";
-import { Candidate, CreateCandidateRequest } from "../../../domain/models/candidate";
+import { Candidate, CreateCandidateRequest, interview_details } from "../../../domain/models/candidate";
+import { interview_details_scheduled } from "../../../domain/models/interview";
 
 export class ApplicationRepositoryImpl implements ApplicationDataSource {
     private applicationRepository: Repository<ApplicationEntity>;
@@ -132,5 +133,63 @@ export class ApplicationRepositoryImpl implements ApplicationDataSource {
         };
     }
             
+    async findById(applicationId: number): Promise<ApplicationInfo | null> {
+        const application = await this.applicationRepository.findOne({
+            where: { application_id: applicationId },
+            relations: ["candidate", "selector", "jobProfile"]
+        });
+        if (!application) {
+            return null;
+        }
+        return {
+            application_id: application.application_id,
+            candidate_id: application.candidate_id,
+            candidate_name: application.candidate.name,
+            selector_id: application.selector_id ?? 0,  
+            selector_name: application.selector?.name ?? "",
+            application_status: application.status,
+        };
+    } 
+    
+    // Get interview details for a specific application
+    async getInterviewDetails(application_id: number): Promise<interview_details_scheduled[]> {
+        const application = await this.applicationRepository.findOne({
+            where: { application_id },
+            relations: ["interviews", "interviews.interviewUsers", "interviews.interviewUsers.user", "interviews.interviewProcess"]
+        });
+        if (!application) {
+            return [];
+        }
+        return application.interviews.map(interview => {
+            const isScheduledStatus = ['Scheduled', 'Rescheduled', 'Done'].includes(interview.status);
+            
+            return {
+                interview_id: interview.interview_id,
+                candidate_id: application.candidate_id,
+                application_id: interview.application_id,
+                interview_status: interview.status,
+                interview_user: interview.interviewUsers && interview.interviewUsers.length > 0 
+                    ? interview.interviewUsers.map(iu => ({
+                        interview_user_id: iu.user.id,
+                        interview_user_email: iu.user.email,
+                        interview_user_name: iu.user.name
+                    }))
+                    : null,
+                interview_date: interview.date,
+                time_slot: interview.time_slot,
+                meeting_URL: interview.meeting_URL,
+                interview_process_details: interview.interviewProcess ? [{
+                    interview_process_id: interview.interviewProcess.interview_process_id,
+                    interview_process_name: interview.interviewProcess.name,
+                    is_process_active: isScheduledStatus
+                }] : null,
+            };
+        });
+    }
+
+    async updateStatus(applicationId: number, status: string): Promise<boolean> {
+        const result = await this.applicationRepository.update({ application_id: applicationId }, { status });
+        return result.affected !== undefined && result.affected > 0;
+    }
             
 }

@@ -1,5 +1,6 @@
 import { ApplicationInfo, CreateApplicationRequest, ApplicationData } from "../../models/applications";
 import { Candidate } from "../../models/candidate";
+import { interview_details_scheduled } from "../../models/interview";
 
 export interface ApplicationRepository {
     assignApplicationToSelector(applicationId: number, selectorId: number): Promise<boolean>;
@@ -10,4 +11,9 @@ export interface ApplicationRepository {
     findByCandidatePhoneNumber(phone_number: string, job_profile_id: number): Promise<ApplicationInfo | null>;
 
     create(candidateData: Candidate, applicationData: CreateApplicationRequest): Promise<ApplicationData>;
+
+    findById(applicationId: number): Promise<ApplicationInfo | null>;
+    updateStatus(applicationId: number, status: string): Promise<boolean>;
+
+    getInterviewDetails(application_id: number): Promise<interview_details_scheduled[]>;
 }

@@ -137,17 +137,17 @@ export class CreateApplicationImpl implements CreateApplicationUseCase {
             );
         }
 
-        // add the other details with sample data
-        applicationRecord.name = candidateData.name;
-        applicationRecord.email = candidateData.email;
-        applicationRecord.phone_number = candidateData.phone_number;
-        applicationRecord.experience_score = "A";
-        applicationRecord.skills_score = "B";
-        applicationRecord.values_score = "A";
-        applicationRecord.knowledge_score = "B";
-        applicationRecord.certifications_score = "A";
-        applicationRecord.AI_report_link = "http://example.com/ai_report.pdf";
-        applicationRecord.CV_PDF_link = "http://example.com/cv.pdf";
+        // // add the other details with sample data
+        // applicationRecord.name = candidateData.name;
+        // applicationRecord.email = candidateData.email;
+        // applicationRecord.phone_number = candidateData.phone_number;
+        // applicationRecord.experience_score = 40.0;
+        // applicationRecord.skills_score = 30.0;
+        // applicationRecord.values_score = 50.0;
+        // applicationRecord.knowledge_score = 40.0;
+        // applicationRecord.certifications_score = 20.0;
+        // applicationRecord.AI_report_link = "http://example.com/ai_report.pdf";
+        // applicationRecord.CV_PDF_link = "http://example.com/cv.pdf";
 
         return applicationRecord;
     }
