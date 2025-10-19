@@ -85,6 +85,17 @@ export class ScheduleInterviewImpl implements ScheduleInterviewUseCase {
             );
         }
 
+        // Check whether is there any interviews with the status "Scheduled"/ "Rescheduled" or "Done" for this application_id
+        const hasScheduledInterview = await this.interviewRepository.hasScheduledInterview(interviewData.application_id);
+        if (hasScheduledInterview) {
+            throw new BadRequestError(
+                ErrorCodes.E27,
+                `There is already a scheduled interview for application ID ${interviewData.application_id}.`,
+                true,
+                ErrorTypes.DATA
+            );
+        }
+
         // Schedule the interview
         const scheduledInterview = await this.interviewRepository.scheduleInterview(interviewData);
         // if success log the activity as success if not log the activity as failed and return data

@@ -173,6 +173,17 @@ export class InterviewRepositoryImpl implements InterviewDataSource {
             }));
     }
 
+    // Check whether there are any interviews with status "Scheduled", "Rescheduled" or "Done" for a given application_id
+    async hasScheduledInterview(applicationId: number): Promise<boolean> {
+        const count = await this.interviewRepository.count({
+            where: {
+                application_id: applicationId,
+                status: In(['Scheduled', 'Rescheduled', 'Done'])
+            }
+        });
+        return count > 0;
+    }
+
     // Schedule interview
     async scheduleInterview(interviewData: interview_details_scheduled): Promise<interview_details_scheduled> {
         const queryRunner = AppDataSource.createQueryRunner();
