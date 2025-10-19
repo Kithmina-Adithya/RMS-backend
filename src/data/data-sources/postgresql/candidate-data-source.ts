@@ -4,6 +4,8 @@ import { CandidateEntity } from "../../../infrastructure/entities/candidates-ent
 import { Approved, Candidate, CandidateDetailsResponse, CandidateDetailsResponseDPTUser, CreateCandidateRequest, GetCandidateAll, Interview_Done, Interview_processing, Pending, Recruited, Rejected, Selected } from "../../../domain/models/candidate";
 import { InterviewProcess } from "../../../domain/models/interview-process";
 import { ApplicationData } from "../../../domain/models/applications";
+import { ApplicationEntity } from "../../../infrastructure/entities/application-entity";
+import { InterviewEntity } from "../../../infrastructure/entities/interview-entity";
 
 export class CandidateDataSourceImpl implements CandidateDataSource{
     private candidateRepository: Repository<CandidateEntity>;
@@ -68,6 +70,7 @@ export class CandidateDataSourceImpl implements CandidateDataSource{
             .createQueryBuilder('candidate')
             .leftJoinAndSelect('candidate.applications', 'application')
             .leftJoinAndSelect('application.vacancy', 'vacancy')
+            .leftJoinAndSelect('vacancy.interviewProcesses', 'vacancy_interview_process')
             .leftJoinAndSelect('application.selector', 'selector')
             .leftJoinAndSelect('application.interviews', 'interview')
             .leftJoinAndSelect('interview.interviewProcess', 'interview_process')
@@ -76,6 +79,7 @@ export class CandidateDataSourceImpl implements CandidateDataSource{
             .leftJoinAndSelect('application.departmentHeadApproval', 'deptHeadApproval')
             .leftJoinAndSelect('application.hrApproval', 'hrApproval')
             .where('vacancy.vacancy_id = :vacancy_id', { vacancy_id })
+            .andWhere('application.vacancy_id = :vacancy_id', { vacancy_id })
             .getMany();
 
         const result: CandidateDetailsResponse = {
@@ -138,12 +142,14 @@ export class CandidateDataSourceImpl implements CandidateDataSource{
                 .createQueryBuilder('candidate')
                 .leftJoinAndSelect('candidate.applications', 'application')
                 .leftJoinAndSelect('application.vacancy', 'vacancy')
+                .leftJoinAndSelect('vacancy.interviewProcesses', 'vacancy_interview_process')
                 .leftJoinAndSelect('application.selector', 'selector')
                 .leftJoinAndSelect('application.interviews', 'interview')
                 .leftJoinAndSelect('interview.interviewProcess', 'interview_process')
                 .leftJoinAndSelect('interview.interviewUsers', 'interview_user')
                 .leftJoinAndSelect('interview_user.user', 'interviewer')
                 .where('vacancy.vacancy_id = :vacancy_id', { vacancy_id })
+                .andWhere('application.vacancy_id = :vacancy_id', { vacancy_id })
                 .andWhere('(selector.id = :userId OR interview_user.userId = :userId)', { userId })
                 .getMany();
 
@@ -159,10 +165,8 @@ export class CandidateDataSourceImpl implements CandidateDataSource{
                 // For Interview Processing - check if user is assigned as interviewer
                 if (status === process.env.INTERVIEW_PROCESSING_STATUS) {
                     const userInterviews = application.interviews?.filter((interview: any) => 
-                        interview.interviewUsers?.some((iu: any) => 
-                            iu.userId === userId && 
-                            interview.status?.toLowerCase() === process.env.INTERVIEW_PROCESSING_STATUS?.toLowerCase()
-                        )
+                        interview.interviewUsers?.some((iu: any) => iu.userId === userId) &&
+                        [process.env.INTERVIEW_SCHEDULED_STATUS, process.env.INTERVIEW_RESCHEDULED_STATUS].includes(interview.status)
                     );
                     
                     if (userInterviews && userInterviews.length > 0) {
@@ -172,6 +176,9 @@ export class CandidateDataSourceImpl implements CandidateDataSource{
                             interviews: userInterviews
                         };
                         result.Interview_processing.push(this.mapToInterviewProcessing(candidate, filteredApplication));
+                    } else if (application.selector?.id === userId) {
+                        // If user is selector but no interviews assigned, still show with empty interview details
+                        result.Interview_processing.push(this.mapToInterviewProcessing(candidate, application));
                     }
                 }
             });
@@ -224,10 +231,22 @@ export class CandidateDataSourceImpl implements CandidateDataSource{
         };
     }
 
-    private mapToInterviewProcessing(candidate: CandidateEntity, application: any): Interview_processing {
-        const activeInterviews = application.interviews?.filter((interview: any) => 
-            [process.env.INTERVIEW_PROCESSING_STATUS, process.env.INTERVIEW_DONE_STATUS].includes(interview.status?.toLowerCase())
+    private mapToInterviewProcessing(candidate: CandidateEntity, application: ApplicationEntity): Interview_processing {
+        // Filter for scheduled/rescheduled interviews
+        const activeInterviews = application.interviews?.filter((interview: InterviewEntity) => 
+            [process.env.INTERVIEW_SCHEDULED_STATUS, process.env.INTERVIEW_RESCHEDULED_STATUS].includes(interview.status)
         ) || [];
+
+        console.log('Application interviews:', application.interviews);
+        console.log('Active interviews after filtering:', activeInterviews);
+
+        // Get interview processes from the vacancy
+        const interviewProcessDetails = application.vacancy?.interviewProcesses?.length > 0
+            ? application.vacancy.interviewProcesses.map((process: any) => ({
+                interview_process_id: process.interview_process_id,
+                interview_process_name: process.name
+            }))
+            : null;
 
         return {
             application_id: application.application_id,
@@ -236,21 +255,7 @@ export class CandidateDataSourceImpl implements CandidateDataSource{
             candidate_email: candidate.email,
             candidate_phone_number: candidate.phone_number,
             application_status: application.status,
-            interview_process_details: application.interviews?.length > 0
-                ? Array.from(
-                    new Map(
-                        application.interviews
-                            .filter((interview: any) => interview.interviewProcess)
-                            .map((interview: any) => [
-                                interview.interviewProcess.interview_process_id,
-                                {
-                                    interview_process_id: interview.interviewProcess.interview_process_id,
-                                    interview_process_name: interview.interviewProcess.name
-                                }
-                            ])
-                    ).values()
-                ) as { interview_process_id: number; interview_process_name: string }[]
-                : null,
+            interview_process_details: interviewProcessDetails,
             interview_details: activeInterviews.map((interview: any) => ({
                 interview_id: interview.interview_id,
                 interview_status: interview.status,
