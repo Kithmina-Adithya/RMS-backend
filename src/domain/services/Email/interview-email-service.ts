@@ -2,6 +2,7 @@ import { EmailData } from "../../models/emails";
 import { IEmailService } from "../../interfaces/repositories/email-repository";
 import { InterviewEmailTemplates } from "../../Templates/Emails/interview/interview-email-templates";
 import { InterviewCancellationInfo } from "../../models/interview";
+import { info } from "console";
 
 export class InterviewEmailService {
     constructor(private emailProvider: IEmailService) {}
@@ -104,5 +105,29 @@ export class InterviewEmailService {
         }
 
         return { success: successCount, failed: failedCount };
+    }
+
+    // Send interview scheduled email to candidate
+    async sendInterviewScheduledEmail(
+        candidateEmail: string,
+        scheduledInterview: {
+            interview_id: number;
+            candidate_id: number;
+            interview_date: Date;
+            time_slot: string;
+            meeting_URL?: string;
+        }
+    ): Promise<boolean> {
+        const emailData: EmailData = {
+            to: candidateEmail,
+            subject: 'Interview Scheduled Successfully',
+            html: InterviewEmailTemplates.getCandidateInterviewScheduledEmailTemplate(
+                scheduledInterview.interview_date,
+                scheduledInterview.time_slot,
+                scheduledInterview.meeting_URL
+            ),
+            text: `Your interview has been scheduled successfully for ${scheduledInterview.interview_date.toLocaleDateString()} at ${scheduledInterview.time_slot}.`
+        };
+        return this.emailProvider.sendEmail(emailData);
     }
 }

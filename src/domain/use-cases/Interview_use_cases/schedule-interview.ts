@@ -16,6 +16,7 @@ export class ScheduleInterviewImpl implements ScheduleInterviewUseCase {
     applicationRepository: ApplicationRepository;
     userRepository: UserRepository;
     activityLogService: ActivityLogService;
+    emailService: 
 
     constructor(interviewRepository: InterviewRepository, applicationRepository: ApplicationRepository, userRepository: UserRepository, activityLogService: ActivityLogService) {
         this.interviewRepository = interviewRepository;
@@ -107,6 +108,10 @@ export class ScheduleInterviewImpl implements ScheduleInterviewUseCase {
                 ACTIVITY_LOG_ACTIONS.SCHEDULE_INTERVIEW,
                 `Scheduled interview for candidate ID: ${interviewData.candidate_id}`
             );
+
+            // then send Email notification to the candidate
+            await this.emailService.sendInterviewScheduledEmail(interviewData.candidate_id, scheduledInterview);
+
             return scheduledInterview;
         } else {
             // Log failure

@@ -6,7 +6,6 @@ import { ErrorCodes} from "../../config/error.codes";
 import { ErrorTypes } from "../../config/error.types";
 import { VacancyRepository } from "../../domain/interfaces/repositories/vacancy-repository";
 
-
 export class ApplicationDistributionService {
     private applicationRepository: ApplicationRepository;
     private selectorRepository: SelectorRepository;
