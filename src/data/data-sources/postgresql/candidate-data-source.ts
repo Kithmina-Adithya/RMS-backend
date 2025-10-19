@@ -55,6 +55,11 @@ export class CandidateDataSourceImpl implements CandidateDataSource{
         return candidate || null;
     }
 
+    async findById(candidateId: number): Promise<Candidate | null> {
+        const candidate = await this.candidateRepository.findOne({ where: { candidate_id: candidateId } });
+        return candidate || null;
+    }
+
     async findByPhoneNumber(phoneNumber: string): Promise<Candidate | null> {
         const candidate = await this.candidateRepository.findOne({ where: { phone_number: phoneNumber } });
         return candidate || null;

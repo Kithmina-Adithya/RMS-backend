@@ -3,6 +3,7 @@ import { Candidate, CandidateDetailsResponse, CandidateDetailsResponseDPTUser, C
 
 export interface CandidateDataSource {
     create(candidate: CreateCandidateRequest): Promise<Candidate>;
+    findById(candidateId: number): Promise<Candidate | null>;
     getAllCandidatesForDepartmentHead(vacancy_id: number): Promise<CandidateDetailsResponse>;
     getAllCandidatesForDepartmentUser(vacancy_id: number, userId: number): Promise<CandidateDetailsResponseDPTUser>;
     getCandidateDetails(application_id: number): Promise<ApplicationData | null>;

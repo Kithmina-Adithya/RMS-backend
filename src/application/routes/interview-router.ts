@@ -14,6 +14,13 @@ import { ActivityLogRepositoryImpl } from "../../domain/repositories/activity-lo
 import { ActivityLogDataSourceImpl } from "../../data/data-sources/postgresql/activity-log-data-source";
 import { ActivityLogEntity } from "../../infrastructure/entities/activity-log-entity";
 import { ApplicationRepositoryImpl } from "../../data/data-sources/postgresql/application-data-source";
+import { InterviewEmailService } from "../../domain/services/Email/interview-email-service";
+import { NodemailerEmailProvider } from "../../infrastructure/services/nodemailer-email-provider";
+import { CandidateDataSourceImpl } from "../../data/data-sources/postgresql/candidate-data-source";
+import { CandidateEntity } from "../../infrastructure/entities/candidates-entity";
+import { InterviewProcessEntity } from "../../infrastructure/entities/interview-process-entity";
+import { InterviewEntity } from "../../infrastructure/entities/interview-entity";
+import { CandidateRepositoryImpl } from "../../domain/repositories/candidate-repository";
 
 export default function InterviewRouter() {
     const interviewRouter = express.Router();
@@ -36,7 +43,25 @@ export default function InterviewRouter() {
     // Application Use Case injection
     const applicationRepository = new ApplicationRepositoryImpl();
 
-    const scheduleInterviewUseCase = new ScheduleInterviewImpl(interviewRepository, applicationRepository, userRepositoryImpl, activityLogService);
+    // Candidate Use Case injection
+    const candidateRepository = AppDataSource.getRepository(CandidateEntity);
+    const interviewProcessRepository = AppDataSource.getRepository(InterviewProcessEntity);
+    const interviewEntityRepository = AppDataSource.getRepository(InterviewEntity);
+    const candidateDataSource = new CandidateDataSourceImpl(candidateRepository, interviewProcessRepository, interviewEntityRepository);
+    const candidateRepositoryImpl = new CandidateRepositoryImpl(candidateDataSource);
+
+    // Email Service injection
+    const emailProvider = new NodemailerEmailProvider();
+    const emailService = new InterviewEmailService(emailProvider);
+
+    const scheduleInterviewUseCase = new ScheduleInterviewImpl(
+        interviewRepository, 
+        applicationRepository, 
+        userRepositoryImpl,
+        candidateRepositoryImpl,
+        activityLogService, 
+        emailService
+    );
 
     // schedule an interview
     interviewRouter.post('/schedule', async (req: Request, res: Response) => {

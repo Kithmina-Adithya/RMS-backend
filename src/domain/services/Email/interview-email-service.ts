@@ -116,17 +116,37 @@ export class InterviewEmailService {
             interview_date: Date;
             time_slot: string;
             meeting_URL?: string;
+            interview_status?: string;
         }
     ): Promise<boolean> {
-        const emailData: EmailData = {
-            to: candidateEmail,
-            subject: 'Interview Scheduled Successfully',
-            html: InterviewEmailTemplates.getCandidateInterviewScheduledEmailTemplate(
+        // Determine if this is a reschedule or first-time schedule
+        const isRescheduled = scheduledInterview.interview_status?.toLowerCase() === 'rescheduled';
+        
+        const subject = isRescheduled 
+            ? 'Interview Rescheduled - Updated Details' 
+            : 'Interview Scheduled Successfully';
+        
+        const htmlTemplate = isRescheduled
+            ? InterviewEmailTemplates.getCandidateInterviewRescheduledEmailTemplate(
                 scheduledInterview.interview_date,
                 scheduledInterview.time_slot,
                 scheduledInterview.meeting_URL
-            ),
-            text: `Your interview has been scheduled successfully for ${scheduledInterview.interview_date.toLocaleDateString()} at ${scheduledInterview.time_slot}.`
+              )
+            : InterviewEmailTemplates.getCandidateInterviewScheduledEmailTemplate(
+                scheduledInterview.interview_date,
+                scheduledInterview.time_slot,
+                scheduledInterview.meeting_URL
+              );
+        
+        const textMessage = isRescheduled
+            ? `Your interview has been rescheduled for ${scheduledInterview.interview_date.toLocaleDateString()} at ${scheduledInterview.time_slot}. Please update your calendar accordingly.`
+            : `Your interview has been scheduled successfully for ${scheduledInterview.interview_date.toLocaleDateString()} at ${scheduledInterview.time_slot}.`;
+
+        const emailData: EmailData = {
+            to: candidateEmail,
+            subject: subject,
+            html: htmlTemplate,
+            text: textMessage
         };
         return this.emailProvider.sendEmail(emailData);
     }

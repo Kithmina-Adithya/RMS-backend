@@ -60,7 +60,6 @@ export default function CandidateRouter() {
     const getCandidateDetails = new GetCandidateDetailsImpl(CandidateDataSource);
     const shortlistCandidateUseCase = new ShortlistCandidate(CandidateDataSource, applicationRepositoryImpl);
     const getCandidateInterviewDetails = new GetCandidateInterviewDetails(applicationRepositoryImpl);
-    const getInterviewProcesses = new GetInterviewProcess(CandidateDataSource);
     const getInterviewProcessesForScheduling = new GetInterviewProcessesForScheduling(CandidateDataSource);
 
     CandidateRouter.post(

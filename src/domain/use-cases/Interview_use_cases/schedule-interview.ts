@@ -7,22 +7,34 @@ import { ErrorMessages } from "../../../config/error.messages";
 import { ErrorTypes } from "../../../config/error.types";
 import { ApplicationRepository } from "../../interfaces/repositories/application-repository";
 import { UserRepository } from "../../interfaces/repositories/user-repository";
+import { CandidateRepository } from "../../interfaces/repositories/candidate-repository";
 import { ActivityLogService } from "../../services/Activity_Logs/activity-log-service";
 import { ACTIVITY_LOG_ACTIONS } from "../../constants/activity-log-actions";
+import { InterviewEmailService } from "../../services/Email/interview-email-service";
 
 
 export class ScheduleInterviewImpl implements ScheduleInterviewUseCase {
     interviewRepository: InterviewRepository;
     applicationRepository: ApplicationRepository;
     userRepository: UserRepository;
+    candidateRepository: CandidateRepository;
     activityLogService: ActivityLogService;
-    emailService: 
+    emailService: InterviewEmailService;
 
-    constructor(interviewRepository: InterviewRepository, applicationRepository: ApplicationRepository, userRepository: UserRepository, activityLogService: ActivityLogService) {
+    constructor(
+        interviewRepository: InterviewRepository, 
+        applicationRepository: ApplicationRepository, 
+        userRepository: UserRepository,
+        candidateRepository: CandidateRepository,
+        activityLogService: ActivityLogService, 
+        emailService: InterviewEmailService
+    ) {
         this.interviewRepository = interviewRepository;
         this.applicationRepository = applicationRepository;
         this.userRepository = userRepository;
+        this.candidateRepository = candidateRepository;
         this.activityLogService = activityLogService;
+        this.emailService = emailService;
     }
 
     async execute(interviewData: interview_details_scheduled): Promise<interview_details_scheduled> {
@@ -109,8 +121,19 @@ export class ScheduleInterviewImpl implements ScheduleInterviewUseCase {
                 `Scheduled interview for candidate ID: ${interviewData.candidate_id}`
             );
 
-            // then send Email notification to the candidate
-            await this.emailService.sendInterviewScheduledEmail(interviewData.candidate_id, scheduledInterview);
+            // Get candidate email
+            const candidate = await this.candidateRepository.findById(interviewData.candidate_id);
+            
+            if (candidate && candidate.email) {
+                // Send Email notification to the candidate with status
+                await this.emailService.sendInterviewScheduledEmail(
+                    candidate.email, 
+                    {
+                        ...scheduledInterview,
+                        interview_status: scheduledInterview.interview_status || 'Scheduled'
+                    }
+                );
+            }
 
             return scheduledInterview;
         } else {
