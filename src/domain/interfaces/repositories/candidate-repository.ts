@@ -12,4 +12,5 @@ export interface CandidateRepository {
     getAllCandidatesForDepartmentHead(vacancy_id: number): Promise<CandidateDetailsResponse>;
     getAllCandidatesForDepartmentUser(vacancy_id: number, userId: number): Promise<CandidateDetailsResponseDPTUser>;
     getCandidateDetails(application_id: number): Promise<ApplicationData | null>;
+    getInterviewProcessesForScheduling(vacancy_id: number, application_id: number): Promise<InterviewProcess[]>;
 }

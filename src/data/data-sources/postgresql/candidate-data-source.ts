@@ -6,14 +6,21 @@ import { InterviewProcess } from "../../../domain/models/interview-process";
 import { ApplicationData } from "../../../domain/models/applications";
 import { ApplicationEntity } from "../../../infrastructure/entities/application-entity";
 import { InterviewEntity } from "../../../infrastructure/entities/interview-entity";
+import { InterviewProcessEntity } from "../../../infrastructure/entities/interview-process-entity";
 
 export class CandidateDataSourceImpl implements CandidateDataSource{
     private candidateRepository: Repository<CandidateEntity>;
-    private interviewProcessRepository: Repository<InterviewProcess>;
+    private interviewProcessRepository: Repository<InterviewProcessEntity>;
+    private interviewRepository: Repository<InterviewEntity>;
 
-    constructor(candidateRepository: Repository<CandidateEntity>, interviewProcessRepository: Repository<InterviewProcess>) {
+    constructor(
+        candidateRepository: Repository<CandidateEntity>, 
+        interviewProcessRepository: Repository<InterviewProcessEntity>,
+        interviewRepository: Repository<InterviewEntity>
+    ) {
         this.candidateRepository = candidateRepository;
         this.interviewProcessRepository = interviewProcessRepository;
+        this.interviewRepository = interviewRepository;
     }
 
     async create(candidate: CreateCandidateRequest): Promise<Candidate> {
@@ -61,6 +68,46 @@ export class CandidateDataSourceImpl implements CandidateDataSource{
     async getInterviewProcess(vacancy_id: number): Promise<InterviewProcess | null> {
         const interviewProcess = await this.interviewProcessRepository.findOne({ where: { vacancy_id } });
         return interviewProcess || null;
+    }
+
+    // Get interview processes for scheduling interviews 
+    // Check the interview table for this given application_id and check the status ("Scheduled" / "Rescheduled" / "Done")
+    // If any of these statuses are available, set selectable_status to False, else True
+    async getInterviewProcessesForScheduling(vacancy_id: number, application_id: number): Promise<InterviewProcess[]> {
+        // Fetch all interview processes for this vacancy
+        const interviewProcesses = await this.interviewProcessRepository.find({ where: { vacancy_id } });
+
+        console.log('Fetched interview processes:', interviewProcesses);
+        
+        if (!interviewProcesses || interviewProcesses.length === 0) {
+            return [];
+        }
+
+        // Check if there are any interviews for this application with status "Scheduled", "Rescheduled", or "Done"
+        const interviews = await this.interviewRepository.find({
+            where: {
+                application_id,
+                vacancy_id
+            }
+        });
+
+        console.log('Fetched interviews for application:', interviews);
+
+        // Map each interview process and set selectable_status based on whether it's already scheduled
+        return interviewProcesses.map(interviewProcess => {
+            // Check if this specific interview process has been scheduled for this application
+            const hasScheduledInterview = interviews.some(interview => 
+                interview.interview_process_id === interviewProcess.interview_process_id &&
+                (interview.status === process.env.INTERVIEW_SCHEDULED_STATUS ||
+                 interview.status === process.env.INTERVIEW_RESCHEDULED_STATUS ||
+                 interview.status === process.env.INTERVIEW_DONE_STATUS)
+            );
+
+            return {
+                ...interviewProcess,
+                selectable_status: !hasScheduledInterview // True if not scheduled, False if already scheduled
+            };
+        });
     }
 
     // For Department Head 

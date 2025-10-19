@@ -15,6 +15,7 @@ import { ActivityLogDataSourceImpl } from "../../data/data-sources/postgresql/ac
 import { ActivityLogEntity } from "../../infrastructure/entities/activity-log-entity";
 import successCodes from "../../config/success.codes";
 import { InterviewProcessEntity } from "../../infrastructure/entities/interview-process-entity";
+import { InterviewEntity } from "../../infrastructure/entities/interview-entity";
 import { UserRepositoryImpl } from "../../domain/repositories/user-repository";
 import { PostgreSQLUserDataSource } from "../../data/data-sources/postgresql/user-data-source";
 import { UserEntity } from "../../infrastructure/entities/user-entity";
@@ -25,6 +26,7 @@ import { GetCandidateDetailsImpl } from "../../domain/use-cases/candidate_use_ca
 import { ApplicationRepositoryImpl } from "../../data/data-sources/postgresql/application-data-source";
 import { ShortlistCandidate } from "../../domain/use-cases/candidate_use_case/shortlist-candidate";
 import { GetCandidateInterviewDetails } from "../../domain/use-cases/candidate_use_case/get-interview-details";
+import { GetInterviewProcess, GetInterviewProcessesForScheduling } from "../../domain/use-cases/candidate_use_case/get-interview-process";
 
 export default function CandidateRouter() {
     const CandidateRouter = express.Router();
@@ -36,7 +38,8 @@ export default function CandidateRouter() {
 
     const candidateRepository = AppDataSource.getRepository(CandidateEntity);
     const interviewProcessRepository = AppDataSource.getRepository(InterviewProcessEntity);
-    const CandidateDataSource = new CandidateDataSourceImpl(candidateRepository, interviewProcessRepository);
+    const interviewRepository = AppDataSource.getRepository(InterviewEntity);
+    const CandidateDataSource = new CandidateDataSourceImpl(candidateRepository, interviewProcessRepository, interviewRepository);
 
     // User injection
     const userRepository = AppDataSource.getRepository(UserEntity);
@@ -57,6 +60,8 @@ export default function CandidateRouter() {
     const getCandidateDetails = new GetCandidateDetailsImpl(CandidateDataSource);
     const shortlistCandidateUseCase = new ShortlistCandidate(CandidateDataSource, applicationRepositoryImpl);
     const getCandidateInterviewDetails = new GetCandidateInterviewDetails(applicationRepositoryImpl);
+    const getInterviewProcesses = new GetInterviewProcess(CandidateDataSource);
+    const getInterviewProcessesForScheduling = new GetInterviewProcessesForScheduling(CandidateDataSource);
 
     CandidateRouter.post(
         "/",
@@ -188,6 +193,26 @@ export default function CandidateRouter() {
             });
         } catch (error) {
             console.error('Error fetching candidate details to schedule:', error);
+            res.status(ErrorHttpStatusCode.INTERNAL_SERVER_ERROR).json({
+                success: false,
+                message: successCodes.FAILD_TO_RETRIVE_DATA,
+                error: error instanceof Error ? error.message : "Unknown error"
+            });
+        }
+    });
+
+    // GET: All interview processes for scheduling interviews
+    CandidateRouter.get('/interview-processes', async (req: Request, res: Response) => {
+        try {
+            const vacancy_id = parseInt(req.body.vacancy_id);
+            const application_id = parseInt(req.body.application_id);
+            const interviewProcesses = await getInterviewProcessesForScheduling.execute(vacancy_id, application_id);
+            res.status(SuccessHttpStatusCode.OK).json({
+                success: true,
+                data: interviewProcesses,
+            });
+        } catch (error) {
+            console.error('Error fetching interview processes:', error);
             res.status(ErrorHttpStatusCode.INTERNAL_SERVER_ERROR).json({
                 success: false,
                 message: successCodes.FAILD_TO_RETRIVE_DATA,

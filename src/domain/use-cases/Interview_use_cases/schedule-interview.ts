@@ -1,0 +1,111 @@
+import { InterviewRepository } from "../../interfaces/repositories/interview-repository";
+import { ScheduleInterviewUseCase } from "../../interfaces/use-cases/interview/schedule-interview-use-case";
+import { interview_details_scheduled } from "../../models/interview";
+import { BadRequestError } from "../../../utils/Errors";
+import { ErrorCodes } from "../../../config/error.codes";
+import { ErrorMessages } from "../../../config/error.messages";
+import { ErrorTypes } from "../../../config/error.types";
+import { ApplicationRepository } from "../../interfaces/repositories/application-repository";
+import { UserRepository } from "../../interfaces/repositories/user-repository";
+import { ActivityLogService } from "../../services/Activity_Logs/activity-log-service";
+import { ACTIVITY_LOG_ACTIONS } from "../../constants/activity-log-actions";
+
+
+export class ScheduleInterviewImpl implements ScheduleInterviewUseCase {
+    interviewRepository: InterviewRepository;
+    applicationRepository: ApplicationRepository;
+    userRepository: UserRepository;
+    activityLogService: ActivityLogService;
+
+    constructor(interviewRepository: InterviewRepository, applicationRepository: ApplicationRepository, userRepository: UserRepository, activityLogService: ActivityLogService) {
+        this.interviewRepository = interviewRepository;
+        this.applicationRepository = applicationRepository;
+        this.userRepository = userRepository;
+        this.activityLogService = activityLogService;
+    }
+
+    async execute(interviewData: interview_details_scheduled): Promise<interview_details_scheduled> {
+        // Basic validation
+        if (!interviewData.candidate_id || !interviewData.interview_date || !interviewData.performedByUserId ) {
+            throw new BadRequestError(
+                ErrorCodes.E13,
+                ErrorMessages.E13,
+                true,
+                ErrorTypes.DATA
+            );
+        }
+
+        // Check if the application exists
+        const applicationExists = await this.applicationRepository.findById(interviewData.application_id);
+        if (!applicationExists) {
+            throw new BadRequestError(
+                ErrorCodes.E25,
+                `Application with ID ${interviewData.application_id} does not exist.`,
+                true,
+                ErrorTypes.DATA
+            );
+        }
+
+        // Check the interview user existis
+        if (interviewData.interview_user && interviewData.interview_user.length > 0) {
+            for (const user of interviewData.interview_user) {
+                // Check the id in the user repository
+                const userExists = await this.userRepository.findById(user.interview_user_id);
+                if (!userExists) {
+                    throw new BadRequestError(
+                        ErrorCodes.E26,
+                        `Interview user with ID ${user.interview_user_id} does not exist.`,
+                        true,
+                        ErrorTypes.DATA
+                    );
+                }
+            }
+        }
+
+        // Validate the interview date is in the future or today
+        const currentDate = new Date();
+        const interviewDate = new Date(interviewData.interview_date);
+        if (interviewDate < currentDate) {
+            throw new BadRequestError(
+                ErrorCodes.E27,
+                `Interview date must be today or in the future.`,
+                true,
+                ErrorTypes.DATA
+            );
+        }
+
+        // Validate the performedByUserId exists
+        const performingUser = await this.userRepository.findById(interviewData.performedByUserId);
+        if (!performingUser) {
+            throw new BadRequestError(
+                ErrorCodes.E25,
+                `Performing user with ID ${interviewData.performedByUserId} does not exist.`,
+                true,
+                ErrorTypes.DATA
+            );
+        }
+
+        // Schedule the interview
+        const scheduledInterview = await this.interviewRepository.scheduleInterview(interviewData);
+        // if success log the activity as success if not log the activity as failed and return data
+        if (scheduledInterview) {
+            // Log success
+            await this.activityLogService.logInterviewAction(
+                interviewData.performedByUserId!,
+                scheduledInterview.interview_id,
+                ACTIVITY_LOG_ACTIONS.SCHEDULE_INTERVIEW,
+                `Scheduled interview for candidate ID: ${interviewData.candidate_id}`
+            );
+            return scheduledInterview;
+        } else {
+            // Log failure
+            await this.activityLogService.logInterviewAction(
+                interviewData.performedByUserId!,
+                interviewData.interview_id,
+                ACTIVITY_LOG_ACTIONS.SCHEDULE_INTERVIEW,
+                `Failed to schedule interview for candidate ID: ${interviewData.candidate_id}`
+            );
+            return scheduledInterview;
+        }
+    }
+}

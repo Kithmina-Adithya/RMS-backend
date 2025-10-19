@@ -4,4 +4,5 @@ export interface InterviewProcess {
     vacancy_id: number;
     created_at: Date;
     updated_at: Date;
+    selectable_status?: boolean;
 }

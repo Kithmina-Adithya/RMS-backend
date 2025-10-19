@@ -1,11 +1,10 @@
 import { InterviewDataSource } from "../../../data/interfaces/interview-datasource";
-import { Interview_User, InterviewCancellationInfo } from "../../../domain/models/interview";
+import { interview_details_scheduled, Interview_User, InterviewCancellationInfo } from "../../../domain/models/interview";
 import { AppDataSource } from "../../../infrastructure/connection/datasource";
 import { ApplicationEntity } from "../../../infrastructure/entities/application-entity";
 import { InterviewEntity } from "../../../infrastructure/entities/interview-entity";
 import { InterviewUserEntity } from "../../../infrastructure/entities/interview-user-entity";
 import { In, Repository } from "typeorm";
-
 
 export class InterviewRepositoryImpl implements InterviewDataSource {
     private interviewRepository: Repository<InterviewEntity>;
@@ -172,5 +171,79 @@ export class InterviewRepositoryImpl implements InterviewDataSource {
                 interview_user_name: iu.user.name,
                 interview_user_email: iu.user.email
             }));
+    }
+
+    // Schedule interview
+    async scheduleInterview(interviewData: interview_details_scheduled): Promise<interview_details_scheduled> {
+        const queryRunner = AppDataSource.createQueryRunner();
+        await queryRunner.connect();
+        await queryRunner.startTransaction();
+
+        try {
+            // Get the application to retrieve vacancy_id
+            const application = await this.applicationRepository.findOne({
+                where: { application_id: interviewData.application_id }
+            });
+
+            if (!application) {
+                throw new Error(`Application with ID ${interviewData.application_id} not found`);
+            }
+
+            if (!application.vacancy_id) {
+                throw new Error(`Application with ID ${interviewData.application_id} does not have a vacancy_id assigned`);
+            }
+
+            // Extract interview_process_id from interview_process_details
+            const interviewProcessId = interviewData.interview_process_details?.[0]?.interview_process_id;
+            if (!interviewProcessId) {
+                throw new Error('Interview process ID is required');
+            }
+
+            // Create new interview entity with correctly mapped fields
+            const newInterview = this.interviewRepository.create({
+                interview_process_id: interviewProcessId,
+                vacancy_id: application.vacancy_id,
+                application_id: interviewData.application_id,
+                date: interviewData.interview_date,
+                time_slot: interviewData.time_slot,
+                meeting_URL: interviewData.meeting_URL,
+                status: interviewData.interview_status || 'Scheduled'
+            });
+
+            const savedInterview = await queryRunner.manager.save(InterviewEntity, newInterview);
+
+            // Save interview users if provided
+            if (interviewData.interview_user && interviewData.interview_user.length > 0) {
+                const interviewUsers = interviewData.interview_user.map(user => 
+                    this.interviewUserRepository.create({
+                        interview_id: savedInterview.interview_id,
+                        userId: user.interview_user_id,
+                        status: 'pending'
+                    })
+                );
+                await queryRunner.manager.save(InterviewUserEntity, interviewUsers);
+            }
+
+            await queryRunner.commitTransaction();
+
+            // Return the saved interview data in the expected format
+            return {
+                interview_id: savedInterview.interview_id,
+                candidate_id: interviewData.candidate_id,
+                application_id: savedInterview.application_id,
+                interview_status: savedInterview.status,
+                interview_user: interviewData.interview_user,
+                interview_date: savedInterview.date,
+                time_slot: savedInterview.time_slot,
+                meeting_URL: savedInterview.meeting_URL,
+                interview_process_details: interviewData.interview_process_details,
+                performedByUserId: interviewData.performedByUserId
+            };
+        } catch (error) {
+            await queryRunner.rollbackTransaction();
+            throw error;
+        } finally {
+            await queryRunner.release();
+        }
     }
 }

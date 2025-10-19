@@ -80,6 +80,22 @@ export class CreateFeaturesTableWithVarcharId1692650000000 implements MigrationI
             ('VM007', 'Assign Selectors', true),
             ('VM008', 'Edit Upcoming Vacancies', true),
             ('VM009', 'Delete Upcoming Vacancies', true)
+            ('CM001', 'Upload Application', true),
+            ('CM002', 'Shortlisting Section', true),
+            ('CM003', 'Shortlist or Reject Application', true),             
+            ('CM004', 'Interview Section', true),
+            ('CM005', 'Interview Scheduling', true),
+            ('CM006', 'Interview Rescheduling', true),
+            ('CM007', 'Interview Not Attended', true),
+            ('CM008', 'Interview Cancelled', true),
+            ('CM009', 'Interview Done', true),
+            ('CM010', 'Feedback Section', true),
+            ('CM011', 'Give Feedback', true),
+            ('CM012', 'Approval Section', true),
+            ('CM013', 'Approve or Reject Candidate', true),
+            ('CM014', 'Recruitment Section', true),
+            ('CM015', 'Recruited Candidate', true),
+            ('CM016', 'Candidate History Record', true)
         `);
     }
 
