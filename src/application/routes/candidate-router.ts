@@ -177,6 +177,7 @@ export default function CandidateRouter() {
         }
     });
 
+    // Get the candidate interview details to schedule interview
     CandidateRouter.get('/schedule/:application_id', async (req: Request, res: Response) => {
         try {
             const application_id = parseInt(req.params.application_id);
