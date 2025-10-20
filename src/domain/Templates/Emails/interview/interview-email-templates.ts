@@ -335,12 +335,7 @@ export class InterviewEmailTemplates {
         timeSlot: string,
         meetingURL?: string
     ): string {
-        const formattedDate = new Date(interviewDate).toLocaleDateString('en-US', {
-            weekday: 'long',
-            year: 'numeric',
-            month: 'long',
-            day: 'numeric'
-        });
+        const formattedDate = new Date(interviewDate)
 
         return `
             <!DOCTYPE html>

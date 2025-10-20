@@ -1,5 +1,5 @@
 import { ApplicationData } from "../../domain/models/applications";
-import { Candidate, CandidateDetailsResponse, CandidateDetailsResponseDPTUser, CreateCandidateRequest, GetCandidateAll } from "../../domain/models/candidate";
+import { Candidate, CandidateDetailsResponse, CandidateDetailsResponseDPTUser, CreateCandidateRequest, GetCandidateAll, GetFullCandidateDetails } from "../../domain/models/candidate";
 
 export interface CandidateDataSource {
     create(candidate: CreateCandidateRequest): Promise<Candidate>;
@@ -7,4 +7,5 @@ export interface CandidateDataSource {
     getAllCandidatesForDepartmentHead(vacancy_id: number): Promise<CandidateDetailsResponse>;
     getAllCandidatesForDepartmentUser(vacancy_id: number, userId: number): Promise<CandidateDetailsResponseDPTUser>;
     getCandidateDetails(application_id: number): Promise<ApplicationData | null>;
+    getFullCandidateDetails(application_id: number): Promise<GetFullCandidateDetails>;
 }

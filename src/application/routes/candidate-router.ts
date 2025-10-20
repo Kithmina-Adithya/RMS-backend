@@ -27,6 +27,7 @@ import { ApplicationRepositoryImpl } from "../../data/data-sources/postgresql/ap
 import { ShortlistCandidate } from "../../domain/use-cases/candidate_use_case/shortlist-candidate";
 import { GetCandidateInterviewDetails } from "../../domain/use-cases/candidate_use_case/get-interview-details";
 import { GetInterviewProcess, GetInterviewProcessesForScheduling } from "../../domain/use-cases/candidate_use_case/get-interview-process";
+import { GetFullCandidateDetailsImpl } from "../../domain/use-cases/candidate_use_case/get-full-candidate-details";
 
 export default function CandidateRouter() {
     const CandidateRouter = express.Router();
@@ -61,8 +62,9 @@ export default function CandidateRouter() {
     const shortlistCandidateUseCase = new ShortlistCandidate(CandidateDataSource, applicationRepositoryImpl);
     const getCandidateInterviewDetails = new GetCandidateInterviewDetails(applicationRepositoryImpl);
     const getInterviewProcessesForScheduling = new GetInterviewProcessesForScheduling(CandidateDataSource);
-    const getFullCandidateDetails = new GetFullCandidateDetails(CandidateDataSource);
+    const getFullCandidateDetails = new GetFullCandidateDetailsImpl(CandidateDataSource, applicationRepositoryImpl);
 
+    // Create a new candidate
     CandidateRouter.post(
         "/",
         validationMiddleware(createCandidateValidation),

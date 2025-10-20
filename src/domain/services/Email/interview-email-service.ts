@@ -24,7 +24,7 @@ export class InterviewEmailService {
                 timeSlot,
                 meetingURL
             ),
-            text: `Dear ${candidateName}, your scheduled interview on ${interviewDate.toLocaleDateString()} at ${timeSlot} has been canceled due to the vacancy being closed. We apologize for any inconvenience.`
+            text: `Dear ${candidateName}, your scheduled interview on ${interviewDate} at ${timeSlot} has been canceled due to the vacancy being closed. We apologize for any inconvenience.`
         };
         return this.emailProvider.sendEmail(emailData);
     }
@@ -139,8 +139,8 @@ export class InterviewEmailService {
               );
         
         const textMessage = isRescheduled
-            ? `Your interview has been rescheduled for ${scheduledInterview.interview_date.toLocaleDateString()} at ${scheduledInterview.time_slot}. Please update your calendar accordingly.`
-            : `Your interview has been scheduled successfully for ${scheduledInterview.interview_date.toLocaleDateString()} at ${scheduledInterview.time_slot}.`;
+            ? `Your interview has been rescheduled for ${scheduledInterview.interview_date} at ${scheduledInterview.time_slot}. Please update your calendar accordingly.`
+            : `Your interview has been scheduled successfully for ${scheduledInterview.interview_date} at ${scheduledInterview.time_slot}.`;
 
         const emailData: EmailData = {
             to: candidateEmail,

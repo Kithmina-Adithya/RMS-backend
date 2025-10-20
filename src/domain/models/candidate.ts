@@ -57,6 +57,7 @@ export interface interviewer_details {
     interviewer_id: number;
     interviewer_name: string;
     interviewer_email: string;
+    interview_user_comments?: string; // add the scores
 }
 
 //<--------------------------------------------------------------------------------->//
@@ -80,13 +81,18 @@ export interface GetFullCandidateDetails {
     candidate_email: string;
     candidate_phone_number?: string;
     main_status: string; // application main status
+    job_description_details?: job_description_details | null;
+    candidateScores?: candidateScores;
     selector_details?: selector_details[] | null;
     interview_process_details?: interview_process_details[] | null;
     interview_details?: interview_details[] | null;
+    interview_user_details?: interviewer_details[] | null;
     AI_score?: number;
     AI_report_link?: string;
-    CV_link?: string;
-    job_description_details?: job_description_details | null;
+    CV_PDF_link?: string;
+    HR_Approval_details?: HR_Approval_details;
+    DPT_head_Approval_details?: DPT_head_Approval_details;
+    joined_date?: Date;
 }
 
 export interface job_description_details {
@@ -98,6 +104,14 @@ export interface job_description_details {
     knowledge?: string;
     experience?: string;
     certifications?: string;
+}
+
+export interface candidateScores {
+    skills_score?: number;
+    values_score?: number;
+    knowledge_score?: number;
+    experience_score?: number;
+    certifications_score?: number;
 }
 
 export interface CandidateDetailsResponseDPTUser {
@@ -140,7 +154,7 @@ export interface Interview_processing {
 export interface interview_details {
     interview_id: number;
     interview_status: string;
-    interview_process_name: string;
+    interview_process_name?: string;
     interview_date?: Date;
     meeting_link?: string;
 }
@@ -181,4 +195,14 @@ export interface Recruited {
     candidate_email: string;
     candidate_phone_number?: string;
     application_status: string;
+}
+
+export interface HR_Approval_details {
+    HR_approval_status?: string;
+    comments?: string;
+}
+
+export interface DPT_head_Approval_details {
+    DPT_head_approval_status?: string;
+    comments?: string;
 }

@@ -1,6 +1,6 @@
 import { CandidateRepository } from "../interfaces/repositories/candidate-repository";
 import { CandidateDataSource } from "../../data/interfaces/candidate-datasource";
-import { Candidate, CandidateDetailsResponse, CandidateDetailsResponseDPTUser, CreateCandidateRequest } from "../models/candidate";
+import { Candidate, CandidateDetailsResponse, CandidateDetailsResponseDPTUser, CreateCandidateRequest, GetFullCandidateDetails } from "../models/candidate";
 import { InterviewProcess } from "../models/interview-process";
 import { ApplicationData } from "../models/applications";
 
@@ -55,5 +55,9 @@ export class CandidateRepositoryImpl implements CandidateRepository {
     async getInterviewProcessesForScheduling(vacancy_id: number, application_id: number): Promise<InterviewProcess[]> {
         // This would need to be implemented in the data source
         throw new Error("getInterviewProcessesForScheduling not implemented in candidate data source");
+    }
+
+    async getFullCandidateDetails(application_id: number): Promise<GetFullCandidateDetails> {
+        return await this.candidateDataSource.getFullCandidateDetails(application_id);
     }
 }

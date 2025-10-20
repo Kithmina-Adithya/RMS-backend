@@ -286,7 +286,7 @@ export class CandidateDataSourceImpl implements CandidateDataSource{
     private mapToInterviewProcessing(candidate: CandidateEntity, application: ApplicationEntity): Interview_processing {
         // Filter for scheduled/rescheduled interviews
         const activeInterviews = application.interviews?.filter((interview: InterviewEntity) => 
-            [process.env.INTERVIEW_SCHEDULED_STATUS, process.env.INTERVIEW_RESCHEDULED_STATUS].includes(interview.status)
+            [process.env.INTERVIEW_SCHEDULED_STATUS, process.env.INTERVIEW_RESCHEDULED_STATUS, process.env.INTERVIEW_DONE_STATUS].includes(interview.status)
         ) || [];
 
         console.log('Application interviews:', application.interviews);
@@ -411,5 +411,425 @@ export class CandidateDataSourceImpl implements CandidateDataSource{
                 certifications: application.vacancy.jobProfile.certifications
             } : undefined
         };
+    }
+
+    // Get full candidate details by application ID
+    async getFullCandidateDetails(application_id: number): Promise<any> {
+        // Fetch the application with all related data
+        const application = await this.candidateRepository
+            .createQueryBuilder('candidate')
+            .leftJoinAndSelect('candidate.applications', 'application')
+            .leftJoinAndSelect('application.vacancy', 'vacancy')
+            .leftJoinAndSelect('vacancy.jobProfile', 'jobProfile')
+            .leftJoinAndSelect('application.selector', 'selector')
+            .leftJoinAndSelect('application.interviews', 'interview')
+            .leftJoinAndSelect('interview.interviewProcess', 'interviewProcess')
+            .leftJoinAndSelect('interview.interviewUsers', 'interviewUser')
+            .leftJoinAndSelect('interviewUser.user', 'interviewer')
+            .leftJoinAndSelect('application.departmentHeadApproval', 'deptHeadApproval')
+            .leftJoinAndSelect('application.hrApproval', 'hrApproval')
+            .where('application.application_id = :application_id', { application_id })
+            .getOne();
+
+        if (!application || !application.applications || application.applications.length === 0) {
+            throw new Error(`Application with ID ${application_id} not found`);
+        }
+
+        const app = application.applications[0];
+        const candidate = application;
+
+        // Build the basic response
+        const response: any = {
+            application_id: app.application_id,
+            candidate_id: candidate.candidate_id,
+            candidate_name: candidate.name,
+            candidate_email: candidate.email,
+            candidate_phone_number: candidate.phone_number,
+            main_status: app.status,
+            AI_score: this.calculateAIScore(app),
+            AI_report_link: app.AI_report_link,
+            CV_PDF_link: app.CV_PDF_link
+        };
+
+        // Add job description details
+        if (app.vacancy && app.vacancy.jobProfile) {
+            response.job_description_details = {
+                job_profile_id: app.vacancy.jobProfile.job_profile_id,
+                job_profile_title: app.vacancy.jobProfile.job_profile_title,
+                vacancy_id: app.vacancy.vacancy_id,
+                skills: app.vacancy.jobProfile.skills,
+                values: app.vacancy.jobProfile.values,
+                knowledge: app.vacancy.jobProfile.knowledge,
+                experience: app.vacancy.jobProfile.experience,
+                certifications: app.vacancy.jobProfile.certifications
+            };
+        }
+
+        // Add candidate scores
+        response.candidateScores = {
+            skills_score: app.skill_score,
+            values_score: app.value_score,
+            knowledge_score: app.knowledge_score,
+            experience_score: app.experience_score,
+            certifications_score: app.certification_score
+        };
+
+        // Conditional data based on status
+        const status = app.status.toLowerCase();
+
+        // If status is "Pending", include selector details
+        if (status === 'pending') {
+            if (app.selector) {
+                response.selector_details = [{
+                    selector_id: app.selector.id,
+                    selector_name: app.selector.name,
+                    selector_email: app.selector.email
+                }];
+            }
+        }
+
+        // If status is "Selected" or interview-related, include interview details
+        if (status === 'selected' || status === 'scheduled' || status === 'interview_processing' || 
+            status === 'interview_done') {
+            
+            // Add selector details if available
+            if (app.selector) {
+                response.selector_details = [{
+                    selector_id: app.selector.id,
+                    selector_name: app.selector.name,
+                    selector_email: app.selector.email
+                }];
+            }
+
+            // Get all interview processes for this vacancy
+            if (app.interviews && app.interviews.length > 0) {
+                const interviewProcessSet = new Set<number>();
+                const interviewDetailsList: any[] = [];
+                const interviewUserDetailsList: any[] = [];
+
+                app.interviews.forEach((interview: any) => {
+                    // Add interview process
+                    if (interview.interviewProcess) {
+                        interviewProcessSet.add(interview.interviewProcess.interview_process_id);
+                    }
+
+                    // Add interview details (only for scheduled/rescheduled interviews)
+                    if (interview.status === 'Scheduled' || interview.status === 'Rescheduled') {
+                        interviewDetailsList.push({
+                            interview_id: interview.interview_id,
+                            interview_status: interview.status,
+                            interview_process_name: interview.interviewProcess?.name,
+                            interview_date: interview.date,
+                            meeting_link: interview.meeting_URL
+                        });
+                    }
+
+                    // Add interviewer details
+                    if (interview.interviewUsers && interview.interviewUsers.length > 0) {
+                        interview.interviewUsers.forEach((interviewUser: any) => {
+                            if (interviewUser.user) {
+                                interviewUserDetailsList.push({
+                                    interviewer_id: interviewUser.user.id,
+                                    interviewer_name: interviewUser.user.name,
+                                    interviewer_email: interviewUser.user.email,
+                                    interview_user_comments: interviewUser.comment
+                                });
+                            }
+                        });
+                    }
+                });
+
+                // Add interview processes
+                if (interviewProcessSet.size > 0) {
+                    response.interview_process_details = app.interviews
+                        .filter((interview: any) => interview.interviewProcess)
+                        .map((interview: any) => ({
+                            interview_process_id: interview.interviewProcess.interview_process_id,
+                            interview_process_name: interview.interviewProcess.name
+                        }))
+                        .filter((item: any, index: number, self: any[]) => 
+                            self.findIndex((t: any) => t.interview_process_id === item.interview_process_id) === index
+                        );
+                }
+
+                if (interviewDetailsList.length > 0) {
+                    response.interview_details = interviewDetailsList;
+                }
+
+                if (interviewUserDetailsList.length > 0) {
+                    response.interview_user_details = interviewUserDetailsList;
+                }
+            }
+        }
+
+        // If status is "Interview_Done", include approval details
+        if (status === 'interview_done' || status === 'interview done') {
+            // Include all the interview-related details
+            if (app.selector) {
+                response.selector_details = [{
+                    selector_id: app.selector.id,
+                    selector_name: app.selector.name,
+                    selector_email: app.selector.email
+                }];
+            }
+
+            // Add interview information
+            if (app.interviews && app.interviews.length > 0) {
+                const interviewProcessSet = new Set<number>();
+                const interviewDetailsList: any[] = [];
+                const interviewUserDetailsList: any[] = [];
+
+                app.interviews.forEach((interview: any) => {
+                    if (interview.interviewProcess) {
+                        interviewProcessSet.add(interview.interviewProcess.interview_process_id);
+                    }
+
+                    interviewDetailsList.push({
+                        interview_id: interview.interview_id,
+                        interview_status: interview.status,
+                        interview_process_name: interview.interviewProcess?.name,
+                        interview_date: interview.date,
+                        meeting_link: interview.meeting_URL
+                    });
+
+                    if (interview.interviewUsers && interview.interviewUsers.length > 0) {
+                        interview.interviewUsers.forEach((interviewUser: any) => {
+                            if (interviewUser.user) {
+                                interviewUserDetailsList.push({
+                                    interviewer_id: interviewUser.user.id,
+                                    interviewer_name: interviewUser.user.name,
+                                    interviewer_email: interviewUser.user.email,
+                                    interview_user_comments: interviewUser.comment
+                                });
+                            }
+                        });
+                    }
+                });
+
+                if (interviewProcessSet.size > 0) {
+                    response.interview_process_details = app.interviews
+                        .filter((interview: any) => interview.interviewProcess)
+                        .map((interview: any) => ({
+                            interview_process_id: interview.interviewProcess.interview_process_id,
+                            interview_process_name: interview.interviewProcess.name
+                        }))
+                        .filter((item: any, index: number, self: any[]) => 
+                            self.findIndex((t: any) => t.interview_process_id === item.interview_process_id) === index
+                        );
+                }
+
+                if (interviewDetailsList.length > 0) {
+                    response.interview_details = interviewDetailsList;
+                }
+
+                if (interviewUserDetailsList.length > 0) {
+                    response.interview_user_details = interviewUserDetailsList;
+                }
+            }
+
+            // Add HR approval details
+            if (app.hrApproval) {
+                response.HR_Approval_details = {
+                    HR_approval_status: app.hrApproval.status,
+                    comments: app.hrApproval.comments
+                };
+            }
+
+            // Add Department Head approval details
+            if (app.departmentHeadApproval) {
+                response.DPT_head_Approval_details = {
+                    DPT_head_approval_status: app.departmentHeadApproval.status,
+                    comments: app.departmentHeadApproval.comments
+                };
+            }
+        }
+
+        // If status is "Approved", include approval and recruitment details
+        if (status === 'approved') {
+            // Include all previous details
+            if (app.selector) {
+                response.selector_details = [{
+                    selector_id: app.selector.id,
+                    selector_name: app.selector.name,
+                    selector_email: app.selector.email
+                }];
+            }
+
+            // Add interview information
+            if (app.interviews && app.interviews.length > 0) {
+                const interviewProcessSet = new Set<number>();
+                const interviewDetailsList: any[] = [];
+                const interviewUserDetailsList: any[] = [];
+
+                app.interviews.forEach((interview: any) => {
+                    if (interview.interviewProcess) {
+                        interviewProcessSet.add(interview.interviewProcess.interview_process_id);
+                    }
+
+                    interviewDetailsList.push({
+                        interview_id: interview.interview_id,
+                        interview_status: interview.status,
+                        interview_process_name: interview.interviewProcess?.name,
+                        interview_date: interview.date,
+                        meeting_link: interview.meeting_URL
+                    });
+
+                    if (interview.interviewUsers && interview.interviewUsers.length > 0) {
+                        interview.interviewUsers.forEach((interviewUser: any) => {
+                            if (interviewUser.user) {
+                                interviewUserDetailsList.push({
+                                    interviewer_id: interviewUser.user.id,
+                                    interviewer_name: interviewUser.user.name,
+                                    interviewer_email: interviewUser.user.email,
+                                    interview_user_comments: interviewUser.comment
+                                });
+                            }
+                        });
+                    }
+                });
+
+                if (interviewProcessSet.size > 0) {
+                    response.interview_process_details = app.interviews
+                        .filter((interview: any) => interview.interviewProcess)
+                        .map((interview: any) => ({
+                            interview_process_id: interview.interviewProcess.interview_process_id,
+                            interview_process_name: interview.interviewProcess.name
+                        }))
+                        .filter((item: any, index: number, self: any[]) => 
+                            self.findIndex((t: any) => t.interview_process_id === item.interview_process_id) === index
+                        );
+                }
+
+                if (interviewDetailsList.length > 0) {
+                    response.interview_details = interviewDetailsList;
+                }
+
+                if (interviewUserDetailsList.length > 0) {
+                    response.interview_user_details = interviewUserDetailsList;
+                }
+            }
+
+            // Add HR approval details
+            if (app.hrApproval) {
+                response.HR_Approval_details = {
+                    HR_approval_status: app.hrApproval.status,
+                    comments: app.hrApproval.comments
+                };
+            }
+
+            // Add Department Head approval details
+            if (app.departmentHeadApproval) {
+                response.DPT_head_Approval_details = {
+                    DPT_head_approval_status: app.departmentHeadApproval.status,
+                    comments: app.departmentHeadApproval.comments
+                };
+            }
+
+            // Add joined date if available
+            response.joined_date = candidate.join_date;
+        }
+
+        // If status is "Recruited", include all details including joined date
+        if (status === 'recruited') {
+            // Include all previous details
+            if (app.selector) {
+                response.selector_details = [{
+                    selector_id: app.selector.id,
+                    selector_name: app.selector.name,
+                    selector_email: app.selector.email
+                }];
+            }
+
+            // Add interview information
+            if (app.interviews && app.interviews.length > 0) {
+                const interviewProcessSet = new Set<number>();
+                const interviewDetailsList: any[] = [];
+                const interviewUserDetailsList: any[] = [];
+
+                app.interviews.forEach((interview: any) => {
+                    if (interview.interviewProcess) {
+                        interviewProcessSet.add(interview.interviewProcess.interview_process_id);
+                    }
+
+                    interviewDetailsList.push({
+                        interview_id: interview.interview_id,
+                        interview_status: interview.status,
+                        interview_process_name: interview.interviewProcess?.name,
+                        interview_date: interview.date,
+                        meeting_link: interview.meeting_URL
+                    });
+
+                    if (interview.interviewUsers && interview.interviewUsers.length > 0) {
+                        interview.interviewUsers.forEach((interviewUser: any) => {
+                            if (interviewUser.user) {
+                                interviewUserDetailsList.push({
+                                    interviewer_id: interviewUser.user.id,
+                                    interviewer_name: interviewUser.user.name,
+                                    interviewer_email: interviewUser.user.email,
+                                    interview_user_comments: interviewUser.comment
+                                });
+                            }
+                        });
+                    }
+                });
+
+                if (interviewProcessSet.size > 0) {
+                    response.interview_process_details = app.interviews
+                        .filter((interview: any) => interview.interviewProcess)
+                        .map((interview: any) => ({
+                            interview_process_id: interview.interviewProcess.interview_process_id,
+                            interview_process_name: interview.interviewProcess.name
+                        }))
+                        .filter((item: any, index: number, self: any[]) => 
+                            self.findIndex((t: any) => t.interview_process_id === item.interview_process_id) === index
+                        );
+                }
+
+                if (interviewDetailsList.length > 0) {
+                    response.interview_details = interviewDetailsList;
+                }
+
+                if (interviewUserDetailsList.length > 0) {
+                    response.interview_user_details = interviewUserDetailsList;
+                }
+            }
+
+            // Add HR approval details
+            if (app.hrApproval) {
+                response.HR_Approval_details = {
+                    HR_approval_status: app.hrApproval.status,
+                    comments: app.hrApproval.comments
+                };
+            }
+
+            // Add Department Head approval details
+            if (app.departmentHeadApproval) {
+                response.DPT_head_Approval_details = {
+                    DPT_head_approval_status: app.departmentHeadApproval.status,
+                    comments: app.departmentHeadApproval.comments
+                };
+            }
+
+            // Add joined date
+            response.joined_date = candidate.join_date;
+        }
+
+        return response;
+    }
+
+    // Helper method to calculate AI score
+    private calculateAIScore(application: any): number | undefined {
+        const scores = [
+            application.knowledge_score,
+            application.skill_score,
+            application.value_score,
+            application.experience_score,
+            application.certification_score
+        ].filter(score => score !== null && score !== undefined);
+
+        if (scores.length === 0) return undefined;
+
+        const sum = scores.reduce((acc, score) => acc + parseFloat(score.toString()), 0);
+        return Math.round((sum / scores.length) * 100) / 100;
     }
 }
