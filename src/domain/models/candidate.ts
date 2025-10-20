@@ -71,6 +71,35 @@ export interface CandidateDetailsResponse {
     Rejected: Rejected[]; // all the Selection_rejected, Not approved, Dropped applications are there
 }
 
+//-------------------------------------------------------------------------------------//
+
+export interface GetFullCandidateDetails {
+    application_id: number;
+    candidate_id: number;
+    candidate_name: string;
+    candidate_email: string;
+    candidate_phone_number?: string;
+    main_status: string; // application main status
+    selector_details?: selector_details[] | null;
+    interview_process_details?: interview_process_details[] | null;
+    interview_details?: interview_details[] | null;
+    AI_score?: number;
+    AI_report_link?: string;
+    CV_link?: string;
+    job_description_details?: job_description_details | null;
+}
+
+export interface job_description_details {
+    job_profile_id: number;
+    job_profile_title: string;
+    vacancy_id: number;
+    skills?: string;
+    values?: string;
+    knowledge?: string;
+    experience?: string;
+    certifications?: string;
+}
+
 export interface CandidateDetailsResponseDPTUser {
     Pending: Pending[];
     Interview_processing: Interview_processing[];

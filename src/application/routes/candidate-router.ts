@@ -61,6 +61,7 @@ export default function CandidateRouter() {
     const shortlistCandidateUseCase = new ShortlistCandidate(CandidateDataSource, applicationRepositoryImpl);
     const getCandidateInterviewDetails = new GetCandidateInterviewDetails(applicationRepositoryImpl);
     const getInterviewProcessesForScheduling = new GetInterviewProcessesForScheduling(CandidateDataSource);
+    const getFullCandidateDetails = new GetFullCandidateDetails(CandidateDataSource);
 
     CandidateRouter.post(
         "/",
@@ -212,6 +213,25 @@ export default function CandidateRouter() {
             });
         } catch (error) {
             console.error('Error fetching interview processes:', error);
+            res.status(ErrorHttpStatusCode.INTERNAL_SERVER_ERROR).json({
+                success: false,
+                message: successCodes.FAILD_TO_RETRIVE_DATA,
+                error: error instanceof Error ? error.message : "Unknown error"
+            });
+        }
+    });
+
+    // Full detailed Candidate details API can be added here
+    CandidateRouter.get('/full-details/:application_id', async (req: Request, res: Response) => {
+        try {
+            const application_id = parseInt(req.params.application_id);
+            const candidateDetails = await getFullCandidateDetails.execute(application_id);
+            res.status(SuccessHttpStatusCode.OK).json({
+                success: true,
+                data: candidateDetails,
+            });
+        } catch (error) {
+            console.error('Error fetching full candidate details:', error);
             res.status(ErrorHttpStatusCode.INTERNAL_SERVER_ERROR).json({
                 success: false,
                 message: successCodes.FAILD_TO_RETRIVE_DATA,
