@@ -286,7 +286,7 @@ export class CandidateDataSourceImpl implements CandidateDataSource{
     private mapToInterviewProcessing(candidate: CandidateEntity, application: ApplicationEntity): Interview_processing {
         // Filter for scheduled/rescheduled interviews
         const activeInterviews = application.interviews?.filter((interview: InterviewEntity) => 
-            [process.env.INTERVIEW_SCHEDULED_STATUS, process.env.INTERVIEW_RESCHEDULED_STATUS, process.env.INTERVIEW_DONE_STATUS].includes(interview.status)
+            [process.env.INTERVIEW_SCHEDULED_STATUS, process.env.INTERVIEW_RESCHEDULED_STATUS, process.env.INTERVIEW_DONE_STATUS, process.env.INTERVIEW_NOT_ATTENDED_STATUS, process.env.INTERVIEW_CANCELED_STATUS].includes(interview.status)
         ) || [];
 
         console.log('Application interviews:', application.interviews);
