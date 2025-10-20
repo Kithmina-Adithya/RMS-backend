@@ -235,6 +235,14 @@ export class InterviewRepositoryImpl implements InterviewDataSource {
                 await queryRunner.manager.save(InterviewUserEntity, interviewUsers);
             }
 
+            // Update application status to Interview_processing
+            await queryRunner.manager
+                .createQueryBuilder()
+                .update(ApplicationEntity)
+                .set({ status: process.env.INTERVIEW_PROCESSING_STATUS })
+                .where('application_id = :application_id', { application_id: interviewData.application_id })
+                .execute();
+
             await queryRunner.commitTransaction();
 
             // Return the saved interview data in the expected format

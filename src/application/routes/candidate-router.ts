@@ -204,7 +204,7 @@ export default function CandidateRouter() {
     });
 
     // GET: All interview processes for scheduling interviews
-    CandidateRouter.get('/interview-processes', async (req: Request, res: Response) => {
+    CandidateRouter.post('/interview-processes', async (req: Request, res: Response) => {
         try {
             const vacancy_id = parseInt(req.body.vacancy_id);
             const application_id = parseInt(req.body.application_id);

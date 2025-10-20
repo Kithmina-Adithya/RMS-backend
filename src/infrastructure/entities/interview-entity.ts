@@ -19,10 +19,10 @@ export class InterviewEntity {
   @Column({ type: "integer" })
   application_id!: number;
 
-  @Column({ type: "date" })
+  @Column({ type: "date", nullable: true })
   date!: Date;
 
-  @Column({ type: "varchar", length: 50 })
+  @Column({ type: "varchar", length: 50, nullable: true })
   time_slot!: string;
 
   @Column({ type: "text", nullable: true })

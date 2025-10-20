@@ -28,12 +28,14 @@ export class CreateInterviewTable1693150000005 implements MigrationInterface {
                 },
                 {
                     name: "date",
-                    type: "date"
+                    type: "date",
+                    isNullable: true
                 },
                 {
                     name: "time_slot",
                     type: "varchar",
-                    length: "50"
+                    length: "50",
+                    isNullable: true
                 },
                 {
                     name: "meeting_URL",

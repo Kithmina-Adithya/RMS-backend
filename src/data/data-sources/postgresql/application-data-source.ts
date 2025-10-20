@@ -5,12 +5,18 @@ import { ApplicationData, ApplicationInfo, CreateApplicationRequest } from "../.
 import { ApplicationDataSource } from "../../interfaces/application-datasource";
 import { Candidate, CreateCandidateRequest, interview_details } from "../../../domain/models/candidate";
 import { interview_details_scheduled } from "../../../domain/models/interview";
+import { InterviewEntity } from "../../../infrastructure/entities/interview-entity";
+import { InterviewProcessEntity } from "../../../infrastructure/entities/interview-process-entity";
 
 export class ApplicationRepositoryImpl implements ApplicationDataSource {
     private applicationRepository: Repository<ApplicationEntity>;
+    private interviewRepository: Repository<InterviewEntity>;
+    private interviewProcessRepository: Repository<InterviewProcessEntity>;
 
     constructor() {
         this.applicationRepository = AppDataSource.getRepository(ApplicationEntity);
+        this.interviewRepository = AppDataSource.getRepository(InterviewEntity);
+        this.interviewProcessRepository = AppDataSource.getRepository(InterviewProcessEntity);
     }
 
     async getApplicationDetailsByJobProfileId(jobProfileId: number): Promise<ApplicationInfo[]> {
@@ -188,8 +194,60 @@ export class ApplicationRepositoryImpl implements ApplicationDataSource {
     }
 
     async updateStatus(applicationId: number, status: string): Promise<boolean> {
-        const result = await this.applicationRepository.update({ application_id: applicationId }, { status });
-        return result.affected !== undefined && result.affected > 0;
+        const queryRunner = AppDataSource.createQueryRunner();
+        await queryRunner.connect();
+        await queryRunner.startTransaction();
+
+        try {
+            // Update the application status
+            const result = await queryRunner.manager.update(
+                ApplicationEntity, 
+                { application_id: applicationId }, 
+                { status }
+            );
+
+            if (!result.affected || result.affected === 0) {
+                await queryRunner.rollbackTransaction();
+                return false;
+            }
+
+            // If status is "Selected", create pending interviews for each interview process
+            if (status === 'Selected') {
+                // Get the application with vacancy_id
+                const application = await queryRunner.manager.findOne(ApplicationEntity, {
+                    where: { application_id: applicationId }
+                });
+
+                if (application && application.vacancy_id) {
+                    // Get all interview processes for this vacancy
+                    const interviewProcesses = await queryRunner.manager.find(InterviewProcessEntity, {
+                        where: { vacancy_id: application.vacancy_id }
+                    });
+
+                    // Create a pending interview for each interview process
+                    if (interviewProcesses && interviewProcesses.length > 0) {
+                        const pendingInterviews = interviewProcesses.map(process => 
+                            queryRunner.manager.create(InterviewEntity, {
+                                interview_process_id: process.interview_process_id,
+                                vacancy_id: application.vacancy_id!,
+                                application_id: applicationId,
+                                status: 'Pending'
+                            })
+                        );
+
+                        await queryRunner.manager.save(InterviewEntity, pendingInterviews);
+                    }
+                }
+            }
+
+            await queryRunner.commitTransaction();
+            return true;
+        } catch (error) {
+            await queryRunner.rollbackTransaction();
+            throw error;
+        } finally {
+            await queryRunner.release();
+        }
     }
             
 }
