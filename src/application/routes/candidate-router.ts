@@ -28,6 +28,7 @@ import { ShortlistCandidate } from "../../domain/use-cases/candidate_use_case/sh
 import { GetCandidateInterviewDetails } from "../../domain/use-cases/candidate_use_case/get-interview-details";
 import { GetInterviewProcess, GetInterviewProcessesForScheduling } from "../../domain/use-cases/candidate_use_case/get-interview-process";
 import { GetFullCandidateDetailsImpl } from "../../domain/use-cases/candidate_use_case/get-full-candidate-details";
+import { ApproveCandidate} from "../../domain/use-cases/candidate_use_case/approve-candidate";
 
 export default function CandidateRouter() {
     const CandidateRouter = express.Router();
@@ -63,6 +64,7 @@ export default function CandidateRouter() {
     const getCandidateInterviewDetails = new GetCandidateInterviewDetails(applicationRepositoryImpl);
     const getInterviewProcessesForScheduling = new GetInterviewProcessesForScheduling(CandidateDataSource);
     const getFullCandidateDetails = new GetFullCandidateDetailsImpl(CandidateDataSource, applicationRepositoryImpl);
+    const approveCandidateUseCase = new ApproveCandidate(CandidateDataSource, applicationRepositoryImpl, userRepositoryImpl);
 
     // Create a new candidate
     CandidateRouter.post(
@@ -237,6 +239,25 @@ export default function CandidateRouter() {
             res.status(ErrorHttpStatusCode.INTERNAL_SERVER_ERROR).json({
                 success: false,
                 message: successCodes.FAILD_TO_RETRIVE_DATA,
+                error: error instanceof Error ? error.message : "Unknown error"
+            });
+        }
+    });
+
+    // Approve candidate using department head and hr
+    CandidateRouter.put('/approve', async (req: Request, res: Response) => {
+        try {
+            const result = await approveCandidateUseCase.execute(req.body);
+            res.status(SuccessHttpStatusCode.OK).json({
+                success: true,
+                data: result,
+                message: "Candidate approved successfully"
+            });
+        } catch (error) {
+            console.error('Error approving candidate:', error);
+            res.status(ErrorHttpStatusCode.INTERNAL_SERVER_ERROR).json({
+                success: false,
+                message: successCodes.FAILD_TO_UPDATE_DATA,
                 error: error instanceof Error ? error.message : "Unknown error"
             });
         }

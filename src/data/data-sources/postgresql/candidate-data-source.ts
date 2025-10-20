@@ -75,6 +75,8 @@ export class CandidateDataSourceImpl implements CandidateDataSource{
         return interviewProcess || null;
     }
 
+    
+
     // Get interview processes for scheduling interviews 
     // Check the interview table for this given application_id and check the status ("Scheduled" / "Rescheduled" / "Done")
     // If any of these statuses are available, set selectable_status to False, else True
@@ -144,11 +146,25 @@ export class CandidateDataSourceImpl implements CandidateDataSource{
             Recruited: []
         };
 
-        candidates.forEach(candidate => {
+            candidates.forEach(candidate => {
             candidate.applications?.forEach(application => {
                 const status = application.status;
                 console.log(`Processing application ID ${application.application_id} with status: ${status}`);
-
+                
+                // Check if application status is "Interview_processing" but all interviews are actually done
+                if (status === process.env.INTERVIEW_PROCESSING_STATUS) {
+                    const allInterviews = application.interviews || [];
+                    const allInterviewsDone = allInterviews.length > 0 && allInterviews.every((interview: any) => 
+                        interview.status === process.env.INTERVIEW_DONE_STATUS
+                    );
+                    
+                    if (allInterviewsDone) {
+                        // If all interviews are done, treat it as Interview_Done
+                        result.Interview_Done.push(this.mapToInterviewDone(candidate, application));
+                        return;
+                    }
+                }
+                
                 switch (status) {
                     case process.env.PENDING_STATUS:
                         result.Pending.push(this.mapToPending(candidate, application));
@@ -284,12 +300,11 @@ export class CandidateDataSourceImpl implements CandidateDataSource{
     }
 
     private mapToInterviewProcessing(candidate: CandidateEntity, application: ApplicationEntity): Interview_processing {
-        // Filter for scheduled/rescheduled interviews
+        // Filter for scheduled/rescheduled interviews only (exclude done interviews)
         const activeInterviews = application.interviews?.filter((interview: InterviewEntity) => 
-            [process.env.INTERVIEW_SCHEDULED_STATUS, process.env.INTERVIEW_RESCHEDULED_STATUS, process.env.INTERVIEW_DONE_STATUS, process.env.INTERVIEW_NOT_ATTENDED_STATUS, process.env.INTERVIEW_CANCELED_STATUS, "Pending"].includes(interview.status)
+            [process.env.INTERVIEW_SCHEDULED_STATUS, process.env.INTERVIEW_RESCHEDULED_STATUS, "Pending"].includes(interview.status)
         ) || [];
-
-        console.log('Application interviews:', application.interviews);
+        
         console.log('Active interviews after filtering:', activeInterviews);
 
         // Get interview processes from the vacancy

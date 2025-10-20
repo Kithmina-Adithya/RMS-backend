@@ -206,3 +206,10 @@ export interface DPT_head_Approval_details {
     DPT_head_approval_status?: string;
     comments?: string;
 }
+
+export interface ApproveCanidateDetails {
+    application_id: number;
+    userId: number;
+    Status: string;
+    rejectReason?: string;
+}
