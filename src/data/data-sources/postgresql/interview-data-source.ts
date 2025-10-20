@@ -210,18 +210,46 @@ export class InterviewRepositoryImpl implements InterviewDataSource {
                 throw new Error('Interview process ID is required');
             }
 
-            // Create new interview entity with correctly mapped fields
-            const newInterview = this.interviewRepository.create({
-                interview_process_id: interviewProcessId,
-                vacancy_id: application.vacancy_id,
-                application_id: interviewData.application_id,
-                date: interviewData.interview_date,
-                time_slot: interviewData.time_slot,
-                meeting_URL: interviewData.meeting_URL,
-                status: interviewData.interview_status || 'Scheduled'
+            // Find the existing pending interview for this application and interview process
+            const existingInterview = await queryRunner.manager.findOne(InterviewEntity, {
+                where: {
+                    application_id: interviewData.application_id,
+                    interview_process_id: interviewProcessId,
+                    status: 'Pending'
+                }
             });
 
-            const savedInterview = await queryRunner.manager.save(InterviewEntity, newInterview);
+            let savedInterview: InterviewEntity;
+
+            if (existingInterview) {
+                // Update the existing pending interview with schedule details
+                existingInterview.date = interviewData.interview_date;
+                existingInterview.time_slot = interviewData.time_slot;
+                existingInterview.meeting_URL = interviewData.meeting_URL;
+                existingInterview.status = interviewData.interview_status || 'Scheduled';
+
+                savedInterview = await queryRunner.manager.save(InterviewEntity, existingInterview);
+            } else {
+                // If no pending interview exists, create a new one
+                const newInterview = this.interviewRepository.create({
+                    interview_process_id: interviewProcessId,
+                    vacancy_id: application.vacancy_id,
+                    application_id: interviewData.application_id,
+                    date: interviewData.interview_date,
+                    time_slot: interviewData.time_slot,
+                    meeting_URL: interviewData.meeting_URL,
+                    status: interviewData.interview_status || 'Scheduled'
+                });
+
+                savedInterview = await queryRunner.manager.save(InterviewEntity, newInterview);
+            }
+
+            // Delete existing interview users for this interview (if updating)
+            if (existingInterview) {
+                await queryRunner.manager.delete(InterviewUserEntity, {
+                    interview_id: savedInterview.interview_id
+                });
+            }
 
             // Save interview users if provided
             if (interviewData.interview_user && interviewData.interview_user.length > 0) {

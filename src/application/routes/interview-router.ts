@@ -64,7 +64,7 @@ export default function InterviewRouter() {
     );
 
     // schedule an interview
-    interviewRouter.post('/schedule', async (req: Request, res: Response) => {
+    interviewRouter.put('/schedule', async (req: Request, res: Response) => {
         try {
             // Get the body 
             const scheduleInterviews = await scheduleInterviewUseCase.execute(req.body);
