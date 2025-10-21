@@ -9,10 +9,7 @@ export interface VacancyDataSource{
     closeExpiredVacancies(): Promise<number>;
     getUpcomingVacancies(daysAhead?: number): Promise<VacancyCard[]>;
     getVacanciesByDepartmentId(departmentId: number): Promise<VacancyCard[]>;
-<<<<<<< HEAD
     getActiveVacancies(): Promise<VacancyCandidatePage[]>;
-=======
-
     findActiveVacanciesByJobProfileId(jobProfileId: number): Promise<Vacancy[]>;
->>>>>>> 9c6850d8f662035166ef476d8f210749cb014692
+    getActiveVacanciesByDepartmentId(departmentId: number): Promise<VacancyCandidatePage[]>;
 }

@@ -1,6 +1,6 @@
 import express, { Request, Response } from 'express';
 import successCodes from "../../config/success.codes";
-import { GetActiveVacanciesUseCase, GetAllVacancyCardsUseCase, GetApplicationIdsByVacancyIdUseCase, GetSelectorsByVacancyIdUseCase, GetVacancyByDepartmentIdUseCase, GetVacancyByIdUseCase } from '../../domain/use-cases/vacancy_use_cases/get-all-vacancy-details';
+import { GetActiveVacanciesByDepartmentIdUseCase, GetActiveVacanciesUseCase, GetAllVacancyCardsUseCase, GetApplicationIdsByVacancyIdUseCase, GetSelectorsByVacancyIdUseCase, GetVacancyByDepartmentIdUseCase, GetVacancyByIdUseCase } from '../../domain/use-cases/vacancy_use_cases/get-all-vacancy-details';
 import { VacancyRepositoryImpl } from '../../data/data-sources/postgresql/vacancy-data-source';
 import { validationMiddleware } from '../middlewares/validation.middleware';
 import { createVacancyValidation, updateVacancyValidation } from '../../validations/Vacancy';
@@ -179,6 +179,27 @@ export default function VacancyRouter() {
             });
         } catch (error) {
             console.error("Error fetching active vacancies:", error);
+            res.status(500).json({
+                success: false,
+                message: successCodes.FAILD_TO_RETRIVE_DATA,
+                error: error instanceof Error ? error.message : "Unknown error"
+            });
+        }
+    });
+
+    vacancyRouter.get('/candidate/active/department/:departmentId', async (req: Request, res: Response) => {
+        try {
+            const departmentId = parseInt(req.params.departmentId);
+            const useCase = new GetActiveVacanciesByDepartmentIdUseCase(vacancyRepository);
+            const activeVacancies = await useCase.execute(departmentId);
+
+            res.status(200).json({
+                success: true,
+                message: successCodes.SUCCESSFULLY_DATA_RETRIVED,
+                data: activeVacancies
+            });
+        } catch (error) {
+            console.error("Error fetching active vacancies by department:", error);
             res.status(500).json({
                 success: false,
                 message: successCodes.FAILD_TO_RETRIVE_DATA,
