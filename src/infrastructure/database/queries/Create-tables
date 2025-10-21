@@ -338,7 +338,7 @@ INSERT INTO features (feature_id, feature_name, is_active) VALUES
 -- To the Candidates table
 -- Add password column
 ALTER TABLE candidates 
-ADD COLUMN password VARCHAR(255) NOT NULL;
+ADD COLUMN password VARCHAR(255) NULL;
 
 -- Add linkedIn_link column
 ALTER TABLE candidates 
@@ -355,7 +355,7 @@ ADD COLUMN portfolio_link TEXT NULL;
 -- TO the Vacancy table
 -- Add job_type column
 ALTER TABLE vacancy 
-ADD COLUMN job_type VARCHAR(255) NOT NULL;
+ADD COLUMN job_type VARCHAR(255) NULL;
 
 -- Add additional_details column
 ALTER TABLE vacancy 
