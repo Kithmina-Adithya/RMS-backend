@@ -39,6 +39,16 @@ export class ToggleInterviewStatusImpl implements ToggleInterviewStatusUseCase {
             );
         }
 
+        // Check whether the existing interview status is Schedule or Rescheduled
+        if (interviewExists.interview_status !== "Scheduled" && interviewExists.interview_status !== "Rescheduled") {
+            throw new BadRequestError(
+                ErrorCodes.E26,
+                "Interview status must be either 'Scheduled' or 'Rescheduled'.",
+                true,
+                ErrorTypes.DATA
+            );
+        }
+
         // Update the interview status
         const interviewDetails = await this.interviewRepository.updateStatus(toggleStatusData);
 
