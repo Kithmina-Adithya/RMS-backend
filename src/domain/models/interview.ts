@@ -34,6 +34,8 @@ export interface interview_user {
   interview_user_id: number;
   interview_user_email?: string;
   interview_user_name?: string;
+  interview_user_comments?: string; // add the scores
+  feedback_status?: string;
 }
 
 export interface interview_process_details {  

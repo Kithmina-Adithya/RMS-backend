@@ -178,7 +178,9 @@ export class ApplicationRepositoryImpl implements ApplicationDataSource {
                     ? interview.interviewUsers.map(iu => ({
                         interview_user_id: iu.user.id,
                         interview_user_email: iu.user.email,
-                        interview_user_name: iu.user.name
+                        interview_user_name: iu.user.name,
+                        interview_user_comments: iu.comment,
+                        feedback_status: iu.status,
                     }))
                     : null,
                 interview_date: interview.date,
