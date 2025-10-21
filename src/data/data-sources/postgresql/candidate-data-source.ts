@@ -100,6 +100,11 @@ export class CandidateDataSourceImpl implements CandidateDataSource{
 
         console.log('Fetched interviews for application:', interviews);
 
+        // Check if there are any non-pending interviews
+        const hasNonPendingInterview = interviews.some(interview => 
+            interview.status !== process.env.INTERVIEW_PENDING_STATUS
+        );
+
         // Map each interview process and set selectable_status based on whether it's already scheduled
         return interviewProcesses.map(interviewProcess => {
             // Check if this specific interview process has been scheduled for this application
@@ -107,12 +112,14 @@ export class CandidateDataSourceImpl implements CandidateDataSource{
                 interview.interview_process_id === interviewProcess.interview_process_id &&
                 (interview.status === process.env.INTERVIEW_SCHEDULED_STATUS ||
                  interview.status === process.env.INTERVIEW_RESCHEDULED_STATUS ||
+                 interview.status === process.env.INTERVIEW_COMPLETED_STATUS ||
                  interview.status === process.env.INTERVIEW_DONE_STATUS)
             );
 
             return {
                 ...interviewProcess,
-                selectable_status: !hasScheduledInterview // True if not scheduled, False if already scheduled
+                selectable_status: !hasScheduledInterview, // True if not scheduled, False if already scheduled
+                schedulable: !hasNonPendingInterview // True if no non-pending interviews exist
             };
         });
     }
@@ -150,20 +157,6 @@ export class CandidateDataSourceImpl implements CandidateDataSource{
             candidate.applications?.forEach(application => {
                 const status = application.status;
                 console.log(`Processing application ID ${application.application_id} with status: ${status}`);
-                
-                // Check if application status is "Interview_processing" but all interviews are actually done
-                if (status === process.env.INTERVIEW_PROCESSING_STATUS) {
-                    const allInterviews = application.interviews || [];
-                    const allInterviewsDone = allInterviews.length > 0 && allInterviews.every((interview: any) => 
-                        interview.status === process.env.INTERVIEW_DONE_STATUS
-                    );
-                    
-                    if (allInterviewsDone) {
-                        // If all interviews are done, treat it as Interview_Done
-                        result.Interview_Done.push(this.mapToInterviewDone(candidate, application));
-                        return;
-                    }
-                }
                 
                 switch (status) {
                     case process.env.PENDING_STATUS:
@@ -300,9 +293,14 @@ export class CandidateDataSourceImpl implements CandidateDataSource{
     }
 
     private mapToInterviewProcessing(candidate: CandidateEntity, application: ApplicationEntity): Interview_processing {
-        // Filter for scheduled/rescheduled interviews only (exclude done interviews)
+        // Filter for scheduled/rescheduled/Completed interviews (exclude done interviews)
         const activeInterviews = application.interviews?.filter((interview: InterviewEntity) => 
-            [process.env.INTERVIEW_SCHEDULED_STATUS, process.env.INTERVIEW_RESCHEDULED_STATUS, "Pending"].includes(interview.status)
+            [
+            process.env.INTERVIEW_SCHEDULED_STATUS, 
+            process.env.INTERVIEW_RESCHEDULED_STATUS, 
+            process.env.INTERVIEW_COMPLETED_STATUS,
+            process.env.INTERVIEW_PENDING_STATUS
+            ].includes(interview.status)
         ) || [];
         
         console.log('Active interviews after filtering:', activeInterviews);
@@ -436,6 +434,7 @@ export class CandidateDataSourceImpl implements CandidateDataSource{
             .leftJoinAndSelect('candidate.applications', 'application')
             .leftJoinAndSelect('application.vacancy', 'vacancy')
             .leftJoinAndSelect('vacancy.jobProfile', 'jobProfile')
+            .leftJoinAndSelect('vacancy.interviewProcesses', 'vacancyInterviewProcesses')
             .leftJoinAndSelect('application.selector', 'selector')
             .leftJoinAndSelect('application.interviews', 'interview')
             .leftJoinAndSelect('interview.interviewProcess', 'interviewProcess')
@@ -516,18 +515,37 @@ export class CandidateDataSourceImpl implements CandidateDataSource{
                 }];
             }
 
-            // Get all interview processes for this vacancy
+            // Check if there are any non-pending interviews to determine schedulability
+            const hasNonPendingInterview = app.interviews?.some((interview: any) => 
+                interview.status !== process.env.INTERVIEW_PENDING_STATUS
+            ) || false;
+
+            // Get all interview processes for this vacancy with schedulable flag
+            if (app.vacancy?.interviewProcesses && app.vacancy.interviewProcesses.length > 0) {
+                response.interview_process_details = app.vacancy.interviewProcesses.map((process: any) => {
+                    // Check if this specific process has a scheduled interview
+                    const hasScheduledInterview = app.interviews?.some((interview: any) => 
+                        interview.interview_process_id === process.interview_process_id &&
+                        (interview.status === process.env.INTERVIEW_SCHEDULED_STATUS ||
+                         interview.status === process.env.INTERVIEW_RESCHEDULED_STATUS ||
+                         interview.status === process.env.INTERVIEW_COMPLETED_STATUS ||
+                         interview.status === process.env.INTERVIEW_DONE_STATUS)
+                    );
+
+                    return {
+                        interview_process_id: process.interview_process_id,
+                        interview_process_name: process.name,
+                        schedulable: !hasScheduledInterview && !hasNonPendingInterview
+                    };
+                });
+            }
+
+            // Get interview details
             if (app.interviews && app.interviews.length > 0) {
-                const interviewProcessSet = new Set<number>();
                 const interviewDetailsList: any[] = [];
                 const interviewUserDetailsList: any[] = [];
 
                 app.interviews.forEach((interview: any) => {
-                    // Add interview process
-                    if (interview.interviewProcess) {
-                        interviewProcessSet.add(interview.interviewProcess.interview_process_id);
-                    }
-
                     // Add interview details (only for scheduled/rescheduled interviews)
                     if (interview.status === 'Scheduled' || interview.status === 'Rescheduled') {
                         interviewDetailsList.push({
@@ -539,7 +557,7 @@ export class CandidateDataSourceImpl implements CandidateDataSource{
                         });
                     }
 
-                    // Add interviewer details
+                    // Add interviewer details with scores
                     if (interview.interviewUsers && interview.interviewUsers.length > 0) {
                         interview.interviewUsers.forEach((interviewUser: any) => {
                             if (interviewUser.user) {
@@ -547,25 +565,13 @@ export class CandidateDataSourceImpl implements CandidateDataSource{
                                     interviewer_id: interviewUser.user.id,
                                     interviewer_name: interviewUser.user.name,
                                     interviewer_email: interviewUser.user.email,
-                                    interview_user_comments: interviewUser.comment
+                                    interview_user_comments: interviewUser.comment,
+                                    feedback_status: interviewUser.status
                                 });
                             }
                         });
                     }
                 });
-
-                // Add interview processes
-                if (interviewProcessSet.size > 0) {
-                    response.interview_process_details = app.interviews
-                        .filter((interview: any) => interview.interviewProcess)
-                        .map((interview: any) => ({
-                            interview_process_id: interview.interviewProcess.interview_process_id,
-                            interview_process_name: interview.interviewProcess.name
-                        }))
-                        .filter((item: any, index: number, self: any[]) => 
-                            self.findIndex((t: any) => t.interview_process_id === item.interview_process_id) === index
-                        );
-                }
 
                 if (interviewDetailsList.length > 0) {
                     response.interview_details = interviewDetailsList;
@@ -588,17 +594,35 @@ export class CandidateDataSourceImpl implements CandidateDataSource{
                 }];
             }
 
-            // Add interview information
+            // Check for non-pending interviews
+            const hasNonPendingInterview = app.interviews?.some((interview: any) => 
+                interview.status !== process.env.INTERVIEW_PENDING_STATUS
+            ) || false;
+
+            // Add interview process information with schedulable flag
+            if (app.vacancy?.interviewProcesses && app.vacancy.interviewProcesses.length > 0) {
+                response.interview_process_details = app.vacancy.interviewProcesses.map((process: any) => {
+                    const hasScheduledInterview = app.interviews?.some((interview: any) => 
+                        interview.interview_process_id === process.interview_process_id &&
+                        (interview.status === process.env.INTERVIEW_SCHEDULED_STATUS ||
+                         interview.status === process.env.INTERVIEW_RESCHEDULED_STATUS ||
+                         interview.status === process.env.INTERVIEW_COMPLETED_STATUS ||
+                         interview.status === process.env.INTERVIEW_DONE_STATUS)
+                    );
+
+                    return {
+                        interview_process_id: process.interview_process_id,
+                        interview_process_name: process.name,
+                        schedulable: !hasScheduledInterview && !hasNonPendingInterview
+                    };
+                });
+            }
+
             if (app.interviews && app.interviews.length > 0) {
-                const interviewProcessSet = new Set<number>();
                 const interviewDetailsList: any[] = [];
                 const interviewUserDetailsList: any[] = [];
 
                 app.interviews.forEach((interview: any) => {
-                    if (interview.interviewProcess) {
-                        interviewProcessSet.add(interview.interviewProcess.interview_process_id);
-                    }
-
                     interviewDetailsList.push({
                         interview_id: interview.interview_id,
                         interview_status: interview.status,
@@ -614,24 +638,13 @@ export class CandidateDataSourceImpl implements CandidateDataSource{
                                     interviewer_id: interviewUser.user.id,
                                     interviewer_name: interviewUser.user.name,
                                     interviewer_email: interviewUser.user.email,
-                                    interview_user_comments: interviewUser.comment
+                                    interview_user_comments: interviewUser.comment,
+                                    feedback_status: interviewUser.status
                                 });
                             }
                         });
                     }
                 });
-
-                if (interviewProcessSet.size > 0) {
-                    response.interview_process_details = app.interviews
-                        .filter((interview: any) => interview.interviewProcess)
-                        .map((interview: any) => ({
-                            interview_process_id: interview.interviewProcess.interview_process_id,
-                            interview_process_name: interview.interviewProcess.name
-                        }))
-                        .filter((item: any, index: number, self: any[]) => 
-                            self.findIndex((t: any) => t.interview_process_id === item.interview_process_id) === index
-                        );
-                }
 
                 if (interviewDetailsList.length > 0) {
                     response.interview_details = interviewDetailsList;
@@ -670,17 +683,36 @@ export class CandidateDataSourceImpl implements CandidateDataSource{
                 }];
             }
 
+            // Check for non-pending interviews
+            const hasNonPendingInterview = app.interviews?.some((interview: any) => 
+                interview.status !== process.env.INTERVIEW_PENDING_STATUS
+            ) || false;
+
+            // Add interview process information with schedulable flag
+            if (app.vacancy?.interviewProcesses && app.vacancy.interviewProcesses.length > 0) {
+                response.interview_process_details = app.vacancy.interviewProcesses.map((process: any) => {
+                    const hasScheduledInterview = app.interviews?.some((interview: any) => 
+                        interview.interview_process_id === process.interview_process_id &&
+                        (interview.status === process.env.INTERVIEW_SCHEDULED_STATUS ||
+                         interview.status === process.env.INTERVIEW_RESCHEDULED_STATUS ||
+                         interview.status === process.env.INTERVIEW_COMPLETED_STATUS ||
+                         interview.status === process.env.INTERVIEW_DONE_STATUS)
+                    );
+
+                    return {
+                        interview_process_id: process.interview_process_id,
+                        interview_process_name: process.name,
+                        schedulable: !hasScheduledInterview && !hasNonPendingInterview
+                    };
+                });
+            }
+
             // Add interview information
             if (app.interviews && app.interviews.length > 0) {
-                const interviewProcessSet = new Set<number>();
                 const interviewDetailsList: any[] = [];
                 const interviewUserDetailsList: any[] = [];
 
                 app.interviews.forEach((interview: any) => {
-                    if (interview.interviewProcess) {
-                        interviewProcessSet.add(interview.interviewProcess.interview_process_id);
-                    }
-
                     interviewDetailsList.push({
                         interview_id: interview.interview_id,
                         interview_status: interview.status,
@@ -696,24 +728,13 @@ export class CandidateDataSourceImpl implements CandidateDataSource{
                                     interviewer_id: interviewUser.user.id,
                                     interviewer_name: interviewUser.user.name,
                                     interviewer_email: interviewUser.user.email,
-                                    interview_user_comments: interviewUser.comment
+                                    interview_user_comments: interviewUser.comment,
+                                    feedback_status: interviewUser.status
                                 });
                             }
                         });
                     }
                 });
-
-                if (interviewProcessSet.size > 0) {
-                    response.interview_process_details = app.interviews
-                        .filter((interview: any) => interview.interviewProcess)
-                        .map((interview: any) => ({
-                            interview_process_id: interview.interviewProcess.interview_process_id,
-                            interview_process_name: interview.interviewProcess.name
-                        }))
-                        .filter((item: any, index: number, self: any[]) => 
-                            self.findIndex((t: any) => t.interview_process_id === item.interview_process_id) === index
-                        );
-                }
 
                 if (interviewDetailsList.length > 0) {
                     response.interview_details = interviewDetailsList;
@@ -755,17 +776,36 @@ export class CandidateDataSourceImpl implements CandidateDataSource{
                 }];
             }
 
+            // Check for non-pending interviews
+            const hasNonPendingInterview = app.interviews?.some((interview: any) => 
+                interview.status !== process.env.INTERVIEW_PENDING_STATUS
+            ) || false;
+
+            // Add interview process information with schedulable flag
+            if (app.vacancy?.interviewProcesses && app.vacancy.interviewProcesses.length > 0) {
+                response.interview_process_details = app.vacancy.interviewProcesses.map((process: any) => {
+                    const hasScheduledInterview = app.interviews?.some((interview: any) => 
+                        interview.interview_process_id === process.interview_process_id &&
+                        (interview.status === process.env.INTERVIEW_SCHEDULED_STATUS ||
+                         interview.status === process.env.INTERVIEW_RESCHEDULED_STATUS ||
+                         interview.status === process.env.INTERVIEW_COMPLETED_STATUS ||
+                         interview.status === process.env.INTERVIEW_DONE_STATUS)
+                    );
+
+                    return {
+                        interview_process_id: process.interview_process_id,
+                        interview_process_name: process.name,
+                        schedulable: !hasScheduledInterview && !hasNonPendingInterview
+                    };
+                });
+            }
+
             // Add interview information
             if (app.interviews && app.interviews.length > 0) {
-                const interviewProcessSet = new Set<number>();
                 const interviewDetailsList: any[] = [];
                 const interviewUserDetailsList: any[] = [];
 
                 app.interviews.forEach((interview: any) => {
-                    if (interview.interviewProcess) {
-                        interviewProcessSet.add(interview.interviewProcess.interview_process_id);
-                    }
-
                     interviewDetailsList.push({
                         interview_id: interview.interview_id,
                         interview_status: interview.status,
@@ -781,24 +821,13 @@ export class CandidateDataSourceImpl implements CandidateDataSource{
                                     interviewer_id: interviewUser.user.id,
                                     interviewer_name: interviewUser.user.name,
                                     interviewer_email: interviewUser.user.email,
-                                    interview_user_comments: interviewUser.comment
+                                    interview_user_comments: interviewUser.comment,
+                                    feedback_status: interviewUser.status
                                 });
                             }
                         });
                     }
                 });
-
-                if (interviewProcessSet.size > 0) {
-                    response.interview_process_details = app.interviews
-                        .filter((interview: any) => interview.interviewProcess)
-                        .map((interview: any) => ({
-                            interview_process_id: interview.interviewProcess.interview_process_id,
-                            interview_process_name: interview.interviewProcess.name
-                        }))
-                        .filter((item: any, index: number, self: any[]) => 
-                            self.findIndex((t: any) => t.interview_process_id === item.interview_process_id) === index
-                        );
-                }
 
                 if (interviewDetailsList.length > 0) {
                     response.interview_details = interviewDetailsList;

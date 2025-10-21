@@ -51,6 +51,7 @@ export interface selector_details {
 export interface interview_process_details {
     interview_process_id: number;
     interview_process_name: string;
+    schedulable?: boolean;
 }
 
 export interface interviewer_details {
@@ -58,6 +59,7 @@ export interface interviewer_details {
     interviewer_name: string;
     interviewer_email: string;
     interview_user_comments?: string; // add the scores
+    feedback_status?: string;
 }
 
 //<--------------------------------------------------------------------------------->//

@@ -5,4 +5,5 @@ export interface InterviewProcess {
     created_at: Date;
     updated_at: Date;
     selectable_status?: boolean;
+    schedulable?: boolean;
 }
