@@ -1,5 +1,5 @@
 import { InterviewDataSource } from "../../../data/interfaces/interview-datasource";
-import { interview_details_scheduled, Interview_User, InterviewCancellationInfo } from "../../../domain/models/interview";
+import { interview_details_scheduled, Interview_User, InterviewCancellationInfo, ToggleStatusData } from "../../../domain/models/interview";
 import { AppDataSource } from "../../../infrastructure/connection/datasource";
 import { ApplicationEntity } from "../../../infrastructure/entities/application-entity";
 import { InterviewEntity } from "../../../infrastructure/entities/interview-entity";
@@ -292,5 +292,55 @@ export class InterviewRepositoryImpl implements InterviewDataSource {
         } finally {
             await queryRunner.release();
         }
+    }
+
+    // Find interview by ID
+    async findById(interviewId: number): Promise<interview_details_scheduled | null> {
+        const interview = await this.interviewRepository.findOne({
+            where: { interview_id: interviewId },
+            relations: ['application', 'interviewUsers', 'interviewUsers.user']
+        });
+        if (!interview) {
+            return null;
+        }
+        return {
+            interview_id: interview.interview_id,
+            candidate_id: interview.application ? interview.application.candidate_id : 0,
+            application_id: interview.application_id,
+            vacancy_id: interview.vacancy_id,
+            interview_status: interview.status,
+            interview_date: interview.date,
+            time_slot: interview.time_slot,
+            meeting_URL: interview.meeting_URL,
+            interview_user: interview.interviewUsers.map(iu => ({
+                interview_user_id: iu.userId,
+                interview_user_email: iu.user ? iu.user.email : '',
+                interview_user_name: iu.user ? iu.user.name : ''
+            })),
+        };
+    }
+
+    // Update interview status
+    async updateStatus(toggleStatusData: ToggleStatusData): Promise<interview_details_scheduled | null> {
+        const interview = await this.interviewRepository.findOne({
+            where: { interview_id: toggleStatusData.interview_Id },
+            relations: ['application', 'interviewUsers', 'interviewUsers.user']
+        });
+        if (!interview) {
+            return null;
+        }
+        interview.status = toggleStatusData.status;
+        const updatedInterview = await this.interviewRepository.save(interview);
+        return {
+            interview_id: updatedInterview.interview_id,
+            candidate_id: updatedInterview.application ? updatedInterview.application.candidate_id : 0, 
+            application_id: updatedInterview.application_id,
+            vacancy_id: updatedInterview.vacancy_id,
+            interview_status: updatedInterview.status,
+            interview_date: updatedInterview.date,
+            time_slot: updatedInterview.time_slot,
+            meeting_URL: updatedInterview.meeting_URL,
+            performedByUserId: toggleStatusData.performedByUserId
+        };
     }
 }

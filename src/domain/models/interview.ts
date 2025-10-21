@@ -43,3 +43,9 @@ export interface interview_process_details {
   interview_process_name: string;
   is_process_active: boolean;
 }
+
+export interface ToggleStatusData {
+  interview_Id: number;
+  status: string;
+  performedByUserId?: number;
+}

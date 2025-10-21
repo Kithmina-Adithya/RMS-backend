@@ -21,6 +21,7 @@ import { CandidateEntity } from "../../infrastructure/entities/candidates-entity
 import { InterviewProcessEntity } from "../../infrastructure/entities/interview-process-entity";
 import { InterviewEntity } from "../../infrastructure/entities/interview-entity";
 import { CandidateRepositoryImpl } from "../../domain/repositories/candidate-repository";
+import { ToggleInterviewStatusImpl } from "../../domain/use-cases/Interview_use_cases/toggle-interview-status";
 
 export default function InterviewRouter() {
     const interviewRouter = express.Router();
@@ -63,6 +64,8 @@ export default function InterviewRouter() {
         emailService
     );
 
+    const toggleInterviewStatusUseCase = new ToggleInterviewStatusImpl(interviewRepository, activityLogService);
+
     // schedule an interview
     interviewRouter.put('/schedule', async (req: Request, res: Response) => {
         try {
@@ -77,6 +80,24 @@ export default function InterviewRouter() {
             console.error('Error scheduling interview:', error);
             res.status(ErrorHttpStatusCode.INTERNAL_SERVER_ERROR).json({
                 message: 'Internal server error while scheduling interview.',
+                success: false,
+                error: error instanceof Error ? error.message : 'Unknown error occurred.'
+            });
+        }
+    });
+
+    interviewRouter.put('/toggle-status', async (req: Request, res: Response) => {
+        try {
+            const scheduledInterview = await toggleInterviewStatusUseCase.execute(req.body);
+            res.status(SuccessHttpStatusCode.OK).json({
+                data: scheduledInterview,
+                message: 'Interview status toggled successfully.',
+                success: true
+            });
+        } catch (error) {
+            console.error('Error toggling interview status:', error);
+            res.status(ErrorHttpStatusCode.INTERNAL_SERVER_ERROR).json({
+                message: 'Internal server error while toggling interview status.',
                 success: false,
                 error: error instanceof Error ? error.message : 'Unknown error occurred.'
             });
