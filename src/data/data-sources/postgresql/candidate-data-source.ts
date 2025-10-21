@@ -522,10 +522,10 @@ export class CandidateDataSourceImpl implements CandidateDataSource{
 
             // Get all interview processes for this vacancy with schedulable flag
             if (app.vacancy?.interviewProcesses && app.vacancy.interviewProcesses.length > 0) {
-                response.interview_process_details = app.vacancy.interviewProcesses.map((process: any) => {
+                response.interview_process_details = app.vacancy.interviewProcesses.map((interviewProcess: any) => {
                     // Check if this specific process has a scheduled interview
                     const hasScheduledInterview = app.interviews?.some((interview: any) => 
-                        interview.interview_process_id === process.interview_process_id &&
+                        interview.interview_process_id === interviewProcess.interview_process_id &&
                         (interview.status === process.env.INTERVIEW_SCHEDULED_STATUS ||
                          interview.status === process.env.INTERVIEW_RESCHEDULED_STATUS ||
                          interview.status === process.env.INTERVIEW_COMPLETED_STATUS ||
@@ -533,8 +533,8 @@ export class CandidateDataSourceImpl implements CandidateDataSource{
                     );
 
                     return {
-                        interview_process_id: process.interview_process_id,
-                        interview_process_name: process.name,
+                        interview_process_id: interviewProcess.interview_process_id,
+                        interview_process_name: interviewProcess.name,
                         schedulable: !hasScheduledInterview && !hasNonPendingInterview
                     };
                 });
@@ -601,9 +601,9 @@ export class CandidateDataSourceImpl implements CandidateDataSource{
 
             // Add interview process information with schedulable flag
             if (app.vacancy?.interviewProcesses && app.vacancy.interviewProcesses.length > 0) {
-                response.interview_process_details = app.vacancy.interviewProcesses.map((process: any) => {
+                response.interview_process_details = app.vacancy.interviewProcesses.map((interviewProcess: any) => {
                     const hasScheduledInterview = app.interviews?.some((interview: any) => 
-                        interview.interview_process_id === process.interview_process_id &&
+                        interview.interview_process_id === interviewProcess.interview_process_id &&
                         (interview.status === process.env.INTERVIEW_SCHEDULED_STATUS ||
                          interview.status === process.env.INTERVIEW_RESCHEDULED_STATUS ||
                          interview.status === process.env.INTERVIEW_COMPLETED_STATUS ||
@@ -611,8 +611,8 @@ export class CandidateDataSourceImpl implements CandidateDataSource{
                     );
 
                     return {
-                        interview_process_id: process.interview_process_id,
-                        interview_process_name: process.name,
+                        interview_process_id: interviewProcess.interview_process_id,
+                        interview_process_name: interviewProcess.name,
                         schedulable: !hasScheduledInterview && !hasNonPendingInterview
                     };
                 });
@@ -690,9 +690,9 @@ export class CandidateDataSourceImpl implements CandidateDataSource{
 
             // Add interview process information with schedulable flag
             if (app.vacancy?.interviewProcesses && app.vacancy.interviewProcesses.length > 0) {
-                response.interview_process_details = app.vacancy.interviewProcesses.map((process: any) => {
+                response.interview_process_details = app.vacancy.interviewProcesses.map((interviewProcess: any) => {
                     const hasScheduledInterview = app.interviews?.some((interview: any) => 
-                        interview.interview_process_id === process.interview_process_id &&
+                        interview.interview_process_id === interviewProcess.interview_process_id &&
                         (interview.status === process.env.INTERVIEW_SCHEDULED_STATUS ||
                          interview.status === process.env.INTERVIEW_RESCHEDULED_STATUS ||
                          interview.status === process.env.INTERVIEW_COMPLETED_STATUS ||
@@ -700,8 +700,8 @@ export class CandidateDataSourceImpl implements CandidateDataSource{
                     );
 
                     return {
-                        interview_process_id: process.interview_process_id,
-                        interview_process_name: process.name,
+                        interview_process_id: interviewProcess.interview_process_id,
+                        interview_process_name: interviewProcess.name,
                         schedulable: !hasScheduledInterview && !hasNonPendingInterview
                     };
                 });
@@ -783,9 +783,9 @@ export class CandidateDataSourceImpl implements CandidateDataSource{
 
             // Add interview process information with schedulable flag
             if (app.vacancy?.interviewProcesses && app.vacancy.interviewProcesses.length > 0) {
-                response.interview_process_details = app.vacancy.interviewProcesses.map((process: any) => {
+                response.interview_process_details = app.vacancy.interviewProcesses.map((interviewProcess: any) => {
                     const hasScheduledInterview = app.interviews?.some((interview: any) => 
-                        interview.interview_process_id === process.interview_process_id &&
+                        interview.interview_process_id === interviewProcess.interview_process_id &&
                         (interview.status === process.env.INTERVIEW_SCHEDULED_STATUS ||
                          interview.status === process.env.INTERVIEW_RESCHEDULED_STATUS ||
                          interview.status === process.env.INTERVIEW_COMPLETED_STATUS ||
@@ -793,8 +793,8 @@ export class CandidateDataSourceImpl implements CandidateDataSource{
                     );
 
                     return {
-                        interview_process_id: process.interview_process_id,
-                        interview_process_name: process.name,
+                        interview_process_id: interviewProcess.interview_process_id,
+                        interview_process_name: interviewProcess.name,
                         schedulable: !hasScheduledInterview && !hasNonPendingInterview
                     };
                 });
