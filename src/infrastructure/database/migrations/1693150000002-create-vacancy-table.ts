@@ -37,6 +37,17 @@ export class CreateVacancyTable1693150000002 implements MigrationInterface {
                     default: "'Open'"
                 },
                 {
+                    name: "job_type",
+                    type: "varchar",
+                    length: "255"
+                },
+                {
+                    name: "additional_details",
+                    type: "varchar",
+                    length: "255",
+                    isNullable: true
+                },
+                {
                     name: "created_at",
                     type: "timestamp",
                     default: "CURRENT_TIMESTAMP"

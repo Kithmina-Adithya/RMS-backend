@@ -334,3 +334,29 @@ INSERT INTO features (feature_id, feature_name, is_active) VALUES
 ('CM014', 'Recruitment Section', true),
 ('CM015', 'Recruited Candidate', true),
 ('CM016', 'Candidate History Record', true);
+
+-- To the Candidates table
+-- Add password column
+ALTER TABLE candidates 
+ADD COLUMN password VARCHAR(255) NOT NULL;
+
+-- Add linkedIn_link column
+ALTER TABLE candidates 
+ADD COLUMN linkedIn_link TEXT NULL;
+
+-- Add github_link column
+ALTER TABLE candidates 
+ADD COLUMN github_link TEXT NULL;
+
+-- Add portfolio_link column
+ALTER TABLE candidates 
+ADD COLUMN portfolio_link TEXT NULL;
+
+-- TO the Vacancy table
+-- Add job_type column
+ALTER TABLE vacancy 
+ADD COLUMN job_type VARCHAR(255) NOT NULL;
+
+-- Add additional_details column
+ALTER TABLE vacancy 
+ADD COLUMN additional_details VARCHAR(255) NULL;

@@ -12,8 +12,20 @@ export class CandidateEntity {
   @Column({ type: "varchar", length: 255, unique: true })
   email!: string; 
 
+  @Column({ type: "varchar", length: 255 })
+  password!: string;
+
   @Column({ type: "varchar", length: 20, nullable: true })
   phone_number?: string;
+
+  @Column({ type: "text", nullable: true })
+  linkedIn_link?: string;
+
+  @Column({ type: "text", nullable: true })
+  github_link?: string;
+
+  @Column({ type: "text", nullable: true })
+  portfolio_link?: string;
 
   @Column({ type: "date", nullable: true })
   join_date?: Date;

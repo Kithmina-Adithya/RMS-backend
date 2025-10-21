@@ -26,9 +26,29 @@ export class CreateCandidatesTable1693150000001 implements MigrationInterface {
                     isUnique: true
                 },
                 {
+                    name: "password",
+                    type: "varchar",
+                    length: "255"
+                },
+                {
                     name: "phone_number",
                     type: "varchar",
                     length: "20",
+                    isNullable: true
+                },
+                {
+                    name: "linkedIn_link",
+                    type: "text",
+                    isNullable: true
+                },
+                {
+                    name: "github_link",
+                    type: "text",
+                    isNullable: true
+                },
+                {
+                    name: "portfolio_link",
+                    type: "text",
                     isNullable: true
                 },
                 {
