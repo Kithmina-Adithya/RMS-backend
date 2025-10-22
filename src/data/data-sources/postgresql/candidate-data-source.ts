@@ -520,26 +520,20 @@ export class CandidateDataSourceImpl implements CandidateDataSource{
                 }];
             }
 
-            // Check if there are any non-pending interviews to determine schedulability
-            const hasNonPendingInterview = app.interviews?.some((interview: any) => 
-                interview.status !== process.env.INTERVIEW_PENDING_STATUS
-            ) || false;
-
             // Get all interview processes for this vacancy with schedulable flag
             if (app.vacancy?.interviewProcesses && app.vacancy.interviewProcesses.length > 0) {
                 response.interview_process_details = app.vacancy.interviewProcesses.map((interviewProcess: any) => {
-                    // Check if this specific process has a scheduled interview
+                    // Check if this specific process has a scheduled/rescheduled/completed interview
                     const hasScheduledInterview = app.interviews?.some((interview: any) => 
                         interview.interview_process_id === interviewProcess.interview_process_id &&
-                        (interview.status === process.env.INTERVIEW_SCHEDULED_STATUS ||
-                         interview.status === process.env.INTERVIEW_RESCHEDULED_STATUS ||
-                         interview.status === process.env.INTERVIEW_COMPLETED_STATUS)
+                        (interview.status === process.env.INTERVIEW_RESCHEDULED_STATUS ||
+                        interview.status === process.env.INTERVIEW_COMPLETED_STATUS)
                     );
 
                     return {
                         interview_process_id: interviewProcess.interview_process_id,
                         interview_process_name: interviewProcess.name,
-                        schedulable: !hasScheduledInterview && !hasNonPendingInterview
+                        schedulable: !hasScheduledInterview
                     };
                 });
             }
@@ -595,25 +589,19 @@ export class CandidateDataSourceImpl implements CandidateDataSource{
                 }];
             }
 
-            // Check for non-pending interviews
-            const hasNonPendingInterview = app.interviews?.some((interview: any) => 
-                interview.status !== process.env.INTERVIEW_PENDING_STATUS
-            ) || false;
-
             // Add interview process information with schedulable flag
             if (app.vacancy?.interviewProcesses && app.vacancy.interviewProcesses.length > 0) {
                 response.interview_process_details = app.vacancy.interviewProcesses.map((interviewProcess: any) => {
                     const hasScheduledInterview = app.interviews?.some((interview: any) => 
                         interview.interview_process_id === interviewProcess.interview_process_id &&
-                        (interview.status === process.env.INTERVIEW_SCHEDULED_STATUS ||
-                         interview.status === process.env.INTERVIEW_RESCHEDULED_STATUS ||
-                         interview.status === process.env.INTERVIEW_COMPLETED_STATUS)
+                        (interview.status === process.env.INTERVIEW_RESCHEDULED_STATUS ||
+                        interview.status === process.env.INTERVIEW_COMPLETED_STATUS)
                     );
 
                     return {
                         interview_process_id: interviewProcess.interview_process_id,
                         interview_process_name: interviewProcess.name,
-                        schedulable: !hasScheduledInterview && !hasNonPendingInterview
+                        schedulable: !hasScheduledInterview
                     };
                 });
             }
@@ -683,25 +671,19 @@ export class CandidateDataSourceImpl implements CandidateDataSource{
                 }];
             }
 
-            // Check for non-pending interviews
-            const hasNonPendingInterview = app.interviews?.some((interview: any) => 
-                interview.status !== process.env.INTERVIEW_PENDING_STATUS
-            ) || false;
-
             // Add interview process information with schedulable flag
             if (app.vacancy?.interviewProcesses && app.vacancy.interviewProcesses.length > 0) {
                 response.interview_process_details = app.vacancy.interviewProcesses.map((interviewProcess: any) => {
                     const hasScheduledInterview = app.interviews?.some((interview: any) => 
                         interview.interview_process_id === interviewProcess.interview_process_id &&
-                        (interview.status === process.env.INTERVIEW_SCHEDULED_STATUS ||
-                         interview.status === process.env.INTERVIEW_RESCHEDULED_STATUS ||
-                         interview.status === process.env.INTERVIEW_COMPLETED_STATUS)
+                        (interview.status === process.env.INTERVIEW_RESCHEDULED_STATUS ||
+                        interview.status === process.env.INTERVIEW_COMPLETED_STATUS)
                     );
 
                     return {
                         interview_process_id: interviewProcess.interview_process_id,
                         interview_process_name: interviewProcess.name,
-                        schedulable: !hasScheduledInterview && !hasNonPendingInterview
+                        schedulable: !hasScheduledInterview
                     };
                 });
             }
@@ -775,28 +757,23 @@ export class CandidateDataSourceImpl implements CandidateDataSource{
                 }];
             }
 
-            // Check for non-pending interviews
-            const hasNonPendingInterview = app.interviews?.some((interview: any) => 
-                interview.status !== process.env.INTERVIEW_PENDING_STATUS
-            ) || false;
-
             // Add interview process information with schedulable flag
             if (app.vacancy?.interviewProcesses && app.vacancy.interviewProcesses.length > 0) {
                 response.interview_process_details = app.vacancy.interviewProcesses.map((interviewProcess: any) => {
                     const hasScheduledInterview = app.interviews?.some((interview: any) => 
                         interview.interview_process_id === interviewProcess.interview_process_id &&
-                        (interview.status === process.env.INTERVIEW_SCHEDULED_STATUS ||
-                         interview.status === process.env.INTERVIEW_RESCHEDULED_STATUS ||
-                         interview.status === process.env.INTERVIEW_COMPLETED_STATUS)
+                        (interview.status === process.env.INTERVIEW_RESCHEDULED_STATUS ||
+                        interview.status === process.env.INTERVIEW_COMPLETED_STATUS)
                     );
 
                     return {
                         interview_process_id: interviewProcess.interview_process_id,
                         interview_process_name: interviewProcess.name,
-                        schedulable: !hasScheduledInterview && !hasNonPendingInterview
+                        schedulable: !hasScheduledInterview
                     };
                 });
             }
+
 
             // Add interview information
             if (app.interviews && app.interviews.length > 0) {
