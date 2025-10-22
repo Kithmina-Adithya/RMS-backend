@@ -24,21 +24,27 @@ export class CandidateDataSourceImpl implements CandidateDataSource{
     }
 
     async create(candidate: CreateCandidateRequest): Promise<Candidate> {
-        // check if user candidate email, phone number, name already exists
+        // check if candidate with email already exists
         const existingCandidate = await this.candidateRepository.findOne({ where: { email: candidate.email } });
         if (existingCandidate) {
-            throw new Error(`Candidate with email ${candidate.email} already exists`);
+            return existingCandidate;
         }
-        const existingPhone = candidate.phone_number ? await this.candidateRepository.findOne({ where: { phone_number: candidate.phone_number } }) : null;
+        
+        // check if candidate with phone number already exists
+        const existingPhone = candidate.phone_number 
+            ? await this.candidateRepository.findOne({ where: { phone_number: candidate.phone_number } }) 
+            : null;
         if (existingPhone) {
-            throw new Error(`Candidate with phone number ${candidate.phone_number} already exists`);
+            return existingPhone;
         }
+        
+        // check if candidate with name already exists
         const existingName = await this.candidateRepository.findOne({ where: { name: candidate.name } });
         if (existingName) {
-            throw new Error(`Candidate with name ${candidate.name} already exists`);
+            return existingName;
         }
 
-        // create candidate 
+        // create new candidate if no duplicates found
         const candidateEntity = this.candidateRepository.create({
             name: candidate.name,
             email: candidate.email,

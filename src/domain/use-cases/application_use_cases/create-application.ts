@@ -107,7 +107,6 @@ export class CreateApplicationImpl implements CreateApplicationUseCase {
         // Create the application
         const candidateData = await this.candidateRepository.create(applicationData);
         
-        
         // TODO: save the CVs in the cloud storage and get the URLs and set them in the application data
         const applicationRecord = await this.applicationRepository.create(candidateData, applicationData);
         if (!applicationRecord) {
