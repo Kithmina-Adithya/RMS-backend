@@ -238,10 +238,9 @@ export class InterviewRepositoryImpl implements InterviewDataSource {
             }
 
             // Find the existing pending interview for this application and interview process
-            const existingInterview = await queryRunner.manager.findOne(InterviewEntity, {
+            const existingInterview = await this.interviewRepository.findOne({
                 where: {
-                    application_id: interviewData.application_id,
-                    interview_process_id: interviewProcessId,
+                    interview_id: interviewData.interview_id,
                     status: 'Pending'
                 }
             });
@@ -272,7 +271,7 @@ export class InterviewRepositoryImpl implements InterviewDataSource {
             }
 
             // Delete existing interview users for this interview (if updating)
-            if (existingInterview) {
+            if (existingInterview?.interviewUsers && existingInterview.interviewUsers.length > 0) {
                 await queryRunner.manager.delete(InterviewUserEntity, {
                     interview_id: savedInterview.interview_id
                 });
