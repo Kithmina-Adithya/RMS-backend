@@ -549,7 +549,8 @@ export class CandidateDataSourceImpl implements CandidateDataSource{
                         interview_status: interview.status,
                         interview_process_name: interview.interviewProcess?.name,
                         interview_date: interview.date,
-                        meeting_link: interview.meeting_URL
+                        meeting_link: interview.meeting_URL,
+                        time_slot: interview.time_slot
                     });
                     
                     // Add interviewer details with scores
@@ -616,7 +617,8 @@ export class CandidateDataSourceImpl implements CandidateDataSource{
                         interview_status: interview.status,
                         interview_process_name: interview.interviewProcess?.name,
                         interview_date: interview.date,
-                        meeting_link: interview.meeting_URL
+                        meeting_link: interview.meeting_URL,
+                        time_slot: interview.time_slot
                     });
 
                     if (interview.interviewUsers && interview.interviewUsers.length > 0) {
@@ -699,7 +701,8 @@ export class CandidateDataSourceImpl implements CandidateDataSource{
                         interview_status: interview.status,
                         interview_process_name: interview.interviewProcess?.name,
                         interview_date: interview.date,
-                        meeting_link: interview.meeting_URL
+                        meeting_link: interview.meeting_URL,
+                        time_slot: interview.time_slot
                     });
 
                     if (interview.interviewUsers && interview.interviewUsers.length > 0) {
@@ -786,7 +789,8 @@ export class CandidateDataSourceImpl implements CandidateDataSource{
                         interview_status: interview.status,
                         interview_process_name: interview.interviewProcess?.name,
                         interview_date: interview.date,
-                        meeting_link: interview.meeting_URL
+                        meeting_link: interview.meeting_URL,    
+                        time_slot: interview.time_slot
                     });
 
                     if (interview.interviewUsers && interview.interviewUsers.length > 0) {

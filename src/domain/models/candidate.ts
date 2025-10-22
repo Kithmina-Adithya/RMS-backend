@@ -159,6 +159,7 @@ export interface interview_details {
     interview_process_name?: string;
     interview_date?: Date;
     meeting_link?: string;
+    time_slot?: string;
 }
 
 export interface Interview_Done {
