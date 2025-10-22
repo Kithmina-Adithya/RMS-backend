@@ -32,7 +32,7 @@ export class GetFullCandidateDetailsImpl implements GetCandidateFullDetailsUseCa
         if (!applicationDetails) {
             throw new BadRequestError(
                 ErrorCodes.E14,
-                ErrorMessages.E14,
+                "Application ID does not exist",
                 true,
                 ErrorTypes.DATA
             );

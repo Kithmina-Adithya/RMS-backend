@@ -52,15 +52,15 @@ export class CreateCandidate implements CreateCandidateUseCase  {
         }
 
         // Check if the candidate already exists by name
-        const existingCandidateName = await this.candidateRepository.findByName(candidate.name);
-        if (existingCandidateName) {    
-            throw new BadRequestError(
-                ErrorCodes.E16,
-                'A candidate with this name already exists',
-                true,   
-                ErrorTypes.DATA
-            );
-        }
+        // const existingCandidateName = await this.candidateRepository.findByName(candidate.name);
+        // if (existingCandidateName) {    
+        //     throw new BadRequestError(
+        //         ErrorCodes.E16,
+        //         'A candidate with this name already exists',
+        //         true,   
+        //         ErrorTypes.DATA
+        //     );
+        // }
 
         const createdCandidate = await this.candidateRepository.create(candidate);
 

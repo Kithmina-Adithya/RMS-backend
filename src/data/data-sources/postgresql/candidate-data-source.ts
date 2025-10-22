@@ -544,17 +544,14 @@ export class CandidateDataSourceImpl implements CandidateDataSource{
                 const interviewUserDetailsList: any[] = [];
 
                 app.interviews.forEach((interview: any) => {
-                    // Add interview details (only for scheduled/rescheduled interviews)
-                    if (interview.status === 'Scheduled' || interview.status === 'Rescheduled') {
-                        interviewDetailsList.push({
-                            interview_id: interview.interview_id,
-                            interview_status: interview.status,
-                            interview_process_name: interview.interviewProcess?.name,
-                            interview_date: interview.date,
-                            meeting_link: interview.meeting_URL
-                        });
-                    }
-
+                    interviewDetailsList.push({
+                        interview_id: interview.interview_id,
+                        interview_status: interview.status,
+                        interview_process_name: interview.interviewProcess?.name,
+                        interview_date: interview.date,
+                        meeting_link: interview.meeting_URL
+                    });
+                    
                     // Add interviewer details with scores
                     if (interview.interviewUsers && interview.interviewUsers.length > 0) {
                         interview.interviewUsers.forEach((interviewUser: any) => {
