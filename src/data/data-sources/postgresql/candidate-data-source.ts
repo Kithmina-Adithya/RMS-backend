@@ -167,7 +167,7 @@ export class CandidateDataSourceImpl implements CandidateDataSource{
                     case process.env.INTERVIEW_PROCESSING_STATUS:
                         result.Interview_processing.push(this.mapToInterviewProcessing(candidate, application));
                         break;
-                    case process.env.INTERVIEW_DONE_STATUS:
+                    case process.env.INTERVIEW_FEEDBACK_DONE_STATUS:
                         result.Interview_Done.push(this.mapToInterviewDone(candidate, application));
                         break;
                     case process.env.APPROVED_STATUS:
