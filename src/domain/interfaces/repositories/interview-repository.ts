@@ -7,4 +7,5 @@ export interface InterviewRepository {
     hasScheduledInterview(applicationId: number): Promise<boolean>;
     findById(interviewId: number): Promise<interview_details_scheduled | null>;
     updateStatus(toggleStatusData: ToggleStatusData): Promise<interview_details_scheduled | null>;
+    findScheduledInterviewsByApplicationId(applicationId: number): Promise<interview_details_scheduled[]>;
 }

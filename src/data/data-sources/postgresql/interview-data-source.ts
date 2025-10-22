@@ -184,6 +184,33 @@ export class InterviewRepositoryImpl implements InterviewDataSource {
         return count > 0;
     }
 
+    // Find scheduled interviews by application ID
+    async findScheduledInterviewsByApplicationId(applicationId: number): Promise<interview_details_scheduled[]> {
+        const scheduledInterviews = await this.interviewRepository.find({
+            where: {
+                application_id: applicationId,
+                status: In(['Scheduled', 'Rescheduled', 'Done']),
+            }, 
+            relations: ['application', 'interviewUsers', 'interviewUsers.user']
+        });
+
+        return scheduledInterviews.map(interview => ({
+            interview_id: interview.interview_id,
+            candidate_id: interview.application ? interview.application.candidate_id : 0,
+            application_id: interview.application_id,
+            vacancy_id: interview.vacancy_id,
+            interview_status: interview.status,
+            interview_date: interview.date,
+            time_slot: interview.time_slot,
+            meeting_URL: interview.meeting_URL,
+            interview_user: interview.interviewUsers?.map(iu => ({
+                interview_user_id: iu.userId,
+                interview_user_email: iu.user ? iu.user.email : '',
+                interview_user_name: iu.user ? iu.user.name : ''
+            })) || []
+        }));
+    }
+
     // Schedule interview
     async scheduleInterview(interviewData: interview_details_scheduled): Promise<interview_details_scheduled> {
         const queryRunner = AppDataSource.createQueryRunner();

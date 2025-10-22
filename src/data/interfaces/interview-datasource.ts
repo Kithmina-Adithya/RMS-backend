@@ -6,4 +6,5 @@ export interface InterviewDataSource {
     deleteInterviewsByProcessIds(interview_process_id: number[]): Promise<boolean>;
     getInterviewersByVacancyId(vacancyId: number): Promise<Interview_User[]>;
     scheduleInterview(interviewData: interview_details_scheduled): Promise<interview_details_scheduled>;
+    findScheduledInterviewsByApplicationId(applicationId: number): Promise<interview_details_scheduled[]>;
 }

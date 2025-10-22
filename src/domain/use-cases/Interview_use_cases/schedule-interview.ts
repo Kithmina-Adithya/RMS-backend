@@ -99,14 +99,36 @@ export class ScheduleInterviewImpl implements ScheduleInterviewUseCase {
         }
 
         // Check whether is there any interviews with the status "Scheduled"/ "Rescheduled" or "Done" for this application_id
-        const hasScheduledInterview = await this.interviewRepository.hasScheduledInterview(interviewData.application_id);
-        if (hasScheduledInterview) {
-            throw new BadRequestError(
-                ErrorCodes.E27,
-                `There is already a scheduled interview for application ID ${interviewData.application_id}.`,
-                true,
-                ErrorTypes.DATA
-            );
+        const scheduledInterviews = await this.interviewRepository.findScheduledInterviewsByApplicationId(interviewData.application_id);
+        if (scheduledInterviews && scheduledInterviews.length > 0) {
+            // Extract the incoming interview_process_id from the array (assuming first element)
+            const incomingProcessId = interviewData.interview_process_details?.[0]?.interview_process_id ?? null;
+            
+            // If incoming request doesn't include interview_process_id, block scheduling
+            if (incomingProcessId === null) {
+                throw new BadRequestError(
+                    ErrorCodes.E27,
+                    `Cannot schedule interview for application ID ${interviewData.application_id} because another interview process already has a scheduled interview.`,
+                    true,
+                    ErrorTypes.DATA
+                );
+            }
+
+            // Check if any scheduled interview belongs to a different interview process
+            const hasConflictInOtherProcess = scheduledInterviews.some(si => {
+                const existingProcessId = si.interview_process_details?.[0]?.interview_process_id ?? null;
+                return existingProcessId !== null && existingProcessId !== incomingProcessId;
+            });
+
+            if (hasConflictInOtherProcess) {
+                throw new BadRequestError(
+                    ErrorCodes.E27,
+                    `There is already a scheduled interview for application ID ${interviewData.application_id} in a different interview process.`,
+                    true,
+                    ErrorTypes.DATA
+                );
+            }
+            // If we reach here, the scheduled interview is for the same interview_process_id -> allow (reschedule)
         }
 
         // Schedule the interview
