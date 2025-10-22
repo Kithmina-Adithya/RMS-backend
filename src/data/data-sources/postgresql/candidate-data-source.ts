@@ -112,8 +112,7 @@ export class CandidateDataSourceImpl implements CandidateDataSource{
                 interview.interview_process_id === interviewProcess.interview_process_id &&
                 (interview.status === process.env.INTERVIEW_SCHEDULED_STATUS ||
                  interview.status === process.env.INTERVIEW_RESCHEDULED_STATUS ||
-                 interview.status === process.env.INTERVIEW_COMPLETED_STATUS ||
-                 interview.status === process.env.INTERVIEW_DONE_STATUS)
+                 interview.status === process.env.INTERVIEW_COMPLETED_STATUS)
             );
 
             return {
@@ -528,8 +527,7 @@ export class CandidateDataSourceImpl implements CandidateDataSource{
                         interview.interview_process_id === interviewProcess.interview_process_id &&
                         (interview.status === process.env.INTERVIEW_SCHEDULED_STATUS ||
                          interview.status === process.env.INTERVIEW_RESCHEDULED_STATUS ||
-                         interview.status === process.env.INTERVIEW_COMPLETED_STATUS ||
-                         interview.status === process.env.INTERVIEW_DONE_STATUS)
+                         interview.status === process.env.INTERVIEW_COMPLETED_STATUS)
                     );
 
                     return {
@@ -606,8 +604,7 @@ export class CandidateDataSourceImpl implements CandidateDataSource{
                         interview.interview_process_id === interviewProcess.interview_process_id &&
                         (interview.status === process.env.INTERVIEW_SCHEDULED_STATUS ||
                          interview.status === process.env.INTERVIEW_RESCHEDULED_STATUS ||
-                         interview.status === process.env.INTERVIEW_COMPLETED_STATUS ||
-                         interview.status === process.env.INTERVIEW_DONE_STATUS)
+                         interview.status === process.env.INTERVIEW_COMPLETED_STATUS)
                     );
 
                     return {
@@ -695,8 +692,7 @@ export class CandidateDataSourceImpl implements CandidateDataSource{
                         interview.interview_process_id === interviewProcess.interview_process_id &&
                         (interview.status === process.env.INTERVIEW_SCHEDULED_STATUS ||
                          interview.status === process.env.INTERVIEW_RESCHEDULED_STATUS ||
-                         interview.status === process.env.INTERVIEW_COMPLETED_STATUS ||
-                         interview.status === process.env.INTERVIEW_DONE_STATUS)
+                         interview.status === process.env.INTERVIEW_COMPLETED_STATUS)
                     );
 
                     return {
@@ -788,8 +784,7 @@ export class CandidateDataSourceImpl implements CandidateDataSource{
                         interview.interview_process_id === interviewProcess.interview_process_id &&
                         (interview.status === process.env.INTERVIEW_SCHEDULED_STATUS ||
                          interview.status === process.env.INTERVIEW_RESCHEDULED_STATUS ||
-                         interview.status === process.env.INTERVIEW_COMPLETED_STATUS ||
-                         interview.status === process.env.INTERVIEW_DONE_STATUS)
+                         interview.status === process.env.INTERVIEW_COMPLETED_STATUS)
                     );
 
                     return {
