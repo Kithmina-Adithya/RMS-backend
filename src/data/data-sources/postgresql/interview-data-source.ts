@@ -191,7 +191,7 @@ export class InterviewRepositoryImpl implements InterviewDataSource {
                 application_id: applicationId,
                 status: In(['Scheduled', 'Rescheduled', 'Done']),
             }, 
-            relations: ['application', 'interviewUsers', 'interviewUsers.user']
+            relations: ['application', 'interviewUsers', 'interviewUsers.user', 'interviewProcess']
         });
 
         return scheduledInterviews.map(interview => ({
@@ -207,7 +207,12 @@ export class InterviewRepositoryImpl implements InterviewDataSource {
                 interview_user_id: iu.userId,
                 interview_user_email: iu.user ? iu.user.email : '',
                 interview_user_name: iu.user ? iu.user.name : ''
-            })) || []
+            })) || [],
+            interview_process_details: interview.interviewProcess ? [{
+                interview_process_id: interview.interview_process_id,
+                interview_process_name: interview.interviewProcess.name || '',
+                is_process_active: true // Default to true since entity doesn't have this field
+            }] : []
         }));
     }
 
@@ -237,45 +242,30 @@ export class InterviewRepositoryImpl implements InterviewDataSource {
                 throw new Error('Interview process ID is required');
             }
 
-            // Find the existing pending interview for this application and interview process
+            // Find the existing interview (Pending or Scheduled) by interview_id
             const existingInterview = await this.interviewRepository.findOne({
                 where: {
                     interview_id: interviewData.interview_id,
-                    status: 'Pending'
+                    status: In(['Pending', 'Scheduled'])
                 }
             });
 
-            let savedInterview: InterviewEntity;
-
-            if (existingInterview) {
-                // Update the existing pending interview with schedule details
-                existingInterview.date = interviewData.interview_date;
-                existingInterview.time_slot = interviewData.time_slot;
-                existingInterview.meeting_URL = interviewData.meeting_URL;
-                existingInterview.status = interviewData.interview_status || 'Scheduled';
-
-                savedInterview = await queryRunner.manager.save(InterviewEntity, existingInterview);
-            } else {
-                // If no pending interview exists, create a new one
-                const newInterview = this.interviewRepository.create({
-                    interview_process_id: interviewProcessId,
-                    vacancy_id: application.vacancy_id,
-                    application_id: interviewData.application_id,
-                    date: interviewData.interview_date,
-                    time_slot: interviewData.time_slot,
-                    meeting_URL: interviewData.meeting_URL,
-                    status: interviewData.interview_status || 'Scheduled'
-                });
-
-                savedInterview = await queryRunner.manager.save(InterviewEntity, newInterview);
+            if (!existingInterview) {
+                throw new Error(`Interview with ID ${interviewData.interview_id} not found or not in Pending/Scheduled status`);
             }
 
-            // Delete existing interview users for this interview (if updating)
-            if (existingInterview?.interviewUsers && existingInterview.interviewUsers.length > 0) {
-                await queryRunner.manager.delete(InterviewUserEntity, {
-                    interview_id: savedInterview.interview_id
-                });
-            }
+            // Update the existing interview with new schedule details
+            existingInterview.date = interviewData.interview_date;
+            existingInterview.time_slot = interviewData.time_slot;
+            existingInterview.meeting_URL = interviewData.meeting_URL;
+            existingInterview.status = interviewData.interview_status || 'Scheduled';
+
+            const savedInterview = await queryRunner.manager.save(InterviewEntity, existingInterview);
+
+            // Delete existing interview users for this interview
+            await queryRunner.manager.delete(InterviewUserEntity, {
+                interview_id: savedInterview.interview_id
+            });
 
             // Save interview users if provided
             if (interviewData.interview_user && interviewData.interview_user.length > 0) {

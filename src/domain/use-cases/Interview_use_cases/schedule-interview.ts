@@ -48,6 +48,36 @@ export class ScheduleInterviewImpl implements ScheduleInterviewUseCase {
             );
         }
 
+        // Validate interview_id is provided
+        if (!interviewData.interview_id) {
+            throw new BadRequestError(
+                ErrorCodes.E25,
+                'Interview ID is required for scheduling.',
+                true,
+                ErrorTypes.DATA
+            );
+        }
+
+        // Check if the interview exists and is in valid status (Pending or Scheduled)
+        const existingInterview = await this.interviewRepository.findById(interviewData.interview_id);
+        if (!existingInterview) {
+            throw new BadRequestError(
+                ErrorCodes.E25,
+                `Interview with ID ${interviewData.interview_id} does not exist.`,
+                true,
+                ErrorTypes.DATA
+            );
+        }
+
+        if (!['Pending', 'Scheduled', 'Rescheduled'].includes(existingInterview.interview_status || '')) {
+            throw new BadRequestError(
+                ErrorCodes.E27,
+                `Interview with ID ${interviewData.interview_id} is not in Pending/ Scheduled/ Rescheduled status and cannot be updated.`,
+                true,
+                ErrorTypes.DATA
+            );
+        }
+
         // Check if the application exists
         const applicationExists = await this.applicationRepository.findById(interviewData.application_id);
         if (!applicationExists) {
@@ -59,7 +89,7 @@ export class ScheduleInterviewImpl implements ScheduleInterviewUseCase {
             );
         }
 
-        // Check the interview user existis
+        // Check the interview user exists
         if (interviewData.interview_user && interviewData.interview_user.length > 0) {
             for (const user of interviewData.interview_user) {
                 // Check the id in the user repository
@@ -77,7 +107,10 @@ export class ScheduleInterviewImpl implements ScheduleInterviewUseCase {
 
         // Validate the interview date is in the future or today
         const currentDate = new Date();
+        currentDate.setHours(0, 0, 0, 0); // Reset time to start of day for fair comparison
         const interviewDate = new Date(interviewData.interview_date);
+        interviewDate.setHours(0, 0, 0, 0);
+        
         if (interviewDate < currentDate) {
             throw new BadRequestError(
                 ErrorCodes.E27,
@@ -98,41 +131,71 @@ export class ScheduleInterviewImpl implements ScheduleInterviewUseCase {
             );
         }
 
-        // Check whether is there any interviews with the status "Scheduled"/ "Rescheduled" or "Done" for this application_id
-        const scheduledInterviews = await this.interviewRepository.findScheduledInterviewsByApplicationId(interviewData.application_id);
-        if (scheduledInterviews && scheduledInterviews.length > 0) {
-            // Extract the incoming interview_process_id from the array (assuming first element)
-            const incomingProcessId = interviewData.interview_process_details?.[0]?.interview_process_id ?? null;
-            
-            // If incoming request doesn't include interview_process_id, block scheduling
-            if (incomingProcessId === null) {
-                throw new BadRequestError(
-                    ErrorCodes.E27,
-                    `Cannot schedule interview for application ID ${interviewData.application_id} because another interview process already has a scheduled interview.`,
-                    true,
-                    ErrorTypes.DATA
-                );
-            }
-
-            // Check if any scheduled interview belongs to a different interview process
-            const hasConflictInOtherProcess = scheduledInterviews.some(si => {
-                const existingProcessId = si.interview_process_details?.[0]?.interview_process_id ?? null;
-                return existingProcessId !== null && existingProcessId !== incomingProcessId;
-            });
-
-            if (hasConflictInOtherProcess) {
-                throw new BadRequestError(
-                    ErrorCodes.E27,
-                    `There is already a scheduled interview for application ID ${interviewData.application_id} in a different interview process.`,
-                    true,
-                    ErrorTypes.DATA
-                );
-            }
-            // If we reach here, the scheduled interview is for the same interview_process_id -> allow (reschedule)
+        // Extract the incoming interview_process_id
+        const incomingProcessId = interviewData.interview_process_details?.[0]?.interview_process_id ?? null;
+        if (incomingProcessId === null) {
+            throw new BadRequestError(
+                ErrorCodes.E27,
+                `Interview process ID is required.`,
+                true,
+                ErrorTypes.DATA
+            );
         }
 
-        // Schedule the interview
+        // Check for conflicts with other interview processes
+        // Get all scheduled/rescheduled interviews for this application
+        const scheduledInterviews = await this.interviewRepository.findScheduledInterviewsByApplicationId(
+            interviewData.application_id
+        );
+
+        console.log('Scheduled Interviews for Application:', scheduledInterviews);
+
+        if (scheduledInterviews && scheduledInterviews.length > 0) {
+            // Filter out the current interview being updated
+            const otherScheduledInterviews = scheduledInterviews.filter(
+                si => si.interview_id !== interviewData.interview_id
+            );
+
+            console.log('Other Scheduled Interviews:', otherScheduledInterviews);
+
+            // Check if there are interviews from different interview processes that are Scheduled or Rescheduled
+            // We only allow interviews from the same process to be scheduled/rescheduled
+            // If another process has Scheduled/Rescheduled interviews, we block
+            const conflictingInterviews = otherScheduledInterviews.filter(si => {
+                const existingProcessId = si.interview_process_details?.[0]?.interview_process_id ?? null;
+                const existingStatus = si.interview_status;
+                
+                // Only check interviews that are Scheduled or Rescheduled (not Done)
+                const isActiveInterview = existingStatus === 'Scheduled' || existingStatus === 'Rescheduled';
+                
+                // Conflict exists if:
+                // 1. The interview is active (Scheduled/Rescheduled)
+                // 2. AND it belongs to a different process
+                return isActiveInterview && 
+                       existingProcessId !== null && 
+                       existingProcessId !== incomingProcessId;
+            });
+
+            console.log('Conflicting Interviews from Other Processes:', conflictingInterviews);
+
+            if (conflictingInterviews.length > 0) {
+                const conflictingProcessIds = conflictingInterviews
+                    .map(ci => ci.interview_process_details?.[0]?.interview_process_id)
+                    .filter((id, index, self) => id !== null && self.indexOf(id) === index)
+                    .join(', ');
+
+                throw new BadRequestError(
+                    ErrorCodes.E27,
+                    `Cannot schedule interview. There is already an active interview for application ID ${interviewData.application_id} in a different interview process (Process ID(s): ${conflictingProcessIds}). Please wait until the current interview process is completed.`,
+                    true,
+                    ErrorTypes.DATA
+                );
+            }
+        }
+
+        // Schedule/Reschedule the interview
         const scheduledInterview = await this.interviewRepository.scheduleInterview(interviewData);
+        
         // if success log the activity as success if not log the activity as failed and return data
         if (scheduledInterview) {
             // Log success
