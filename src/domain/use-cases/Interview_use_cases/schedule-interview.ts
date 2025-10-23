@@ -69,10 +69,10 @@ export class ScheduleInterviewImpl implements ScheduleInterviewUseCase {
             );
         }
 
-        if (!['Pending', 'Scheduled', 'Rescheduled'].includes(existingInterview.interview_status || '')) {
+        if (!['Pending', 'Scheduled', 'Rescheduled', 'Not_attended', 'Canceled'].includes(existingInterview.interview_status || '')) {
             throw new BadRequestError(
                 ErrorCodes.E27,
-                `Interview with ID ${interviewData.interview_id} is not in Pending/ Scheduled/ Rescheduled status and cannot be updated.`,
+                `Interview with ID ${interviewData.interview_id} is not in Pending/ Scheduled/ Rescheduled/ Not_attended/ Canceled status and cannot be updated.`,
                 true,
                 ErrorTypes.DATA
             );

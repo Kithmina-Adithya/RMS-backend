@@ -246,12 +246,12 @@ export class InterviewRepositoryImpl implements InterviewDataSource {
             const existingInterview = await this.interviewRepository.findOne({
                 where: {
                     interview_id: interviewData.interview_id,
-                    status: In(['Pending', 'Scheduled'])
+                    status: In(['Pending', 'Scheduled', 'Rescheduled', 'Not_attended', 'Canceled'])
                 }
             });
 
             if (!existingInterview) {
-                throw new Error(`Interview with ID ${interviewData.interview_id} not found or not in Pending/Scheduled status`);
+                throw new Error(`Interview with ID ${interviewData.interview_id} not found or not in Pending/Scheduled/Rescheduled/Not_attended/Canceled status`);
             }
 
             // Update the existing interview with new schedule details
