@@ -46,7 +46,7 @@ export class ApproveCandidate implements ApproveCandidateUseCase {
         }
 
         // Check if the application is in the status = 'Interview_Done'
-        if (applicationExists.application_status !== 'Interview_Done') {
+        if (applicationExists.application_status !== 'Interview_done') {
             throw new BadRequestError(
                 ErrorCodes.E15,
                 "Application is not in 'Interview_Done' status",
@@ -57,7 +57,7 @@ export class ApproveCandidate implements ApproveCandidateUseCase {
 
         // check if the user is department head or HR
         const userDetails = await this.userRepository.findById(ApproveData.userId);
-        if (userDetails?.role_id !== process.env.DEPARTMENT_HEAD_ID && userDetails?.role_id !== process.env.HR_USER_ID) {
+        if (userDetails?.role_id !== (Number(process.env.DEPARTMENT_HEAD_ID)) && userDetails?.role_id !== (Number(process.env.HR_USER_ID))) {
             throw new BadRequestError(
                 ErrorCodes.E14,
                 "User is not authorized to approve candidates",
@@ -66,7 +66,7 @@ export class ApproveCandidate implements ApproveCandidateUseCase {
             );
         }
 
-        if (userDetails?.role_id === process.env.DEPARTMENT_HEAD_ID) {
+        if (userDetails?.role_id === (Number(process.env.DEPARTMENT_HEAD_ID))) {
             // Department head approval logic
             const result = await this.applicationRepository.updateDepartmentHeadApprovalStatus(ApproveData);
             if(result && ApproveData.Status === 'Approved') {
@@ -87,7 +87,7 @@ export class ApproveCandidate implements ApproveCandidateUseCase {
                 );
             }
             return result;
-        } else if (userDetails?.role_id === process.env.HR_USER_ID) {
+        } else if (userDetails?.role_id === Number(process.env.HR_USER_ID)) {
             // HR approval logic
             const result = await this.applicationRepository.updateHrApprovalStatus(ApproveData);
             if (result && ApproveData.Status === 'Approved') {
