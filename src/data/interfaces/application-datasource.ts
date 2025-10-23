@@ -1,6 +1,6 @@
 import { int } from "zod";
 import { ApplicationData, ApplicationInfo, CreateApplicationRequest } from "../../domain/models/applications";
-import { Candidate } from "../../domain/models/candidate";
+import { ApproveCandidateDetails, Candidate } from "../../domain/models/candidate";
 import { interview_details_scheduled } from "../../domain/models/interview";
 
 export interface ApplicationDataSource {
@@ -22,4 +22,7 @@ export interface ApplicationDataSource {
     updateStatus(applicationId: number, status: string): Promise<boolean>;
     
     getInterviewDetails(application_id: number): Promise<interview_details_scheduled[]>;
+
+    updateDepartmentHeadApprovalStatus(approveData: { application_id: number; userId: number; Status: string; }): Promise<boolean>;
+    updateHrApprovalStatus(approveData: ApproveCandidateDetails): Promise<boolean>;
 }

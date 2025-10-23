@@ -16,4 +16,7 @@ export interface ApplicationRepository {
     updateStatus(applicationId: number, status: string): Promise<boolean>;
 
     getInterviewDetails(application_id: number): Promise<interview_details_scheduled[]>;
+
+    updateDepartmentHeadApprovalStatus(approveData: { application_id: number; userId: number; Status: string; }): Promise<boolean>;
+    updateHrApprovalStatus(approveData: { application_id: number; userId: number; Status: string; }): Promise<boolean>;
 }

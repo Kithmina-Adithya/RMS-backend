@@ -58,4 +58,9 @@ export class ActivityLogService {
     async logFeedbackAction(performedByUserId: number, feedbackId: number, action: ActivityLogAction, details: string): Promise<void> {
         await this.logActivity(performedByUserId, action, `for Feedback ID: ${feedbackId} ${details}`);
     }
+
+    // Log application specific actions
+    async logApplicationAction(performedByUserId: number, applicationId: number, action: ActivityLogAction, details: string): Promise<void> {
+        await this.logActivity(performedByUserId, action, `for Application ID: ${applicationId} ${details}`);
+    }
 }

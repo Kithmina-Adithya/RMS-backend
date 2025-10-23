@@ -210,7 +210,7 @@ export interface DPT_head_Approval_details {
     comments?: string;
 }
 
-export interface ApproveCanidateDetails {
+export interface ApproveCandidateDetails {
     application_id: number;
     userId: number;
     Status: string;

@@ -81,8 +81,6 @@ export class CandidateDataSourceImpl implements CandidateDataSource{
         return interviewProcess || null;
     }
 
-    
-
     // Get interview processes for scheduling interviews 
     // Check the interview table for this given application_id and check the status ("Scheduled" / "Rescheduled" / "Done")
     // If any of these statuses are available, set selectable_status to False, else True
