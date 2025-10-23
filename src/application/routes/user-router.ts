@@ -29,6 +29,7 @@ import { ErrorCodes } from "../../config/error.codes";
 import { ErrorHttpStatusCode } from "../../config/error.http.status.codes";
 import { checkFeatureAccess } from "../middlewares/feature-middleware";
 import { FEATURE_IDS } from "../../domain/constants/Features";
+import { UpdatePassword } from "../../domain/use-cases/user_use-cases/update-password";
 
 export default function UserRouter() {
   const router = express.Router();
@@ -60,6 +61,7 @@ export default function UserRouter() {
   const deleteUserUseCase = new DeleteUser(userRepositoryImpl);
   const updateUserUseCase = new UpdateUser(userRepositoryImpl, activityLogService, emailService);
   const getUserUseCase = new GetUser(userRepositoryImpl);
+  const updatePasswordUseCase = new UpdatePassword(userRepositoryImpl);
 
   // POST /api/users - Create a new user
   router.post(
@@ -280,6 +282,24 @@ export default function UserRouter() {
       res.status(ErrorHttpStatusCode.INTERNAL_SERVER_ERROR).json({
         success: false,
         message: error.message || successCodes.FAILD_TO_UPLOAD
+      });
+    }
+  });
+
+  router.post('/ChangePassword', async (req: Request, res: Response) => {
+    try {
+      const UpdatePassword = await updatePasswordUseCase.execute(req.body);
+      res.status(SuccessHttpStatusCode.OK).json({
+        success: true,
+        message: successCodes.SUCCESSFULLY_DATA_UPDATED,
+        data: UpdatePassword
+      });
+    } catch (error) {
+      console.error("ChangePassword Error:", error);
+      res.status(ErrorHttpStatusCode.INTERNAL_SERVER_ERROR).json({
+        success: false,
+        message: successCodes.FAILD_TO_UPDATE_DATA,
+        error: error instanceof Error ? error.message : "Unknown error"
       });
     }
   });

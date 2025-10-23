@@ -194,4 +194,14 @@ export class PostgreSQLUserDataSource implements UserDataSource {
     });
     return users;
   }
+
+  // Update the user password
+  async updatePassword(id: number, newPassword: string): Promise<boolean> {
+    const saltRounds = 10;
+    const hashedPassword = await bcrypt.hash(newPassword, saltRounds);
+    const result = await this.userRepository.update(id, { 
+      password: hashedPassword 
+    });
+    return (result.affected ?? 0) > 0;
+  }
 }

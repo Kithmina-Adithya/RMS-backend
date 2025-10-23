@@ -40,4 +40,8 @@ export class UserRepositoryImpl implements UserRepository {
   async findByJobProfileId(jobProfileId: number): Promise<User[]> {
     return await this.userDataSource.findByJobProfileId(jobProfileId);
   }
+
+  async updatePassword(id: number, newPassword: string): Promise<boolean> {
+    return await this.userDataSource.updatePassword(id, newPassword);
+  }
 }

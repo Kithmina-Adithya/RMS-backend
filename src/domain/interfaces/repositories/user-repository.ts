@@ -9,4 +9,5 @@ export interface UserRepository {
   update(id: number, userData: UpdateUserRequest): Promise<User | null>;
   existsById(id: number): Promise<boolean>;
   existsByEmail(email: string): Promise<boolean>;
+  updatePassword(id: number, newPassword: string): Promise<boolean>;
 }
