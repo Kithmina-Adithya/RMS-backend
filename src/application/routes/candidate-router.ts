@@ -265,7 +265,7 @@ export default function CandidateRouter() {
     });
 
     // Approve candidate using department head and hr
-    CandidateRouter.post('/approve', async (req: Request, res: Response) => {
+    CandidateRouter.post('/approval', async (req: Request, res: Response) => {
         try {
             const result = await approveCandidateUseCase.execute(req.body);
             res.status(SuccessHttpStatusCode.OK).json({
