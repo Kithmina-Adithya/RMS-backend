@@ -22,6 +22,7 @@ import { InterviewProcessEntity } from "../../infrastructure/entities/interview-
 import { InterviewEntity } from "../../infrastructure/entities/interview-entity";
 import { CandidateRepositoryImpl } from "../../domain/repositories/candidate-repository";
 import { ToggleInterviewStatusImpl } from "../../domain/use-cases/Interview_use_cases/toggle-interview-status";
+import { AddFeedbackToInterview } from "../../domain/use-cases/Interview_use_cases/add-feedback";
 
 export default function InterviewRouter() {
     const interviewRouter = express.Router();
@@ -65,6 +66,7 @@ export default function InterviewRouter() {
     );
 
     const toggleInterviewStatusUseCase = new ToggleInterviewStatusImpl(interviewRepository, activityLogService);
+    const AddFeedbackToInterviewUseCase = new AddFeedbackToInterview(interviewRepository, activityLogService);
 
     // schedule an interview
     interviewRouter.put('/schedule', async (req: Request, res: Response) => {
@@ -98,6 +100,24 @@ export default function InterviewRouter() {
             console.error('Error toggling interview status:', error);
             res.status(ErrorHttpStatusCode.INTERNAL_SERVER_ERROR).json({
                 message: 'Internal server error while toggling interview status.',
+                success: false,
+                error: error instanceof Error ? error.message : 'Unknown error occurred.'
+            });
+        }
+    });
+
+    interviewRouter.post('/feedback', async (req: Request, res: Response) => {
+        try {
+            const addFeedback = await AddFeedbackToInterviewUseCase.execute(req.body);
+            res.status(SuccessHttpStatusCode.OK).json({
+                data: addFeedback,
+                message: 'Interview feedback submitted successfully.',
+                success: true
+            });
+        } catch (error) {
+            console.error('Error submitting interview feedback:', error);
+            res.status(ErrorHttpStatusCode.INTERNAL_SERVER_ERROR).json({
+                message: 'Internal server error while submitting interview feedback.',
                 success: false,
                 error: error instanceof Error ? error.message : 'Unknown error occurred.'
             });

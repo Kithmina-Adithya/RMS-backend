@@ -1,3 +1,4 @@
+import { InterviewFeedback } from "../../domain/models/feedback";
 import { interview_details_scheduled, Interview_User, InterviewCancellationInfo } from "../../domain/models/interview";
 
 export interface InterviewDataSource {
@@ -7,4 +8,5 @@ export interface InterviewDataSource {
     getInterviewersByVacancyId(vacancyId: number): Promise<Interview_User[]>;
     scheduleInterview(interviewData: interview_details_scheduled): Promise<interview_details_scheduled>;
     findScheduledInterviewsByApplicationId(applicationId: number): Promise<interview_details_scheduled[]>;
+    addFeedback(feedbackData: InterviewFeedback): Promise<InterviewFeedback | null>;
 }

@@ -360,3 +360,16 @@ ADD COLUMN job_type VARCHAR(255) NULL;
 -- Add additional_details column
 ALTER TABLE vacancy 
 ADD COLUMN additional_details VARCHAR(255) NULL;
+
+-- Add new columns to existing interview_user table
+ALTER TABLE interview_user 
+ADD COLUMN IF NOT EXISTS basic_qualifications_feedback INTEGER,
+ADD COLUMN IF NOT EXISTS additional_qualifications_feedback INTEGER,
+ADD COLUMN IF NOT EXISTS additional_experience_feedback INTEGER,
+ADD COLUMN IF NOT EXISTS achievements_feedback INTEGER,
+ADD COLUMN IF NOT EXISTS performance_feedback INTEGER,
+ADD COLUMN IF NOT EXISTS overall_feedback VARCHAR(255);
+
+-- Remove the old communication_score column if it exists
+ALTER TABLE interview_user 
+DROP COLUMN IF EXISTS communication_score;

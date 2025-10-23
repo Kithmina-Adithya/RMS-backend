@@ -1,4 +1,5 @@
 import { InterviewDataSource } from "../../../data/interfaces/interview-datasource";
+import { InterviewFeedback } from "../../../domain/models/feedback";
 import { interview_details_scheduled, Interview_User, InterviewCancellationInfo, ToggleStatusData } from "../../../domain/models/interview";
 import { AppDataSource } from "../../../infrastructure/connection/datasource";
 import { ApplicationEntity } from "../../../infrastructure/entities/application-entity";
@@ -10,11 +11,13 @@ export class InterviewRepositoryImpl implements InterviewDataSource {
     private interviewRepository: Repository<InterviewEntity>;
     private interviewUserRepository: Repository<InterviewUserEntity>;
     private applicationRepository: Repository<ApplicationEntity>;
+    private interviewFeedbackRepository: Repository<InterviewUserEntity>;
     
     constructor() {
         this.interviewRepository = AppDataSource.getRepository(InterviewEntity);
         this.interviewUserRepository = AppDataSource.getRepository(InterviewUserEntity);
         this.applicationRepository = AppDataSource.getRepository(ApplicationEntity);
+        this.interviewFeedbackRepository = AppDataSource.getRepository(InterviewUserEntity);
     }
 
     async getScheduledInterviewsByProcessIds(
@@ -358,5 +361,96 @@ export class InterviewRepositoryImpl implements InterviewDataSource {
             meeting_URL: updatedInterview.meeting_URL,
             performedByUserId: toggleStatusData.performedByUserId
         };
+    }
+    
+    // Add feedback to interview
+    async addFeedback(feedbackData: InterviewFeedback): Promise<InterviewFeedback | null> {
+        const queryRunner = AppDataSource.createQueryRunner();
+        await queryRunner.connect();
+        await queryRunner.startTransaction();
+
+        try {
+            // Find the interview to verify it exists
+            const interview = await this.interviewRepository.findOne({
+                where: { interview_id: feedbackData.interview_id },
+                relations: ['application', 'interviewUsers']
+            });
+
+            if (!interview) {
+                await queryRunner.rollbackTransaction();
+                return null;
+            }
+
+            // Find the specific interview_user record for this interviewer
+            const interviewUser = await this.interviewUserRepository.findOne({
+                where: { 
+                    interview_id: feedbackData.interview_id,
+                    userId: feedbackData.user_id 
+                }
+            });
+
+            if (!interviewUser) {
+                await queryRunner.rollbackTransaction();
+                throw new Error(`Interviewer with userId ${feedbackData.user_id} not assigned to interview ${feedbackData.interview_id}`);
+            }
+
+            // Update the interview_user record with feedback
+            interviewUser.basic_qualifications_feedback = feedbackData.basic_qualifications_feedback;
+            interviewUser.additional_qualifications_feedback = feedbackData.additional_qualifications_feedback;
+            interviewUser.additional_experience_feedback = feedbackData.additional_experience_feedback;
+            interviewUser.achievements_feedback = feedbackData.achievements_feedback;
+            interviewUser.performance_feedback = feedbackData.performance_feedback;
+            interviewUser.overall_feedback = feedbackData.overall_feedback;
+            interviewUser.status = process.env.INTERVIEW_FEEDBACK_DONE_STATUS || 'Done'; 
+
+            await queryRunner.manager.save(InterviewUserEntity, interviewUser);
+
+            // Check if all interviewers have submitted feedback
+            const allInterviewUsers = await this.interviewUserRepository.find({
+                where: { interview_id: feedbackData.interview_id }
+            });
+
+            const allFeedbackCompleted = allInterviewUsers.every(iu => iu.status === process.env.INTERVIEW_FEEDBACK_DONE_STATUS || 'Done');
+
+            if (allFeedbackCompleted) {
+                // Update application status to Interview_done
+                await queryRunner.manager
+                    .createQueryBuilder()
+                    .update(ApplicationEntity)
+                    .set({ status: process.env.INTERVIEW_DONE_STATUS || 'Interview_done' })
+                    .where('application_id = :application_id', { application_id: interview.application_id })
+                    .execute();
+            }
+
+            await queryRunner.commitTransaction();
+
+            // get the saved feedback record
+            const savedFeedback = await this.interviewFeedbackRepository.findOne({
+                where: {
+                    interview_id: feedbackData.interview_id,
+                    userId: feedbackData.user_id
+                }
+            });
+
+            // Return the feedback data
+            return {
+                feedback_id: savedFeedback?.id,
+                interview_id: feedbackData.interview_id,
+                user_id: feedbackData.user_id,
+                application_id: interview.application_id,
+                basic_qualifications_feedback: interviewUser.basic_qualifications_feedback,
+                additional_qualifications_feedback: interviewUser.additional_qualifications_feedback,
+                additional_experience_feedback: interviewUser.additional_experience_feedback,
+                achievements_feedback: interviewUser.achievements_feedback,
+                performance_feedback: interviewUser.performance_feedback,
+                overall_feedback: interviewUser.overall_feedback,
+            };
+
+        } catch (error) {
+            await queryRunner.rollbackTransaction();
+            throw error;
+        } finally {
+            await queryRunner.release();
+        }
     }
 }
