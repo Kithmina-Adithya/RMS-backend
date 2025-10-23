@@ -528,44 +528,30 @@ export class CandidateDataSourceImpl implements CandidateDataSource{
                 }));
             }
 
-            // Get interview details
+            // Get interview details with nested interview user details
             if (app.interviews && app.interviews.length > 0) {
-                const interviewDetailsList: any[] = [];
-                const interviewUserDetailsList: any[] = [];
+                response.interview_details = app.interviews.map((interview: any) => {
+                    // Build interview user details for this specific interview
+                    const interviewUserDetails = interview.interviewUsers && interview.interviewUsers.length > 0
+                        ? interview.interviewUsers.map((interviewUser: any) => ({
+                            interviewer_id: interviewUser.user?.id,
+                            interviewer_name: interviewUser.user?.name,
+                            interviewer_email: interviewUser.user?.email,
+                            interview_user_comments: interviewUser.comment,
+                            feedback_status: interviewUser.status
+                        }))
+                        : [];
 
-                app.interviews.forEach((interview: any) => {
-                    interviewDetailsList.push({
+                    return {
                         interview_id: interview.interview_id,
                         interview_status: interview.status,
                         interview_process_name: interview.interviewProcess?.name,
                         interview_date: interview.date,
                         meeting_link: interview.meeting_URL,
-                        time_slot: interview.time_slot
-                    });
-                    
-                    // Add interviewer details with scores
-                    if (interview.interviewUsers && interview.interviewUsers.length > 0) {
-                        interview.interviewUsers.forEach((interviewUser: any) => {
-                            if (interviewUser.user) {
-                                interviewUserDetailsList.push({
-                                    interviewer_id: interviewUser.user.id,
-                                    interviewer_name: interviewUser.user.name,
-                                    interviewer_email: interviewUser.user.email,
-                                    interview_user_comments: interviewUser.comment,
-                                    feedback_status: interviewUser.status
-                                });
-                            }
-                        });
-                    }
+                        time_slot: interview.time_slot,
+                        interview_user_details: interviewUserDetails.length > 0 ? interviewUserDetails : null
+                    };
                 });
-
-                if (interviewDetailsList.length > 0) {
-                    response.interview_details = interviewDetailsList;
-                }
-
-                if (interviewUserDetailsList.length > 0) {
-                    response.interview_user_details = interviewUserDetailsList;
-                }
             }
         }
 
@@ -588,42 +574,30 @@ export class CandidateDataSourceImpl implements CandidateDataSource{
                 }));
             }
 
+            // Get interview details with nested interview user details
             if (app.interviews && app.interviews.length > 0) {
-                const interviewDetailsList: any[] = [];
-                const interviewUserDetailsList: any[] = [];
+                response.interview_details = app.interviews.map((interview: any) => {
+                    // Build interview user details for this specific interview
+                    const interviewUserDetails = interview.interviewUsers && interview.interviewUsers.length > 0
+                        ? interview.interviewUsers.map((interviewUser: any) => ({
+                            interviewer_id: interviewUser.user?.id,
+                            interviewer_name: interviewUser.user?.name,
+                            interviewer_email: interviewUser.user?.email,
+                            interview_user_comments: interviewUser.comment,
+                            feedback_status: interviewUser.status
+                        }))
+                        : [];
 
-                app.interviews.forEach((interview: any) => {
-                    interviewDetailsList.push({
+                    return {
                         interview_id: interview.interview_id,
                         interview_status: interview.status,
                         interview_process_name: interview.interviewProcess?.name,
                         interview_date: interview.date,
                         meeting_link: interview.meeting_URL,
-                        time_slot: interview.time_slot
-                    });
-
-                    if (interview.interviewUsers && interview.interviewUsers.length > 0) {
-                        interview.interviewUsers.forEach((interviewUser: any) => {
-                            if (interviewUser.user) {
-                                interviewUserDetailsList.push({
-                                    interviewer_id: interviewUser.user.id,
-                                    interviewer_name: interviewUser.user.name,
-                                    interviewer_email: interviewUser.user.email,
-                                    interview_user_comments: interviewUser.comment,
-                                    feedback_status: interviewUser.status
-                                });
-                            }
-                        });
-                    }
+                        time_slot: interview.time_slot,
+                        interview_user_details: interviewUserDetails.length > 0 ? interviewUserDetails : null
+                    };
                 });
-
-                if (interviewDetailsList.length > 0) {
-                    response.interview_details = interviewDetailsList;
-                }
-
-                if (interviewUserDetailsList.length > 0) {
-                    response.interview_user_details = interviewUserDetailsList;
-                }
             }
 
             // Add HR approval details
@@ -662,43 +636,30 @@ export class CandidateDataSourceImpl implements CandidateDataSource{
                 }));
             }
 
-            // Add interview information
+            // Get interview details with nested interview user details
             if (app.interviews && app.interviews.length > 0) {
-                const interviewDetailsList: any[] = [];
-                const interviewUserDetailsList: any[] = [];
+                response.interview_details = app.interviews.map((interview: any) => {
+                    // Build interview user details for this specific interview
+                    const interviewUserDetails = interview.interviewUsers && interview.interviewUsers.length > 0
+                        ? interview.interviewUsers.map((interviewUser: any) => ({
+                            interviewer_id: interviewUser.user?.id,
+                            interviewer_name: interviewUser.user?.name,
+                            interviewer_email: interviewUser.user?.email,
+                            interview_user_comments: interviewUser.comment,
+                            feedback_status: interviewUser.status
+                        }))
+                        : [];
 
-                app.interviews.forEach((interview: any) => {
-                    interviewDetailsList.push({
+                    return {
                         interview_id: interview.interview_id,
                         interview_status: interview.status,
                         interview_process_name: interview.interviewProcess?.name,
                         interview_date: interview.date,
                         meeting_link: interview.meeting_URL,
-                        time_slot: interview.time_slot
-                    });
-
-                    if (interview.interviewUsers && interview.interviewUsers.length > 0) {
-                        interview.interviewUsers.forEach((interviewUser: any) => {
-                            if (interviewUser.user) {
-                                interviewUserDetailsList.push({
-                                    interviewer_id: interviewUser.user.id,
-                                    interviewer_name: interviewUser.user.name,
-                                    interviewer_email: interviewUser.user.email,
-                                    interview_user_comments: interviewUser.comment,
-                                    feedback_status: interviewUser.status
-                                });
-                            }
-                        });
-                    }
+                        time_slot: interview.time_slot,
+                        interview_user_details: interviewUserDetails.length > 0 ? interviewUserDetails : null
+                    };
                 });
-
-                if (interviewDetailsList.length > 0) {
-                    response.interview_details = interviewDetailsList;
-                }
-
-                if (interviewUserDetailsList.length > 0) {
-                    response.interview_user_details = interviewUserDetailsList;
-                }
             }
 
             // Add HR approval details
@@ -740,43 +701,30 @@ export class CandidateDataSourceImpl implements CandidateDataSource{
                 }));
             }
 
-            // Add interview information
+            // Get interview details with nested interview user details
             if (app.interviews && app.interviews.length > 0) {
-                const interviewDetailsList: any[] = [];
-                const interviewUserDetailsList: any[] = [];
+                response.interview_details = app.interviews.map((interview: any) => {
+                    // Build interview user details for this specific interview
+                    const interviewUserDetails = interview.interviewUsers && interview.interviewUsers.length > 0
+                        ? interview.interviewUsers.map((interviewUser: any) => ({
+                            interviewer_id: interviewUser.user?.id,
+                            interviewer_name: interviewUser.user?.name,
+                            interviewer_email: interviewUser.user?.email,
+                            interview_user_comments: interviewUser.comment,
+                            feedback_status: interviewUser.status
+                        }))
+                        : [];
 
-                app.interviews.forEach((interview: any) => {
-                    interviewDetailsList.push({
+                    return {
                         interview_id: interview.interview_id,
                         interview_status: interview.status,
                         interview_process_name: interview.interviewProcess?.name,
                         interview_date: interview.date,
                         meeting_link: interview.meeting_URL,    
-                        time_slot: interview.time_slot
-                    });
-
-                    if (interview.interviewUsers && interview.interviewUsers.length > 0) {
-                        interview.interviewUsers.forEach((interviewUser: any) => {
-                            if (interviewUser.user) {
-                                interviewUserDetailsList.push({
-                                    interviewer_id: interviewUser.user.id,
-                                    interviewer_name: interviewUser.user.name,
-                                    interviewer_email: interviewUser.user.email,
-                                    interview_user_comments: interviewUser.comment,
-                                    feedback_status: interviewUser.status
-                                });
-                            }
-                        });
-                    }
+                        time_slot: interview.time_slot,
+                        interview_user_details: interviewUserDetails.length > 0 ? interviewUserDetails : null
+                    };
                 });
-
-                if (interviewDetailsList.length > 0) {
-                    response.interview_details = interviewDetailsList;
-                }
-
-                if (interviewUserDetailsList.length > 0) {
-                    response.interview_user_details = interviewUserDetailsList;
-                }
             }
 
             // Add HR approval details

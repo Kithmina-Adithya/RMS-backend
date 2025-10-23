@@ -88,7 +88,6 @@ export interface GetFullCandidateDetails {
     selector_details?: selector_details[] | null;
     interview_process_details?: interview_process_details[] | null;
     interview_details?: interview_details[] | null;
-    interview_user_details?: interviewer_details[] | null;
     AI_score?: number;
     AI_report_link?: string;
     CV_PDF_link?: string;
@@ -160,6 +159,7 @@ export interface interview_details {
     interview_date?: Date;
     meeting_link?: string;
     time_slot?: string;
+    interview_user_details?: interviewer_details[] | null;
 }
 
 export interface Interview_Done {
