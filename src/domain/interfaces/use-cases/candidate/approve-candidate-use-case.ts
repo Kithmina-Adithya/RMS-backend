@@ -1,5 +1,5 @@
-import { ApproveCanidateDetails } from "../../../models/candidate";
+import { ApproveCandidateDetails } from "../../../models/candidate";
 
 export interface ApproveCandidateUseCase {
-    execute(ApproveData: ApproveCanidateDetails): Promise<boolean>;
+    execute(ApproveData: ApproveCandidateDetails): Promise<boolean>;
 }

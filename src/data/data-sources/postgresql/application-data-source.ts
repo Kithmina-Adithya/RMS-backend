@@ -295,24 +295,41 @@ export class ApplicationRepositoryImpl implements ApplicationDataSource {
                     }
 
                     // Check if both approvals exist and are approved
-                    const hasDeptApproval = application.departmentHeadApproval?.status === 'Approved';
-                    const hasHrApproval = application.hrApproval?.status === 'Approved';
+                    const hasDeptApproval = application.departmentHeadApproval?.status === process.env.APPROVED_STATUS;
+                    const hasHrApproval = application.hrApproval?.status === process.env.APPROVED_STATUS;
 
                     // If both approvals are approved, update application status to "Approved"
                     if (hasDeptApproval && hasHrApproval) {
                         await queryRunner.manager.update(
                             ApplicationEntity,
                             { application_id: approveData.application_id },
-                            { status: 'Approved' }
+                            { status: process.env.APPROVED_STATUS }
                         );
                     }
-                } else if (approveData.Status === 'Rejected') {
-                    // If department head rejects, update application status to rejected
-                    await queryRunner.manager.update(
-                        ApplicationEntity,
-                        { application_id: approveData.application_id },
-                        { status: 'Rejected' }
-                    );
+                } else if (approveData.Status === process.env.NOT_APPROVED_STATUS) {
+                    // Fetch the application with both approval relations
+                    const application = await queryRunner.manager.findOne(ApplicationEntity, {
+                        where: { application_id: approveData.application_id },
+                        relations: ['departmentHeadApproval', 'hrApproval']
+                    });
+
+                    if (!application) {
+                        await queryRunner.rollbackTransaction();
+                        return false;
+                    }
+
+                    // // Check if both Not_approved exist and are Not_approved
+                    const hasDeptApproval = application.departmentHeadApproval?.status === process.env.NOT_APPROVED_STATUS;
+                    const hasHrApproval = application.hrApproval?.status === process.env.NOT_APPROVED_STATUS;
+
+                    // If both approvals are Not_approved, update application status to Not_approved
+                    if (hasDeptApproval && hasHrApproval) {
+                        await queryRunner.manager.update(
+                            ApplicationEntity,
+                            { application_id: approveData.application_id },
+                            { status: process.env.NOT_APPROVED_STATUS }
+                        );
+                    }
                 }
 
                 await queryRunner.commitTransaction();
@@ -349,7 +366,7 @@ export class ApplicationRepositoryImpl implements ApplicationDataSource {
                 );
 
                 // If the approval status is "Approved", check if both approvals exist
-                if (approveData.Status === 'Approved') {
+                if (approveData.Status === process.env.APPROVED_STATUS) {
                     // Fetch the application with both approval relations
                     const application = await queryRunner.manager.findOne(ApplicationEntity, {
                         where: { application_id: approveData.application_id },
@@ -362,24 +379,41 @@ export class ApplicationRepositoryImpl implements ApplicationDataSource {
                     }
 
                     // Check if both approvals exist and are approved
-                    const hasDeptApproval = application.departmentHeadApproval?.status === 'Approved';
-                    const hasHrApproval = application.hrApproval?.status === 'Approved';
+                    const hasDeptApproval = application.departmentHeadApproval?.status === process.env.APPROVED_STATUS;
+                    const hasHrApproval = application.hrApproval?.status === process.env.APPROVED_STATUS;
 
                     // If both approvals are approved, update application status to "Approved"
                     if (hasDeptApproval && hasHrApproval) {
                         await queryRunner.manager.update(
                             ApplicationEntity,
                             { application_id: approveData.application_id },
-                            { status: 'Approved' }
+                            { status: process.env.APPROVED_STATUS }
                         );
                     }
-                } else if (approveData.Status === 'Rejected') {
-                    // If HR rejects, update application status to rejected
-                    await queryRunner.manager.update(
-                        ApplicationEntity,
-                        { application_id: approveData.application_id },
-                        { status: 'Rejected' }
-                    );
+                } else if (approveData.Status === process.env.NOT_APPROVED_STATUS) {
+                    // Fetch the application with both approval relations
+                    const application = await queryRunner.manager.findOne(ApplicationEntity, {
+                        where: { application_id: approveData.application_id },
+                        relations: ['departmentHeadApproval', 'hrApproval']
+                    });
+
+                    if (!application) {
+                        await queryRunner.rollbackTransaction();
+                        return false;
+                    }
+
+                    // Check if both Not_approved exist and are Not_approved
+                    const hasDeptApproval = application.departmentHeadApproval?.status === process.env.NOT_APPROVED_STATUS;
+                    const hasHrApproval = application.hrApproval?.status === process.env.NOT_APPROVED_STATUS;
+
+                    // If both approvals are Not_approved, update application status to Not_approved
+                    if (hasDeptApproval && hasHrApproval) {
+                        await queryRunner.manager.update(
+                            ApplicationEntity,
+                            { application_id: approveData.application_id },
+                            { status: process.env.NOT_APPROVED_STATUS }
+                        );
+                    }
                 }
 
                 await queryRunner.commitTransaction();

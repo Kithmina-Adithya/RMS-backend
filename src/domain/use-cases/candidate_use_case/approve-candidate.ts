@@ -69,7 +69,7 @@ export class ApproveCandidate implements ApproveCandidateUseCase {
         if (userDetails?.role_id === (Number(process.env.DEPARTMENT_HEAD_ID))) {
             // Department head approval logic
             const result = await this.applicationRepository.updateDepartmentHeadApprovalStatus(ApproveData);
-            if(result && ApproveData.Status === 'Approved') {
+            if(result && ApproveData.Status === process.env.APPROVED_STATUS) {
                 // Log the action
                 await this.activityLogService.logApplicationAction(
                     ApproveData.userId,
@@ -77,7 +77,7 @@ export class ApproveCandidate implements ApproveCandidateUseCase {
                     ACTIVITY_LOG_ACTIONS.APPROVED_APPLICATION,
                     `Department Head approved candidate with Application ID: ${ApproveData.application_id}`
                 );
-            } else if(result && ApproveData.Status === 'Rejected') {
+            } else if(result && ApproveData.Status === process.env.NOT_APPROVED_STATUS) {
                 // Log the action
                 await this.activityLogService.logApplicationAction(
                     ApproveData.userId,
@@ -90,7 +90,7 @@ export class ApproveCandidate implements ApproveCandidateUseCase {
         } else if (userDetails?.role_id === Number(process.env.HR_USER_ID)) {
             // HR approval logic
             const result = await this.applicationRepository.updateHrApprovalStatus(ApproveData);
-            if (result && ApproveData.Status === 'Approved') {
+            if (result && ApproveData.Status === process.env.APPROVED_STATUS) {
                 // Log the action
                 await this.activityLogService.logApplicationAction(
                     ApproveData.userId,
@@ -98,7 +98,7 @@ export class ApproveCandidate implements ApproveCandidateUseCase {
                     ACTIVITY_LOG_ACTIONS.APPROVED_APPLICATION,
                     `HR approved candidate with Application ID: ${ApproveData.application_id}`
                 );
-            } else if (result && ApproveData.Status === 'Rejected') {
+            } else if (result && ApproveData.Status === process.env.NOT_APPROVED_STATUS) {
                 // Log the action
                 await this.activityLogService.logApplicationAction(
                     ApproveData.userId,
