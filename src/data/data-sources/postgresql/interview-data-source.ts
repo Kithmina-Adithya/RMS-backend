@@ -406,11 +406,17 @@ export class InterviewRepositoryImpl implements InterviewDataSource {
             await queryRunner.manager.save(InterviewUserEntity, interviewUser);
 
             // Check if all interviewers have submitted feedback
-            const allInterviewUsers = await this.interviewUserRepository.find({
-                where: { interview_id: feedbackData.interview_id }
+            const allInterviewsForApplication = await this.interviewRepository.find({
+                where: { application_id: interview.application_id },
+                relations: ['interviewUsers']
             });
 
-            const allFeedbackCompleted = allInterviewUsers.every(iu => iu.status === process.env.INTERVIEW_FEEDBACK_DONE_STATUS || 'Done');
+            // Check if all interviewers across ALL interviews have completed feedback
+            const allFeedbackCompleted = allInterviewsForApplication.every(interviewRecord => 
+                interviewRecord.interviewUsers.every(iu => 
+                    iu.status === (process.env.INTERVIEW_FEEDBACK_DONE_STATUS || 'Done')
+                )
+            );
 
             if (allFeedbackCompleted) {
                 // Update application status to Interview_done
