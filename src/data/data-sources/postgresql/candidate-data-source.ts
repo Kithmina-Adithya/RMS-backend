@@ -330,7 +330,14 @@ export class CandidateDataSourceImpl implements CandidateDataSource{
                 interview_process_name: interview.interviewProcess?.name || '',
                 interview_date: interview.date,
                 meeting_link: interview.meeting_URL
-            }))
+            })),
+            interviewer_details: activeInterviews.flatMap((interview: any) => 
+                interview.interviewUsers?.map((iu: any) => ({
+                    interviewer_id: iu.user?.id,
+                    interviewer_name: iu.user?.name,
+                    interviewer_email: iu.user?.email,
+                    interview_user_comments: iu.comment,
+                })) || []),
         };
     }
 

@@ -149,6 +149,7 @@ export interface Interview_processing {
     application_status: string;
     interview_process_details?: interview_process_details[] | null;
     interview_details?: interview_details[] | null;
+    interviewer_details?: interviewer_details[] | null;
 }
 
 // if the interview status --> Scheduled or Rescheduled if the status Done, Cancel, Not Atteneded
