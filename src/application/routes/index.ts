@@ -26,6 +26,7 @@ import VacancyRouter from "./vacancy-router";
 import CandidateRouter from "./candidate-router";
 import ApplicationRouter from "./application-router";
 
+
 export default class AppRoute {
 
   private initializedRouter: Router | null = null;
@@ -80,6 +81,7 @@ export default class AppRoute {
     const candidateRouter = CandidateRouter();
     const applicationRouter = ApplicationRouter();
 
+
     router.get("/", (_req, res) => {
       res.send("Response from Sample Service");
     });
@@ -95,6 +97,7 @@ export default class AppRoute {
     router.use('/vacancy', authMiddleware, vacancyRouter);
     router.use('/candidates', authMiddleware, candidateRouter);
     router.use('/applications', authMiddleware, applicationRouter);
+
 
     this.initializedRouter = router;
     return router;

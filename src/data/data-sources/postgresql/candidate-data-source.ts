@@ -1,8 +1,9 @@
 import { Repository } from "typeorm";
 import { CandidateDataSource } from "../../interfaces/candidate-datasource";
 import { CandidateEntity } from "../../../infrastructure/entities/candidates-entity";
-import { Approved, Candidate, CandidateDetailsResponse, CandidateDetailsResponseDPTUser, CreateCandidateRequest, GetCandidateAll, Interview_Done, Interview_processing, Pending, Recruited, Rejected, Selected } from "../../../domain/models/candidate";
+import { Approved, Candidate, CandidateDetailsResponse, CandidateDetailsResponseDPTUser, CreateCandidateRequest, GetCandidateAll, Interview_Done, Interview_processing, Pending, Recruited, Rejected, Selected, SigUpCandidateRequest } from "../../../domain/models/candidate";
 import { InterviewProcess } from "../../../domain/models/interview-process";
+import * as bcrypt from "bcryptjs";
 
 export class CandidateDataSourceImpl implements CandidateDataSource{
     private candidateRepository: Repository<CandidateEntity>;
