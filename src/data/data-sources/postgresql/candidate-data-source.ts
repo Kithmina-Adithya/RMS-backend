@@ -3,9 +3,6 @@ import { CandidateDataSource } from "../../interfaces/candidate-datasource";
 import { CandidateEntity } from "../../../infrastructure/entities/candidates-entity";
 import { Approved, Candidate, CandidateDetailsResponse, CandidateDetailsResponseDPTUser, CreateCandidateRequest, GetCandidateAll, Interview_Done, Interview_processing, Pending, Recruited, Rejected, Selected, SigUpCandidateRequest } from "../../../domain/models/candidate";
 import { InterviewProcess } from "../../../domain/models/interview-process";
-import * as bcrypt from "bcryptjs";
-import { Approved, Candidate, CandidateDetailsResponse, CandidateDetailsResponseDPTUser, CreateCandidateRequest, GetCandidateAll, Interview_Done, Interview_processing, Pending, Recruited, Rejected, Selected } from "../../../domain/models/candidate";
-import { InterviewProcess } from "../../../domain/models/interview-process";
 import { ApplicationData } from "../../../domain/models/applications";
 import { ApplicationEntity } from "../../../infrastructure/entities/application-entity";
 import { InterviewEntity } from "../../../infrastructure/entities/interview-entity";
@@ -546,7 +543,14 @@ export class CandidateDataSourceImpl implements CandidateDataSource{
                             interviewer_name: interviewUser.user?.name,
                             interviewer_email: interviewUser.user?.email,
                             interview_user_comments: interviewUser.overall_feedback,
-                            feedback_status: interviewUser.status
+                            feedback_status: interviewUser.status,
+                            feedback_scores: {
+                                basic_qualifications_feedback: interviewUser.basic_qualifications_feedback,
+                                additional_qualifications_feedback: interviewUser.additional_qualifications_feedback,
+                                additional_experience_feedback: interviewUser.additional_experience_feedback,
+                                achievements_feedback: interviewUser.achievements_feedback,
+                                performance_feedback: interviewUser.performance_feedback
+                            }
                         }))
                         : [];
 
@@ -592,7 +596,14 @@ export class CandidateDataSourceImpl implements CandidateDataSource{
                             interviewer_name: interviewUser.user?.name,
                             interviewer_email: interviewUser.user?.email,
                             interview_user_comments: interviewUser.overall_feedback,
-                            feedback_status: interviewUser.status
+                            feedback_status: interviewUser.status,
+                            feedback_scores: {
+                                basic_qualifications_feedback: interviewUser.basic_qualifications_feedback,
+                                additional_qualifications_feedback: interviewUser.additional_qualifications_feedback,
+                                additional_experience_feedback: interviewUser.additional_experience_feedback,
+                                achievements_feedback: interviewUser.achievements_feedback,
+                                performance_feedback: interviewUser.performance_feedback
+                            }
                         }))
                         : [];
 
@@ -654,7 +665,14 @@ export class CandidateDataSourceImpl implements CandidateDataSource{
                             interviewer_name: interviewUser.user?.name,
                             interviewer_email: interviewUser.user?.email,
                             interview_user_comments: interviewUser.overall_feedback,
-                            feedback_status: interviewUser.status
+                            feedback_status: interviewUser.status,
+                            feedback_scores: {
+                                basic_qualifications_feedback: interviewUser.basic_qualifications_feedback,
+                                additional_qualifications_feedback: interviewUser.additional_qualifications_feedback,
+                                additional_experience_feedback: interviewUser.additional_experience_feedback,
+                                achievements_feedback: interviewUser.achievements_feedback,
+                                performance_feedback: interviewUser.performance_feedback
+                            }
                         }))
                         : [];
 
@@ -719,7 +737,14 @@ export class CandidateDataSourceImpl implements CandidateDataSource{
                             interviewer_name: interviewUser.user?.name,
                             interviewer_email: interviewUser.user?.email,
                             interview_user_comments: interviewUser.overall_feedback,
-                            feedback_status: interviewUser.status
+                            feedback_status: interviewUser.status,
+                            feedback_scores: {
+                                basic_qualifications_feedback: interviewUser.basic_qualifications_feedback,
+                                additional_qualifications_feedback: interviewUser.additional_qualifications_feedback,
+                                additional_experience_feedback: interviewUser.additional_experience_feedback,
+                                achievements_feedback: interviewUser.achievements_feedback,
+                                performance_feedback: interviewUser.performance_feedback
+                            }
                         }))
                         : [];
 

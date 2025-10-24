@@ -1,7 +1,7 @@
 import { InterviewDataSource } from "../../../data/interfaces/interview-datasource";
 import { Interview_User, InterviewCancellationInfo } from "../../../domain/models/interview";
 import { InterviewFeedback } from "../../../domain/models/feedback";
-import { interview_details_scheduled, Interview_User, InterviewCancellationInfo, ToggleStatusData } from "../../../domain/models/interview";
+import { interview_details_scheduled, ToggleStatusData } from "../../../domain/models/interview";
 import { AppDataSource } from "../../../infrastructure/connection/datasource";
 import { ApplicationEntity } from "../../../infrastructure/entities/application-entity";
 import { InterviewEntity } from "../../../infrastructure/entities/interview-entity";

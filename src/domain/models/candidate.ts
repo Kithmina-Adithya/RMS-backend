@@ -71,6 +71,15 @@ export interface interviewer_details {
     interviewer_email: string;
     interview_user_comments?: string; // add the scores
     feedback_status?: string;
+    feedback_scores?: feedback_scores;
+}
+
+export interface feedback_scores{
+    basic_qualifications_feedback?: number;
+    additional_qualifications_feedback?: number;
+    additional_experience_feedback?: number;
+    achievements_feedback?: number;
+    performance_feedback?: number;
 }
 
 //<--------------------------------------------------------------------------------->//
