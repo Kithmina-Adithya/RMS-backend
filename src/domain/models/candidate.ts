@@ -2,6 +2,7 @@ export interface Candidate {
     candidate_id: number;
     name: string;
     email: string;
+    password?: string;
     phone_number?: string;
     join_date?: Date;
     status?: string;
@@ -16,6 +17,16 @@ export interface CreateCandidateRequest {
     join_date?: Date;
     status?: string;
     performedByUserId?: number;
+}
+
+/// Newly add 
+export interface SigUpCandidateRequest {
+    name: string;
+    email: string;
+    phone_number?: string;
+    password: string;
+    join_date?: Date;
+    status?: string;
 }
 
 export interface ExtractCVDetails {

@@ -55,6 +55,8 @@ export default function CandidateRouter() {
     // Interview Injection
     const interviewerRepositoryImpl = new InterviewRepositoryImpl();
 
+    const createCandidateUseCase = new CreateCandidate(CandidateDataSource, activityLogService);
+    const getCandidateAllImpl = new GetCandidateAllImpl(CandidateDataSource, userRepositoryImpl, selectorRepositoryImpl, interviewerRepositoryImpl);
     // Application injection
     const applicationRepositoryImpl = new ApplicationRepositoryImpl();
 

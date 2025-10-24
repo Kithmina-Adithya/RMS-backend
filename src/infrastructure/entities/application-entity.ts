@@ -16,6 +16,9 @@ export class ApplicationEntity {
   @Column({ type: "integer" })
   candidate_id!: number;
 
+  @Column({ type: "text", nullable: true })
+  Cover_Letter_Link?: string | null;
+
   @Column({ type: "decimal", precision: 5, scale: 2, nullable: true })
   knowledge_score?: number;
 

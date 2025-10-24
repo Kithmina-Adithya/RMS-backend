@@ -1,4 +1,11 @@
-import { Entity, PrimaryGeneratedColumn, Column, CreateDateColumn, UpdateDateColumn, OneToMany } from "typeorm";
+import {
+  Entity,
+  PrimaryGeneratedColumn,
+  Column,
+  CreateDateColumn,
+  UpdateDateColumn,
+  OneToMany
+} from "typeorm";
 import { ApplicationEntity } from "./application-entity";
 
 @Entity("candidates")
@@ -10,7 +17,7 @@ export class CandidateEntity {
   name!: string;
 
   @Column({ type: "varchar", length: 255, unique: true })
-  email!: string; 
+  email!: string;
 
   @Column({ type: "varchar", length: 255 })
   password!: string;

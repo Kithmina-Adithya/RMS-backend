@@ -6,6 +6,9 @@ import winston, { Logger } from "winston";
 import AppRoute from "./application/routes";
 import handleError from "./application/middlewares/error.middleware";
 import handleNotFoundError from "./application/middlewares/notfounderror.middleware";
+import PublicAppRoute from "./application/routes/public-app-route";
+import { applyCareerMiddlewares } from "./application/middlewares/career-page/";
+
 const { combine, timestamp, json } = winston.format;
 const morgan = require("morgan");
 const Writable = require("stream").Writable;
@@ -100,6 +103,11 @@ import { AppDataSource } from "./infrastructure/connection/datasource";
         "/" + process.env.API_VERSION_PREFIX_V1,
         await new AppRoute().setRoutes()
     );
+
+    // ------------------- Public Routes (Career Page) -------------------
+    applyCareerMiddlewares(server);
+    server.use("/public", await new PublicAppRoute().setRoutes());
+
     server.listen(config.PORT, () =>
         console.log("Running on http://localhost:" + config.PORT + "/" + process.env.API_VERSION_PREFIX_V1 + "\n")
     );
