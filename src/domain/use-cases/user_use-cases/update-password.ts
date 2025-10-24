@@ -27,7 +27,7 @@ export class UpdatePassword implements UpdatePasswordUseCase {
         }
 
         // Check if user exists
-        const existingUser = await this.userRepository.findById(updatePasswordRequest.userId);
+        const existingUser = await this.userRepository.findUserById(updatePasswordRequest.userId);
         if (!existingUser) {
             throw new NotFoundError(
                 ErrorCodes.E11,

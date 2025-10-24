@@ -109,6 +109,29 @@ export class PostgreSQLUserDataSource implements UserDataSource {
     };
   }
 
+  // find by Id with password (for authentication)
+  async findUserById(id: number): Promise<User | null> {
+    const user = await this.userRepository.findOne({
+      where: { id },
+      relations: ["role", "jobProfile", "jobProfile.department"]
+    });
+    if (!user) return null;
+    return {
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      password: user.password,
+      profile_picture_url: user.profile_picture_url,
+      is_active: user.is_active,
+      role_id: user.role_id,
+      role_name: user.role?.role_name,
+      job_profile_id: user.job_profile_id,
+      job_profile_name: user.jobProfile?.job_profile_title,
+      department_id: user.jobProfile?.department?.department_id,
+      department_name: user.jobProfile?.department?.department_name,
+    };
+  }
+
   async deleteOne(id: number): Promise<boolean> {
     const result = await this.userRepository.delete({ id });
     return (result.affected ?? 0) > 0;
