@@ -185,7 +185,7 @@ export class ApplicationRepositoryImpl implements ApplicationDataSource {
                             interview_user_id: iu.user.id,
                             interview_user_email: iu.user.email,
                             interview_user_name: iu.user.name,
-                            interview_user_comments: iu.comment,
+                            interview_user_comments: iu.overall_feedback,
                             feedback_status: iu.status,
                         }))
                         : null,

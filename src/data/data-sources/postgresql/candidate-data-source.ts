@@ -336,7 +336,7 @@ export class CandidateDataSourceImpl implements CandidateDataSource{
                     interviewer_id: iu.user?.id,
                     interviewer_name: iu.user?.name,
                     interviewer_email: iu.user?.email,
-                    interview_user_comments: iu.comment,
+                    interview_user_comments: iu.overall_feedback,
                 })) || []),
         };
     }
@@ -542,7 +542,7 @@ export class CandidateDataSourceImpl implements CandidateDataSource{
                             interviewer_id: interviewUser.user?.id,
                             interviewer_name: interviewUser.user?.name,
                             interviewer_email: interviewUser.user?.email,
-                            interview_user_comments: interviewUser.comment,
+                            interview_user_comments: interviewUser.overall_feedback,
                             feedback_status: interviewUser.status
                         }))
                         : [];
@@ -588,7 +588,7 @@ export class CandidateDataSourceImpl implements CandidateDataSource{
                             interviewer_id: interviewUser.user?.id,
                             interviewer_name: interviewUser.user?.name,
                             interviewer_email: interviewUser.user?.email,
-                            interview_user_comments: interviewUser.comment,
+                            interview_user_comments: interviewUser.overall_feedback,
                             feedback_status: interviewUser.status
                         }))
                         : [];
@@ -650,7 +650,7 @@ export class CandidateDataSourceImpl implements CandidateDataSource{
                             interviewer_id: interviewUser.user?.id,
                             interviewer_name: interviewUser.user?.name,
                             interviewer_email: interviewUser.user?.email,
-                            interview_user_comments: interviewUser.comment,
+                            interview_user_comments: interviewUser.overall_feedback,
                             feedback_status: interviewUser.status
                         }))
                         : [];
@@ -715,7 +715,7 @@ export class CandidateDataSourceImpl implements CandidateDataSource{
                             interviewer_id: interviewUser.user?.id,
                             interviewer_name: interviewUser.user?.name,
                             interviewer_email: interviewUser.user?.email,
-                            interview_user_comments: interviewUser.comment,
+                            interview_user_comments: interviewUser.overall_feedback,
                             feedback_status: interviewUser.status
                         }))
                         : [];

@@ -22,9 +22,6 @@ export class InterviewUserEntity {
   @Column({ type: 'varchar', length: 50, default: 'pending' })
   status!: string;
 
-  @Column({ type: "text", nullable: true })
-  comment?: string;
-
   @Column({ type: "integer", nullable: true })
   additional_qualifications_feedback?: number;
 
