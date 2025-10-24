@@ -15,6 +15,8 @@ import { InterviewEntity } from "../entities/interview-entity";
 import { InterviewProcessEntity } from "../entities/interview-process-entity";
 import { InterviewUserEntity } from "../entities/interview-user-entity";
 import { SelectorEntity } from "../entities/selectors-entity";
+import { DepartmentHeadApprovalEntity } from "../entities/department-head-approval-entity";
+import { HrApprovalEntity } from "../entities/hr-approval-entity";
 
 export const AppDataSource = new DataSource({
   type: "postgres",
@@ -40,7 +42,9 @@ export const AppDataSource = new DataSource({
     InterviewProcessEntity,
     InterviewUserEntity,
     SelectorEntity,
-    VacancyEntity
+    VacancyEntity,
+    DepartmentHeadApprovalEntity,
+    HrApprovalEntity
   ],
   migrationsRun: true,
   migrations: ["build/infrastructure/database/migrations/*.js"],

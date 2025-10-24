@@ -1,5 +1,5 @@
 import { InterviewDataSource } from "../../../data/interfaces/interview-datasource";
-import { InterviewCancellationInfo } from "../../../domain/models/interview";
+import { Interview_User, InterviewCancellationInfo } from "../../../domain/models/interview";
 import { AppDataSource } from "../../../infrastructure/connection/datasource";
 import { ApplicationEntity } from "../../../infrastructure/entities/application-entity";
 import { InterviewEntity } from "../../../infrastructure/entities/interview-entity";
@@ -153,5 +153,24 @@ export class InterviewRepositoryImpl implements InterviewDataSource {
         }
         const deleteResult = await this.interviewRepository.delete({ interview_process_id: In(interview_process_id) });
         return (deleteResult.affected ?? 0) > 0;
+    }
+
+    // Get interviewers by vacancy ID
+    async getInterviewersByVacancyId(vacancyId: number): Promise<Interview_User[]> {
+        const interviewUsers = await this.interviewUserRepository
+            .createQueryBuilder('interviewUser')
+            .innerJoinAndSelect('interviewUser.user', 'user')
+            .innerJoin('interviewUser.interview', 'interview')
+            .innerJoin('interview.application', 'application')
+            .where('application.vacancy_id = :vacancyId', { vacancyId })
+            .getMany();
+        return interviewUsers
+            .filter(iu => iu.user && iu.user.name && iu.user.email)
+            .map(iu => ({
+                interview_id: iu.interview_id,
+                interview_user_id: iu.userId,
+                interview_user_name: iu.user.name,
+                interview_user_email: iu.user.email
+            }));
     }
 }

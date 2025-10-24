@@ -1,8 +1,9 @@
 import { Repository } from "typeorm";
 import { CandidateDataSource } from "../../interfaces/candidate-datasource";
 import { CandidateEntity } from "../../../infrastructure/entities/candidates-entity";
-import { Candidate, CreateCandidateRequest, GetCandidateAll } from "../../../domain/models/candidate";
+import { Approved, Candidate, CandidateDetailsResponse, CandidateDetailsResponseDPTUser, CreateCandidateRequest, GetCandidateAll, Interview_Done, Interview_processing, Pending, Recruited, Rejected, Selected, SigUpCandidateRequest } from "../../../domain/models/candidate";
 import { InterviewProcess } from "../../../domain/models/interview-process";
+import * as bcrypt from "bcryptjs";
 
 export class CandidateDataSourceImpl implements CandidateDataSource{
     private candidateRepository: Repository<CandidateEntity>;
@@ -60,83 +61,249 @@ export class CandidateDataSourceImpl implements CandidateDataSource{
         return interviewProcess || null;
     }
 
-    async getAllCandidates(vacancy_id: number): Promise<GetCandidateAll[]> {
+    // For Department Head 
+    async getAllCandidatesForDepartmentHead(vacancy_id: number): Promise<CandidateDetailsResponse> {
+        // Fetch all applications for the vacancy with related data
         const candidates = await this.candidateRepository
             .createQueryBuilder('candidate')
             .leftJoinAndSelect('candidate.applications', 'application')
             .leftJoinAndSelect('application.vacancy', 'vacancy')
-            .leftJoinAndSelect('application.jobProfile', 'job_profile')
             .leftJoinAndSelect('application.selector', 'selector')
-            .leftJoinAndSelect('selector.user', 'selector_user')
             .leftJoinAndSelect('application.interviews', 'interview')
             .leftJoinAndSelect('interview.interviewProcess', 'interview_process')
             .leftJoinAndSelect('interview.interviewUsers', 'interview_user')
             .leftJoinAndSelect('interview_user.user', 'interviewer')
+            .leftJoinAndSelect('application.departmentHeadApproval', 'deptHeadApproval')
+            .leftJoinAndSelect('application.hrApproval', 'hrApproval')
             .where('vacancy.vacancy_id = :vacancy_id', { vacancy_id })
             .getMany();
 
-        return candidates.flatMap(candidate =>
-            candidate.applications?.map(application => {
-                // Calculate AI score from individual scores
-                const scores = [
-                    application.knowledge_score,
-                    application.skill_score,
-                    application.value_score,
-                    application.experience_score,
-                    application.certification_score
-                ].filter(score => score !== null && score !== undefined) as number[];
+        const result: CandidateDetailsResponse = {
+            Pending: [],
+            Selected: [],
+            Interview_processing: [],
+            Interview_Done: [],
+            Approved: [],
+            Rejected: [],
+            Recruited: []
+        };
 
-                let ai_score = scores.length > 0 
-                    ? Math.round((scores.reduce((sum, score) => sum + score, 0) / scores.length) * 100) / 100
-                    : undefined;
-                if (ai_score !== undefined) {
-                    // Round to 2 decimal places
-                    ai_score = Math.round(ai_score * 100) / 100;
+        candidates.forEach(candidate => {
+            candidate.applications?.forEach(application => {
+                const status = application.status;
+                console.log(`Processing application ID ${application.application_id} with status: ${status}`);
+
+                switch (status) {
+                    case process.env.PENDING_STATUS:
+                        result.Pending.push(this.mapToPending(candidate, application));
+                        break;
+                    case process.env.SELECTED_STATUS:
+                        result.Selected.push(this.mapToSelected(candidate, application));
+                        break;
+                    case process.env.INTERVIEW_PROCESSING_STATUS:
+                        result.Interview_processing.push(this.mapToInterviewProcessing(candidate, application));
+                        break;
+                    case process.env.INTERVIEW_DONE_STATUS:
+                        result.Interview_Done.push(this.mapToInterviewDone(candidate, application));
+                        break;
+                    case process.env.APPROVED_STATUS:
+                        result.Approved.push(this.mapToApproved(candidate, application));
+                        break;
+                    case process.env.SELECTION_REJECTED_STATUS:
+                    case process.env.NOT_APPROVED_STATUS:
+                    case process.env.DROPPED_STATUS:
+                    case process.env.REJECTED_STATUS:
+                        result.Rejected.push(this.mapToRejected(candidate, application));
+                        break;
+                    case process.env.RECRUITED_STATUS:
+                        result.Recruited.push(this.mapToRecruited(candidate, application));
+                        break;
                 }
+            });
+        });
+        console.log("Mapped result:", result);
 
-                return {
-                    application_id: application.application_id,
-                    candidate_id: candidate.candidate_id,
-                    vacancy_id: application.vacancy?.vacancy_id,
-                    job_profile_id: application.jobProfile?.job_profile_id,
-                    candidate_name: candidate.name,
-                    candidate_email: candidate.email,
-                    candidate_phone_number: candidate.phone_number,
-                    selector_details: application.selector ? [{
-                        selector_id: application.selector.id,
-                        selector_name: application.selector.name,
-                        selector_email: application.selector.email
-                    }] : null,
-                    interview_process_details: application.interviews?.length > 0
-                        ? Array.from(new Map(
-                            application.interviews
-                                .filter(interview => interview.interviewProcess)
-                                .map(interview => [
-                                    interview.interviewProcess.interview_process_id,
-                                    {
-                                        interview_process_id: interview.interviewProcess.interview_process_id,
-                                        interview_process_name: interview.interviewProcess.name
-                                    }
-                                ])
-                        ).values())
-                        : null,
-                    interview_details: application.interviews?.map(interview => ({
-                        interview_id: interview.interview_id,
-                        interview_date: interview.date,
-                        interview_status: interview.status,
-                        meeting_link: interview.meeting_URL,
-                        interviewer_details: interview.interviewUsers?.map(interviewUser => ({
-                            interviewer_id: interviewUser.user.id,
-                            interviewer_name: interviewUser.user.name,
-                            interviewer_email: interviewUser.user.email
-                        })) || []
-                    })) || null,
-                    AI_score: ai_score,
-                    status: application.status || candidate.status,
-                    created_at: application.created_at,
-                    updated_at: application.updated_at
-                };
-            }) || []
-        );
+        return result;
+    }
+
+    // For Department User
+    async getAllCandidatesForDepartmentUser(vacancy_id: number, userId: number): Promise<CandidateDetailsResponseDPTUser> {
+        const result: CandidateDetailsResponseDPTUser = {
+            Pending: [],
+            Interview_processing: []
+        };
+
+        // Check if user is a selector for this vacancy
+        const candidates = await this.candidateRepository
+                .createQueryBuilder('candidate')
+                .leftJoinAndSelect('candidate.applications', 'application')
+                .leftJoinAndSelect('application.vacancy', 'vacancy')
+                .leftJoinAndSelect('application.selector', 'selector')
+                .leftJoinAndSelect('application.interviews', 'interview')
+                .leftJoinAndSelect('interview.interviewProcess', 'interview_process')
+                .leftJoinAndSelect('interview.interviewUsers', 'interview_user')
+                .leftJoinAndSelect('interview_user.user', 'interviewer')
+                .where('vacancy.vacancy_id = :vacancy_id', { vacancy_id })
+                .andWhere('(selector.id = :userId OR interview_user.userId = :userId)', { userId })
+                .getMany();
+
+        candidates.forEach(candidate => {
+            candidate.applications?.forEach(application => {
+                const status = application.status;
+                
+                // For Pending status - check if user is the selector for this application
+                if (status === process.env.PENDING_STATUS && application.selector?.id === userId) {
+                    result.Pending.push(this.mapToPending(candidate, application));
+                }
+                
+                // For Interview Processing - check if user is assigned as interviewer
+                if (status === process.env.INTERVIEW_PROCESSING_STATUS) {
+                    const userInterviews = application.interviews?.filter((interview: any) => 
+                        interview.interviewUsers?.some((iu: any) => 
+                            iu.userId === userId && 
+                            interview.status?.toLowerCase() === process.env.INTERVIEW_PROCESSING_STATUS?.toLowerCase()
+                        )
+                    );
+                    
+                    if (userInterviews && userInterviews.length > 0) {
+                        // Filter to only show interviews assigned to this user
+                        const filteredApplication = {
+                            ...application,
+                            interviews: userInterviews
+                        };
+                        result.Interview_processing.push(this.mapToInterviewProcessing(candidate, filteredApplication));
+                    }
+                }
+            });
+        });
+
+        return result;
+    }
+
+    private mapToPending(candidate: CandidateEntity, application: any): Pending {
+        const scores = [
+            application.knowledge_score,
+            application.skill_score,
+            application.value_score,
+            application.experience_score,
+            application.certification_score
+        ]
+            .filter(score => score !== null && score !== undefined)
+            .map(score => parseFloat(score as string)) as number[];
+
+        console.log("scores array:", scores);
+
+        let ai_score = scores.length > 0 
+            ? Math.round((scores.reduce((sum, score) => sum + score, 0) / scores.length))
+            : 0;
+
+        return {
+            application_id: application.application_id,
+            candidate_id: candidate.candidate_id,
+            candidate_name: candidate.name,
+            candidate_email: candidate.email,
+            candidate_phone_number: candidate.phone_number,
+            application_status: application.status,
+            selector_details: application.selector ? [{
+                selector_id: application.selector.id,
+                selector_name: application.selector.name,
+                selector_email: application.selector.email
+            }] : null,
+            AI_score: ai_score
+        };
+    }
+
+    private mapToSelected(candidate: CandidateEntity, application: any): Selected {
+        return {
+            application_id: application.application_id,
+            candidate_id: candidate.candidate_id,
+            candidate_name: candidate.name,
+            candidate_email: candidate.email,
+            candidate_phone_number: candidate.phone_number,
+            application_status: application.status
+        };
+    }
+
+    private mapToInterviewProcessing(candidate: CandidateEntity, application: any): Interview_processing {
+        const activeInterviews = application.interviews?.filter((interview: any) => 
+            [process.env.INTERVIEW_PROCESSING_STATUS, process.env.INTERVIEW_DONE_STATUS].includes(interview.status?.toLowerCase())
+        ) || [];
+
+        return {
+            application_id: application.application_id,
+            candidate_id: candidate.candidate_id,
+            candidate_name: candidate.name,
+            candidate_email: candidate.email,
+            candidate_phone_number: candidate.phone_number,
+            application_status: application.status,
+            interview_process_details: application.interviews?.length > 0
+                ? Array.from(
+                    new Map(
+                        application.interviews
+                            .filter((interview: any) => interview.interviewProcess)
+                            .map((interview: any) => [
+                                interview.interviewProcess.interview_process_id,
+                                {
+                                    interview_process_id: interview.interviewProcess.interview_process_id,
+                                    interview_process_name: interview.interviewProcess.name
+                                }
+                            ])
+                    ).values()
+                ) as { interview_process_id: number; interview_process_name: string }[]
+                : null,
+            interview_details: activeInterviews.map((interview: any) => ({
+                interview_id: interview.interview_id,
+                interview_status: interview.status,
+                interview_process_name: interview.interviewProcess?.name || '',
+                interview_date: interview.date,
+                meeting_link: interview.meeting_URL
+            }))
+        };
+    }
+
+    private mapToInterviewDone(candidate: CandidateEntity, application: any): Interview_Done {
+        return {
+            application_id: application.application_id,
+            candidate_id: candidate.candidate_id,
+            candidate_name: candidate.name,
+            candidate_email: candidate.email,
+            candidate_phone_number: candidate.phone_number,
+            application_status: application.status,
+            HR_Approval_status: application.hrApproval?.status,
+            DPT_head_Approval_status: application.departmentHeadApproval?.status
+        };
+    }
+
+    private mapToApproved(candidate: CandidateEntity, application: any): Approved {
+        return {
+            application_id: application.application_id,
+            candidate_id: candidate.candidate_id,
+            candidate_name: candidate.name,
+            candidate_email: candidate.email,
+            candidate_phone_number: candidate.phone_number,
+            application_status: application.status
+        };
+    }
+
+    private mapToRejected(candidate: CandidateEntity, application: any): Rejected {
+        return {
+            application_id: application.application_id,
+            candidate_id: candidate.candidate_id,
+            candidate_name: candidate.name,
+            candidate_email: candidate.email,
+            candidate_phone_number: candidate.phone_number,
+            application_status: application.status
+        };
+    }
+
+    private mapToRecruited(candidate: CandidateEntity, application: any): Recruited {
+        return {
+            application_id: application.application_id,
+            candidate_id: candidate.candidate_id,
+            candidate_name: candidate.name,
+            candidate_email: candidate.email,
+            candidate_phone_number: candidate.phone_number,
+            application_status: application.status
+        };
     }
 }

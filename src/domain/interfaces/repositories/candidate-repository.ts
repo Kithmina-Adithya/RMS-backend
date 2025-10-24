@@ -1,5 +1,5 @@
 import exp from "constants";
-import { Candidate, CreateCandidateRequest, GetCandidateAll } from "../../models/candidate";
+import { Candidate, CandidateDetailsResponse, CandidateDetailsResponseDPTUser, CreateCandidateRequest, GetCandidateAll } from "../../models/candidate";
 import { InterviewProcess } from "../../models/interview-process";
 
 export interface CandidateRepository {
@@ -8,5 +8,6 @@ export interface CandidateRepository {
     findByPhoneNumber(phoneNumber: string): Promise<Candidate | null>;
     findByName(name: string): Promise<Candidate | null>;
     getInterviewProcess(vacancy_id: number): Promise<InterviewProcess | null>;
-    getAllCandidates(vacancy_id: number): Promise<GetCandidateAll[]>;
+    getAllCandidatesForDepartmentHead(vacancy_id: number): Promise<CandidateDetailsResponse>;
+    getAllCandidatesForDepartmentUser(vacancy_id: number, userId: number): Promise<CandidateDetailsResponseDPTUser>;
 }

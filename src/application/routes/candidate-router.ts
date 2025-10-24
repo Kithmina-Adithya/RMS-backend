@@ -19,6 +19,8 @@ import { UserRepositoryImpl } from "../../domain/repositories/user-repository";
 import { PostgreSQLUserDataSource } from "../../data/data-sources/postgresql/user-data-source";
 import { UserEntity } from "../../infrastructure/entities/user-entity";
 import { GetCandidateAllImpl } from "../../domain/use-cases/candidate_use_case/get-candidate-all";
+import { SelectorRepositoryImpl } from "../../data/data-sources/postgresql/selector-data-source";
+import { InterviewRepositoryImpl } from "../../data/data-sources/postgresql/interview-data-source";
 
 export default function CandidateRouter() {
     const CandidateRouter = express.Router();
@@ -37,8 +39,14 @@ export default function CandidateRouter() {
     const userDataSource = new PostgreSQLUserDataSource(userRepository);
     const userRepositoryImpl = new UserRepositoryImpl(userDataSource);
 
+    // Selector injection
+    const selectorRepositoryImpl = new SelectorRepositoryImpl();
+
+    // Interview Injection
+    const interviewerRepositoryImpl = new InterviewRepositoryImpl();
+
     const createCandidateUseCase = new CreateCandidate(CandidateDataSource, activityLogService);
-    const getCandidateAllImpl = new GetCandidateAllImpl(CandidateDataSource, userRepositoryImpl);
+    const getCandidateAllImpl = new GetCandidateAllImpl(CandidateDataSource, userRepositoryImpl, selectorRepositoryImpl, interviewerRepositoryImpl);
 
     CandidateRouter.post(
         "/",
