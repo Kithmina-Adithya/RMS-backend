@@ -4,6 +4,7 @@ export interface ApplicationInfo {
     candidate_name: string;
     selector_id: number | null;
     selector_name: string | null;
+    application_status?: string;
 }
 
 export interface CreateApplicationRequest {
@@ -28,22 +29,33 @@ export interface CreateApplicationRequest {
 
 export interface ApplicationData {
     application_id: number;
-    candidate_id: number;
     job_profile_id: number;
+    job_profile_title?: string;
     vacancy_id?: number;
+    candidate_id: number;
     name: string;
     email: string;
     phone_number?: string;
     selector_id?: number;
     selector_name?: string;
-    skills_score?: string;
-    values_score?: string;
-    knowledge_score?: string;
-    experience_score?: string;
-    certifications_score?: string;
+    skills_score?: number;
+    values_score?: number;
+    knowledge_score?: number;
+    experience_score?: number;
+    certifications_score?: number;
     AI_report_link?: string;
     CV_PDF_link?: string;
     status: string;
     created_at: Date;
     updated_at: Date;
+    job_profile_details?: JobProfileDetails;
+}
+
+export interface JobProfileDetails {
+    job_profile_id: number;
+    skills?: string;
+    values?: string;
+    knowledge?: string;
+    experience?: string;
+    certifications?: string;
 }

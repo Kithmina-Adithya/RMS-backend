@@ -62,12 +62,15 @@ export interface selector_details {
 export interface interview_process_details {
     interview_process_id: number;
     interview_process_name: string;
+    schedulable?: boolean;
 }
 
 export interface interviewer_details {
     interviewer_id: number;
     interviewer_name: string;
     interviewer_email: string;
+    interview_user_comments?: string; // add the scores
+    feedback_status?: string;
 }
 
 //<--------------------------------------------------------------------------------->//
@@ -80,6 +83,47 @@ export interface CandidateDetailsResponse {
     Approved: Approved[];
     Recruited: Recruited[];
     Rejected: Rejected[]; // all the Selection_rejected, Not approved, Dropped applications are there
+}
+
+//-------------------------------------------------------------------------------------//
+
+export interface GetFullCandidateDetails {
+    application_id: number;
+    candidate_id: number;
+    candidate_name: string;
+    candidate_email: string;
+    candidate_phone_number?: string;
+    main_status: string; // application main status
+    job_description_details?: job_description_details | null;
+    candidateScores?: candidateScores;
+    selector_details?: selector_details[] | null;
+    interview_process_details?: interview_process_details[] | null;
+    interview_details?: interview_details[] | null;
+    AI_score?: number;
+    AI_report_link?: string;
+    CV_PDF_link?: string;
+    HR_Approval_details?: HR_Approval_details;
+    DPT_head_Approval_details?: DPT_head_Approval_details;
+    joined_date?: Date;
+}
+
+export interface job_description_details {
+    job_profile_id: number;
+    job_profile_title: string;
+    vacancy_id: number;
+    skills?: string;
+    values?: string;
+    knowledge?: string;
+    experience?: string;
+    certifications?: string;
+}
+
+export interface candidateScores {
+    skills_score?: number;
+    values_score?: number;
+    knowledge_score?: number;
+    experience_score?: number;
+    certifications_score?: number;
 }
 
 export interface CandidateDetailsResponseDPTUser {
@@ -116,15 +160,18 @@ export interface Interview_processing {
     application_status: string;
     interview_process_details?: interview_process_details[] | null;
     interview_details?: interview_details[] | null;
+    interviewer_details?: interviewer_details[] | null;
 }
 
 // if the interview status --> Scheduled or Rescheduled if the status Done, Cancel, Not Atteneded
 export interface interview_details {
     interview_id: number;
     interview_status: string;
-    interview_process_name: string;
+    interview_process_name?: string;
     interview_date?: Date;
     meeting_link?: string;
+    time_slot?: string;
+    interview_user_details?: interviewer_details[] | null;
 }
 
 export interface Interview_Done {
@@ -163,4 +210,21 @@ export interface Recruited {
     candidate_email: string;
     candidate_phone_number?: string;
     application_status: string;
+}
+
+export interface HR_Approval_details {
+    HR_approval_status?: string;
+    comments?: string;
+}
+
+export interface DPT_head_Approval_details {
+    DPT_head_approval_status?: string;
+    comments?: string;
+}
+
+export interface ApproveCandidateDetails {
+    application_id: number;
+    userId: number;
+    Status: string;
+    rejectReason?: string;
 }

@@ -48,7 +48,7 @@ export class CreateVacancy implements CreateVacancyUseCase {
         vacancyData.start_date = new Date(vacancyData.start_date);
         vacancyData.end_date = new Date(vacancyData.end_date);
         
-        if(vacancyData.start_date < currentDate){
+        if(vacancyData.start_date <= currentDate){
             throw new BadRequestError(
                 ErrorCodes.E20,
                 ErrorMessages.E20, // Date cannot be in the past

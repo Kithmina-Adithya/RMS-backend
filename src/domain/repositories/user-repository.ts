@@ -21,6 +21,11 @@ export class UserRepositoryImpl implements UserRepository {
     return await this.userDataSource.getOne(id);
   }
 
+  // For fetching user with password
+  async findUserById(id: number): Promise<User | null> {
+    return await this.userDataSource.findUserById(id);
+  }
+
   async delete(id: number): Promise<boolean> {
     return await this.userDataSource.deleteOne(id);
   }
@@ -39,5 +44,9 @@ export class UserRepositoryImpl implements UserRepository {
 
   async findByJobProfileId(jobProfileId: number): Promise<User[]> {
     return await this.userDataSource.findByJobProfileId(jobProfileId);
+  }
+
+  async updatePassword(id: number, newPassword: string): Promise<boolean> {
+    return await this.userDataSource.updatePassword(id, newPassword);
   }
 }

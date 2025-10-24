@@ -113,3 +113,12 @@ export class GetActiveVacanciesUseCase {
     return activeVacancies;
   }
 }
+
+export class GetActiveVacanciesByDepartmentIdUseCase {
+  constructor(private vacancyRepository: VacancyDataSource) {}
+
+  async execute(departmentId: number): Promise<VacancyCandidatePage[]> {
+    const activeVacancies = await this.vacancyRepository.getActiveVacanciesByDepartmentId(departmentId);
+    return activeVacancies;
+  }
+}

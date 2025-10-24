@@ -62,6 +62,92 @@ export class VacancyRepositoryImpl implements VacancyDataSource {
         })) as VacancyCard[];
     }
 
+    // Get active vacancies by department id for candidate page
+    async getActiveVacanciesByDepartmentId(departmentId: number): Promise<VacancyCandidatePage[]> {
+        const vacancies = await this.vacancyRepository.find({
+            where: {
+                status: process.env.ACTIVE_STATUS,
+                jobProfile: { department: { department_id: departmentId } }
+            },
+            relations: [
+                'jobProfile',
+                'jobProfile.department',
+                'selectors',
+                'selectors.user',
+                'interviews',
+                'interviews.interviewUsers',
+                'interviews.interviewUsers.user'
+            ],
+            order: { created_at: 'DESC' }
+        });
+        // Get recruited count for each vacancy
+        const vacancyCompletionData = await Promise.all(
+            vacancies.map(async (vacancy) => {
+                const recruitedCount = await AppDataSource
+                    .createQueryBuilder()
+                    .select('COUNT(DISTINCT a.application_id)', 'count')
+                    .from('application', 'a')
+                    .where('a.job_profile_id = :job_profile_id', { job_profile_id: vacancy.job_profile_id })
+                    .andWhere('a.status = :status', { status: 'Recruited' })
+                    .getRawOne();
+
+                return {
+                    vacancy_id: vacancy.vacancy_id,
+                    recruited: parseInt(recruitedCount?.count || '0')
+                };
+            })
+        );
+        
+        // Create a map for quick lookup
+        const recruitedMap = new Map(
+            vacancyCompletionData.map(item => [item.vacancy_id, item.recruited])
+        );
+
+        return vacancies.map(vacancy => {
+            // Get unique selectors for this vacancy
+            const selectors = vacancy.selectors?.map(s => ({
+                id: s.userId,
+                name: s.user?.name || ''
+            })) || [];
+
+            // Get unique interviewers from all interviews related to this vacancy
+            const interviewerMap = new Map<number, string>();
+            vacancy.interviews?.forEach(interview => {
+                interview.interviewUsers?.forEach(iu => {
+                    if (iu.user) {
+                        interviewerMap.set(iu.userId, iu.user.name || '');
+                    }
+                });
+            });
+
+            const interviewers = Array.from(interviewerMap.entries()).map(([id, name]) => ({
+                id,
+                name
+            }));
+
+            // Calculate vacancy completion percentage
+            const recruitedCount = recruitedMap.get(vacancy.vacancy_id) || 0;
+            const vacancyCompletion = vacancy.count > 0 
+                ? Math.round((recruitedCount / vacancy.count) * 100) 
+                : 0;
+
+            return {
+                vacancy_id: vacancy.vacancy_id,
+                job_profile_id: vacancy.job_profile_id,
+                job_profile_title: vacancy.jobProfile?.job_profile_title || '',
+                department_name: vacancy.jobProfile?.department?.department_name || '',
+                carder_amount: vacancy.jobProfile?.carder_amount || 0,
+                count: vacancy.count,
+                start_date: vacancy.start_date,
+                end_date: vacancy.end_date,
+                status: vacancy.status,
+                selectors: selectors,
+                interviewers: interviewers,
+                vacancy_completion: vacancyCompletion
+            } as VacancyCandidatePage;
+        });
+    }
+
     // find active vacancies by job profile id
     async findActiveVacanciesByJobProfileId(jobProfileId: number): Promise<Vacancy[]> {
         const vacancies = await this.vacancyRepository.find({

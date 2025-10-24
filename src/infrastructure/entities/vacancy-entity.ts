@@ -25,6 +25,12 @@ export class VacancyEntity {
   @Column({ type: "varchar", length: 50, default: "Open" })
   status!: string;
 
+  @Column({ type: "varchar", length: 255 })
+  job_type!: string;
+
+  @Column({ type: "varchar", length: 255, nullable: true })
+  additional_details?: string;
+
   @CreateDateColumn()
   created_at!: Date;
 

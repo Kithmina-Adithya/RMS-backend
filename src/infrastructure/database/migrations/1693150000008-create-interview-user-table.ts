@@ -23,12 +23,12 @@ export class CreateInterviewUserTable1693150000008 implements MigrationInterface
                     type: "integer"
                 },
                 {
-                    name: "comment",
-                    type: "text",
-                    isNullable: true
+                    name: "created_at",
+                    type: "timestamp",
+                    default: "CURRENT_TIMESTAMP"
                 },
                 {
-                    name: "communication_score",
+                    name: "basic_qualifications_feedback",
                     type: "integer",
                     isNullable: true
                 },
@@ -39,9 +39,35 @@ export class CreateInterviewUserTable1693150000008 implements MigrationInterface
                     default: "'pending'"
                 },
                 {
-                    name: "created_at",
-                    type: "timestamp",
-                    default: "CURRENT_TIMESTAMP"
+                    name: "comment",
+                    type: "text",
+                    isNullable: true
+                },
+                {
+                    name: "additional_qualifications_feedback",
+                    type: "integer",
+                    isNullable: true
+                },
+                {
+                    name: "additional_experience_feedback",
+                    type: "integer",
+                    isNullable: true
+                },
+                {
+                    name: "achievements_feedback",
+                    type: "integer",
+                    isNullable: true
+                },
+                {
+                    name: "performance_feedback",
+                    type: "integer",
+                    isNullable: true
+                },
+                {
+                    name: "overall_feedback",
+                    type: "varchar",
+                    length: "255",
+                    isNullable: true
                 }
             ]
         }), true);

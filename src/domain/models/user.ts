@@ -55,4 +55,9 @@ export interface UpdateUserRequest {
   performedByUserId: number;
 }
 
-
+export interface UpdatePasswordRequest {
+  userId: number;
+  newPassword: string;
+  currentPassword: string;
+  confirmPassword: string;
+}

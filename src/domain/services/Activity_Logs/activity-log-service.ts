@@ -48,4 +48,19 @@ export class ActivityLogService {
     async logCandidateAction(performedByUserId: number, candidateId: number, action: ActivityLogAction, details: string): Promise<void> {
         await this.logActivity(performedByUserId, action, `for Candidate ID: ${candidateId} ${details}`);
     }
+
+    // Log interview specific actions
+    async logInterviewAction(performedByUserId: number, interviewId: number, action: ActivityLogAction, details: string): Promise<void> {
+        await this.logActivity(performedByUserId, action, `for Interview ID: ${interviewId} ${details}`);
+    }
+
+    // Log feedback specific actions
+    async logFeedbackAction(performedByUserId: number, feedbackId: number, action: ActivityLogAction, details: string): Promise<void> {
+        await this.logActivity(performedByUserId, action, `for Feedback ID: ${feedbackId} ${details}`);
+    }
+
+    // Log application specific actions
+    async logApplicationAction(performedByUserId: number, applicationId: number, action: ActivityLogAction, details: string): Promise<void> {
+        await this.logActivity(performedByUserId, action, `for Application ID: ${applicationId} ${details}`);
+    }
 }

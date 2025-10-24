@@ -22,6 +22,7 @@ import { UserEntity } from "../../infrastructure/entities/user-entity";
 import { ApplicationRepositoryImpl } from "../../data/data-sources/postgresql/application-data-source";
 import { JobProfileRepositoryImpl } from "../../data/data-sources/postgresql/job-profile-data-source";
 import { InterviewProcessEntity } from "../../infrastructure/entities/interview-process-entity";
+import { InterviewEntity } from "../../infrastructure/entities/interview-entity";
 
 export default function ApplicationRouter() {
     const applicationRouter = express.Router();
@@ -33,7 +34,8 @@ export default function ApplicationRouter() {
 
     const candidateRepository = AppDataSource.getRepository(CandidateEntity);
     const interviewProcessRepository = AppDataSource.getRepository(InterviewProcessEntity);
-    const CandidateDataSource = new CandidateDataSourceImpl(candidateRepository, interviewProcessRepository);
+    const interviewRepository = AppDataSource.getRepository(InterviewEntity);
+    const CandidateDataSource = new CandidateDataSourceImpl(candidateRepository, interviewProcessRepository, interviewRepository);
 
     // User injection
     const userRepository = AppDataSource.getRepository(UserEntity);
@@ -86,6 +88,7 @@ export default function ApplicationRouter() {
             res.status(ErrorHttpStatusCode.INTERNAL_SERVER_ERROR).json({
                 message: 'An error occurred while saving the application.',
                 success: false,
+                error: error instanceof Error ? error.message : 'Unknown error occurred.'
             });
         }
     });
@@ -135,7 +138,7 @@ export default function ApplicationRouter() {
                 res.status(SuccessHttpStatusCode.OK).json({
                     data: extractionResult,
                     message: `Successfully extracted ${uploadedFiles.length} candidate application(s)`,
-                    success: true,
+                    success: true
                 });
 
             } catch (error) {
@@ -147,6 +150,7 @@ export default function ApplicationRouter() {
                 res.status(ErrorHttpStatusCode.INTERNAL_SERVER_ERROR).json({
                     message: (error as Error).message,
                     success: false,
+                    error: error instanceof Error ? error.message : 'Unknown error occurred during CV extraction.'
                 });
             }
         }
