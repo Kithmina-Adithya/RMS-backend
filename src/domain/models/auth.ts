@@ -11,6 +11,7 @@ export interface LoginResponse {
     profile_picture_url?: string;
     role_id?: number;
     department_id?: number;
+    department_name?: string;
     is_active: boolean;
     job_profile_id?: number | null;
     feature_ids: string[];
