@@ -60,6 +60,10 @@ export class GetCandidateAllImpl implements GetCandidateAllUseCase {
             // TODO: Check if the user is assigned to selection and interviews
             candidates = await this.candidateRepository.getAllCandidatesForDepartmentUser(vacancy_id, userId);
             return candidates;
+        } else if(userExists.role_id == process.env.ADMIN_USER_ID){
+            // If the role is Admin, fetch all candidates
+            candidates2 = await this.candidateRepository.getAllCandidatesForDepartmentHead(vacancy_id);
+            return candidates2;
         }
 
         return candidates2!;

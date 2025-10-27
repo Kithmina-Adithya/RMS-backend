@@ -412,14 +412,17 @@ export class InterviewRepositoryImpl implements InterviewDataSource {
                 relations: ['interviewUsers']
             });
 
+            console.log("All interviews for application:", allInterviewsForApplication);
+
             // Check if all interviewers across ALL interviews have completed feedback
-            const allFeedbackCompleted = allInterviewsForApplication.every(interviewRecord => 
-                interviewRecord.interviewUsers.every(iu => 
-                    iu.status === (process.env.INTERVIEW_FEEDBACK_DONE_STATUS || 'Done')
-                )
+            // Check if ALL interviews have status 'Done'
+            const allInterviewsDone = allInterviewsForApplication.every(interviewRecord => 
+                interviewRecord.status === 'Done'
             );
 
-            if (allFeedbackCompleted) {
+            console.log("All feedback completed:", allInterviewsDone);
+
+            if (allInterviewsDone) {
                 // Update application status to Interview_done
                 await queryRunner.manager
                     .createQueryBuilder()
