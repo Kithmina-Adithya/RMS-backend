@@ -5,6 +5,5 @@ export interface SubmitApplicationUseCase {
     candidate_id: number;
     vacancy_id: number;
     CV_PDF_link: string;
-    cover_letter_link?: string | null;
   }): Promise<ApplicationEntity>;
 }

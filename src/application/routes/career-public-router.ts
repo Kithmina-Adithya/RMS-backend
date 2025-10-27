@@ -152,13 +152,9 @@ router.post(
       }
 
       const CV_PDF_link = `/uploads/career/${cvFile.filename}`;
-      const Cover_Letter_Link = coverLetterFile
-        ? `/uploads/career/${coverLetterFile.filename}`
-        : null;
 
       console.log("\n🟢 --- [STEP 3] File Paths Built ---");
       console.log("CV_PDF_link:", CV_PDF_link);
-      console.log("Cover_Letter_Link:", Cover_Letter_Link);
 
       // Now use your data source and repo as before...
       const candidateRepo = AppDataSource.getRepository(CandidateEntity);
@@ -174,7 +170,6 @@ router.post(
         candidate_id,
         vacancy_id: Number(vacancy_id),
         CV_PDF_link,
-        cover_letter_link: Cover_Letter_Link,
       });
 
       console.log("\n✅ --- [STEP 4] Application Saved Successfully ---");

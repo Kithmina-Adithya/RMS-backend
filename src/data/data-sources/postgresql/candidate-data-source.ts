@@ -1,7 +1,7 @@
 import { Repository } from "typeorm";
 import { CandidateDataSource } from "../../interfaces/candidate-datasource";
 import { CandidateEntity } from "../../../infrastructure/entities/candidates-entity";
-import { Approved, Candidate, CandidateDetailsResponse, CandidateDetailsResponseDPTUser, CreateCandidateRequest, GetCandidateAll, Interview_Done, Interview_processing, Pending, Recruited, Rejected, Selected, SigUpCandidateRequest } from "../../../domain/models/candidate";
+import { Approved, Candidate, CandidateDetailsResponse, CandidateDetailsResponseDPTUser, CreateCandidateRequest, GetCandidateAll, Interview_Done, Interview_processing, Pending, RecruitCandidateDetails, Recruited, Rejected, Selected, SigUpCandidateRequest } from "../../../domain/models/candidate";
 import { InterviewProcess } from "../../../domain/models/interview-process";
 import { ApplicationData } from "../../../domain/models/applications";
 import { ApplicationEntity } from "../../../infrastructure/entities/application-entity";
@@ -12,15 +12,18 @@ export class CandidateDataSourceImpl implements CandidateDataSource{
     private candidateRepository: Repository<CandidateEntity>;
     private interviewProcessRepository: Repository<InterviewProcessEntity>;
     private interviewRepository: Repository<InterviewEntity>;
+    private applicationRepository: Repository<ApplicationEntity>;
 
     constructor(
         candidateRepository: Repository<CandidateEntity>, 
         interviewProcessRepository: Repository<InterviewProcessEntity>,
-        interviewRepository: Repository<InterviewEntity>
+        interviewRepository: Repository<InterviewEntity>,
+        applicationRepository: Repository<ApplicationEntity>
     ) {
         this.candidateRepository = candidateRepository;
         this.interviewProcessRepository = interviewProcessRepository;
         this.interviewRepository = interviewRepository;
+        this.applicationRepository = applicationRepository;
     }
 
     async create(candidate: CreateCandidateRequest): Promise<Candidate> {
@@ -797,5 +800,58 @@ export class CandidateDataSourceImpl implements CandidateDataSource{
 
         const sum = scores.reduce((acc, score) => acc + parseFloat(score.toString()), 0);
         return Math.round((sum / scores.length) * 100) / 100;
+    }
+
+    // Update candidate join date
+    async update(data: RecruitCandidateDetails): Promise<Candidate> {
+        // Find the candidate associated with the application
+        const application = await this.applicationRepository.findOne({
+            where: { application_id: data.application_id },
+            relations: ['candidate']
+        });
+        
+        if (!application) {
+            throw new Error("Application not found");
+        }
+
+        // Update the candidate with join_date
+        const updateResult = await this.candidateRepository.update(
+            { candidate_id: application.candidate_id },
+            { 
+                join_date: data.joinDate,
+                updated_at: new Date()
+            }
+        );
+
+        if (!updateResult.affected || updateResult.affected === 0) {
+            throw new Error("Failed to update candidate");
+        }
+
+        // Fetch and return the updated candidate
+        const updatedCandidate = await this.candidateRepository.findOne({
+            where: { candidate_id: application.candidate_id }
+        });
+
+        if (!updatedCandidate) {
+            throw new Error("Failed to retrieve updated candidate");
+        }
+
+        const recruited_candidate_details: RecruitCandidateDetails = {
+            application_id: data.application_id,
+            joinDate: updatedCandidate.join_date!,
+            performedByUserId: data.performedByUserId
+        };
+
+        return {
+            candidate_id: updatedCandidate.candidate_id,
+            name: updatedCandidate.name,
+            email: updatedCandidate.email,
+            phone_number: updatedCandidate.phone_number,
+            join_date: updatedCandidate.join_date,
+            status: updatedCandidate.status,
+            created_at: updatedCandidate.created_at,
+            updated_at: updatedCandidate.updated_at,
+            recruited_candidate_details: recruited_candidate_details
+        };
     }
 }

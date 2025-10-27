@@ -8,6 +8,7 @@ export interface Candidate {
     status?: string;
     created_at: Date;
     updated_at: Date;
+    recruited_candidate_details?: RecruitCandidateDetails;
 }
 
 export interface CreateCandidateRequest {
@@ -236,4 +237,15 @@ export interface ApproveCandidateDetails {
     userId: number;
     Status: string;
     rejectReason?: string;
+}
+
+export interface RecruitCandidateDetails {
+    application_id: number;
+    performedByUserId: number;
+    joinDate: Date;
+    candidate_position?: string;
+    department_name?: string;
+    salaryPackage?: string;
+    email_body?: string;
+    email_subject?: string;
 }

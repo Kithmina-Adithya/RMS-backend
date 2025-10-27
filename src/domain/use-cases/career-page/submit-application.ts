@@ -30,12 +30,10 @@ export class SubmitApplication implements SubmitApplicationUseCase {
   async execute({
   candidate_id,
   vacancy_id,
-  cover_letter_link,
   CV_PDF_link,
 }: {
   candidate_id: number;
   vacancy_id: number;
-  cover_letter_link?: string | null;
   CV_PDF_link: string;
 }): Promise<ApplicationEntity> {
   // 1) Validate existence
@@ -58,7 +56,6 @@ export class SubmitApplication implements SubmitApplicationUseCase {
     job_profile_id: vacancy.job_profile_id,
     status: "Pending",
     CV_PDF_link,
-    Cover_Letter_Link: cover_letter_link || undefined, // ✅ pass correctly here
   });
 
   // 3) Auto-assign selector (weighted)

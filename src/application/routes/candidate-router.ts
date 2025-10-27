@@ -30,6 +30,10 @@ import { GetInterviewProcess, GetInterviewProcessesForScheduling } from "../../d
 import { GetFullCandidateDetailsImpl } from "../../domain/use-cases/candidate_use_case/get-full-candidate-details";
 import { ApproveCandidate} from "../../domain/use-cases/candidate_use_case/approve-candidate";
 import { constrainedMemory } from "process";
+import { CandidateEmailService } from "../../domain/services/Email/candidate-email-service";
+import { NodemailerEmailProvider } from "../../infrastructure/services/nodemailer-email-provider";
+import { RecruitCandidate } from "../../domain/use-cases/candidate_use_case/recruit-candidate";
+import { ApplicationEntity } from "../../infrastructure/entities/application-entity";
 
 export default function CandidateRouter() {
     const CandidateRouter = express.Router();
@@ -39,10 +43,12 @@ export default function CandidateRouter() {
     const activityLogRepositoryImpl = new ActivityLogRepositoryImpl(activityLogDataSource);
     const activityLogService = new ActivityLogService(activityLogRepositoryImpl);
 
+    // Candidate injection
     const candidateRepository = AppDataSource.getRepository(CandidateEntity);
     const interviewProcessRepository = AppDataSource.getRepository(InterviewProcessEntity);
     const interviewRepository = AppDataSource.getRepository(InterviewEntity);
-    const CandidateDataSource = new CandidateDataSourceImpl(candidateRepository, interviewProcessRepository, interviewRepository);
+    const applicationRepository = AppDataSource.getRepository(ApplicationEntity);
+    const CandidateDataSource = new CandidateDataSourceImpl(candidateRepository, interviewProcessRepository, interviewRepository, applicationRepository);
 
     // User injection
     const userRepository = AppDataSource.getRepository(UserEntity);
@@ -56,6 +62,9 @@ export default function CandidateRouter() {
     const interviewerRepositoryImpl = new InterviewRepositoryImpl();
     // Application injection
     const applicationRepositoryImpl = new ApplicationRepositoryImpl();
+    // Candidate email service
+    const emailProvider = new NodemailerEmailProvider();
+    const candidateEmailService = new CandidateEmailService(emailProvider);
 
     const createCandidateUseCase = new CreateCandidate(CandidateDataSource, activityLogService);
     const getCandidateAllImpl = new GetCandidateAllImpl(CandidateDataSource, userRepositoryImpl, selectorRepositoryImpl, interviewerRepositoryImpl);
@@ -65,6 +74,7 @@ export default function CandidateRouter() {
     const getInterviewProcessesForScheduling = new GetInterviewProcessesForScheduling(CandidateDataSource);
     const getFullCandidateDetails = new GetFullCandidateDetailsImpl(CandidateDataSource, applicationRepositoryImpl);
     const approveCandidateUseCase = new ApproveCandidate(CandidateDataSource, applicationRepositoryImpl, userRepositoryImpl, activityLogService);
+    const recruitCandidateUseCase = new RecruitCandidate(CandidateDataSource, applicationRepositoryImpl, userRepositoryImpl, activityLogService, candidateEmailService);
 
     // Create a new candidate
     CandidateRouter.post(
@@ -274,6 +284,26 @@ export default function CandidateRouter() {
             });
         } catch (error) {
             console.error('Error approving candidate:', error);
+            res.status(ErrorHttpStatusCode.INTERNAL_SERVER_ERROR).json({
+                success: false,
+                message: successCodes.FAILD_TO_UPDATE_DATA,
+                error: error instanceof Error ? error.message : "Unknown error"
+            });
+        }
+    });
+
+    // Recruit the candidate 
+    CandidateRouter.put('/recruit', async (req: Request, res: Response) => {
+        try {
+            // get the body parameters
+            const result = await recruitCandidateUseCase.execute(req.body);
+            res.status(SuccessHttpStatusCode.OK).json({
+                success: true,
+                data: result,
+                message: "Candidate recruited successfully"
+            });
+        } catch (error) {
+            console.error('Error recruiting candidate:', error);
             res.status(ErrorHttpStatusCode.INTERNAL_SERVER_ERROR).json({
                 success: false,
                 message: successCodes.FAILD_TO_UPDATE_DATA,

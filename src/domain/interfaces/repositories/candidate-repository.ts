@@ -1,10 +1,11 @@
 import exp from "constants";
-import { Candidate, CandidateDetailsResponse, CandidateDetailsResponseDPTUser, CreateCandidateRequest, GetCandidateAll, GetFullCandidateDetails } from "../../models/candidate";
+import { Candidate, CandidateDetailsResponse, CandidateDetailsResponseDPTUser, CreateCandidateRequest, GetCandidateAll, GetFullCandidateDetails, RecruitCandidateDetails } from "../../models/candidate";
 import { InterviewProcess } from "../../models/interview-process";
 import { ApplicationData } from "../../models/applications";
 
 export interface CandidateRepository {
     create(candidate: CreateCandidateRequest): Promise<Candidate>;
+    update(updateData: Partial<RecruitCandidateDetails>): Promise<Candidate>;
     findById(candidateId: number): Promise<Candidate | null>;
     findByEmail(email: string): Promise<Candidate | null>;
     findByPhoneNumber(phoneNumber: string): Promise<Candidate | null>;

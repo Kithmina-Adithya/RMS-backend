@@ -20,9 +20,9 @@ import { CandidateDataSourceImpl } from "../../data/data-sources/postgresql/cand
 import { CandidateEntity } from "../../infrastructure/entities/candidates-entity";
 import { InterviewProcessEntity } from "../../infrastructure/entities/interview-process-entity";
 import { InterviewEntity } from "../../infrastructure/entities/interview-entity";
-import { CandidateRepositoryImpl } from "../../domain/repositories/candidate-repository";
 import { ToggleInterviewStatusImpl } from "../../domain/use-cases/Interview_use_cases/toggle-interview-status";
 import { AddFeedbackToInterview } from "../../domain/use-cases/Interview_use_cases/add-feedback";
+import { ApplicationEntity } from "../../infrastructure/entities/application-entity";
 
 export default function InterviewRouter() {
     const interviewRouter = express.Router();
@@ -49,8 +49,8 @@ export default function InterviewRouter() {
     const candidateRepository = AppDataSource.getRepository(CandidateEntity);
     const interviewProcessRepository = AppDataSource.getRepository(InterviewProcessEntity);
     const interviewEntityRepository = AppDataSource.getRepository(InterviewEntity);
-    const candidateDataSource = new CandidateDataSourceImpl(candidateRepository, interviewProcessRepository, interviewEntityRepository);
-    const candidateRepositoryImpl = new CandidateRepositoryImpl(candidateDataSource);
+    const applicationEntityRepository = AppDataSource.getRepository(ApplicationEntity);
+    const candidateDataSource = new CandidateDataSourceImpl(candidateRepository, interviewProcessRepository, interviewEntityRepository, applicationEntityRepository);
 
     // Email Service injection
     const emailProvider = new NodemailerEmailProvider();
@@ -60,7 +60,7 @@ export default function InterviewRouter() {
         interviewRepository, 
         applicationRepository, 
         userRepositoryImpl,
-        candidateRepositoryImpl,
+        candidateDataSource,
         activityLogService, 
         emailService
     );
