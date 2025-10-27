@@ -52,7 +52,9 @@ export class Login implements LoginUseCase {
       email: user.email,
       roleId: user.role_id,
       job_profile_id: user.job_profile_id,
-      features: feature_ids
+      features: feature_ids,
+      isSelector: user.isSelector || false,
+      isInterviewer: user.isInterviewer || false
     };
 
     const signOptions = {
@@ -85,7 +87,9 @@ export class Login implements LoginUseCase {
         department_id: user.department_id,
         is_active: user.is_active,
         job_profile_id: user.job_profile_id,
-        feature_ids: feature_ids
+        feature_ids: feature_ids,
+        isSelector: user.isSelector || false,
+        isInterviewer: user.isInterviewer || false
       },
       token,
       expiresIn: this.jwtExpiresIn

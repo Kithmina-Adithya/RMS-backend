@@ -14,6 +14,8 @@ export interface LoginResponse {
     is_active: boolean;
     job_profile_id?: number | null;
     feature_ids: string[];
+    isSelector: boolean;
+    isInterviewer: boolean;
   };
   token: string;
   expiresIn: string;
@@ -25,4 +27,6 @@ export interface TokenPayload {
     roleId?: number;
     job_profile_id?: number;
     features: string[];
+    isSelector: boolean;
+    isInterviewer: boolean;
 }

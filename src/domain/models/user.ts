@@ -9,6 +9,8 @@ export interface User {
   is_active: boolean;                
   role_id?: number;
   role_name?: string;
+  isSelector?: boolean;
+  isInterviewer?: boolean;
   job_profile_id?: number;
   job_profile_name?: string;
   department_id?: number;
