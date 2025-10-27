@@ -30,6 +30,7 @@ export interface VacancyCandidatePage {
   vacancy_id: number;
   job_profile_id: number;
   job_profile_title: string;
+  department_id?: number;
   department_name: string;
   carder_amount: number;
   count: number;
