@@ -1,0 +1,118 @@
+# OREL RMS Backend
+
+## Prerequisites
+
+- Node.js (v16+ recommended)
+- PostgreSQL database
+- Docker (optional, for containerized setup)
+
+## Environment Setup
+
+1. **Clone the repository:**
+   ```sh
+   git clone <your-repo-url>
+   cd orel_rms
+   ```
+
+2. **Install dependencies:**
+   ```sh
+   npm install
+   ```
+
+3. **Configure environment variables:**
+   - Copy `.env.example` to `.env` and fill in your database and SMTP credentials.
+   - Example variables:
+     ```
+     DB_HOST=localhost
+     DB_PORT=5432
+     DATABASE_USER=postgres
+     DATABASE_PASSWORD=yourpassword
+     DATABASE_NAME=orel_rms
+     JWT_SECRET=your_jwt_secret
+     JWT_EXPIRS_IN=24h
+     SMTP_HOST=smtp.gmail.com
+     SMTP_PORT=587
+     SMTP_USER=your_email@gmail.com
+     SMTP_PASS=your_email_password
+     FROM_EMAIL=noreply@orelit.com
+     API_VERSION_PREFIX_V1=api/v1
+     ```
+
+## Database Setup
+
+1. **Create the database:**
+   - In PostgreSQL, create a database named `orel_rms`.
+
+2. **Run migrations:**
+   ```sh
+   npx typeorm-ts-node-commonjs migration:run -d src/infrastructure/connection/datasource.ts
+   ```
+
+## Running the Server
+
+### Development
+
+```sh
+npm run build
+npm start
+```
+- The server will run at `http://localhost:4001/api/v1` (default).
+
+### With Docker
+
+```sh
+docker build -t orel-rms-backend .
+docker run -p 4001:4001 --env-file .env orel-rms-backend
+```
+
+## API Endpoints
+
+- See [src/application/routes](src/application/routes) for available endpoints (users, roles, features, departments, job-profiles, auth).
+
+## Testing
+
+- To run unit tests:
+  ```sh
+  npm test
+  ```
+
+## Troubleshooting
+
+- Ensure your PostgreSQL server is running and accessible.
+- Check `.env` for correct credentials.
+- For migration errors, verify your database schema and connection.
+
+## License
+
+MIT
+
+## Database Migrations
+
+You can manage database migrations using npm scripts:
+
+- **Generate a new migration:**
+  ```sh
+  npm run migration:generate -- -n <MigrationName>
+  ```
+
+- **Create a blank migration file:**
+  ```sh
+  npm run migration:create -- -n <MigrationName>
+  ```
+
+- **Run all pending migrations:**
+  ```sh
+  npm run migration:run
+  ```
+
+- **Revert the last migration:**
+  ```sh
+  npm run migration:revert
+  ```
+
+- **Show migration status:**
+  ```sh
+  npm run migration:show
+  ```
+
+All migration commands use the datasource at `src/infrastructure/connection/datasource.ts`.
