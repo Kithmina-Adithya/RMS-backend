@@ -27,6 +27,7 @@ import CandidateRouter from "./candidate-router";
 import ApplicationRouter from "./application-router";
 import InterviewRouter from "./interview-router";
 import DashboardRouter from "./dashboard-router";
+import NotificationRouter from "./notification-router";
 
 
 export default class AppRoute {
@@ -84,6 +85,7 @@ export default class AppRoute {
     const applicationRouter = ApplicationRouter();
     const interviewRouter = InterviewRouter();
     const dashboardRouter = DashboardRouter();
+    const notificationRouter = NotificationRouter();
 
     router.get("/", (_req, res) => {
       res.send("Response from Sample Service");
@@ -102,6 +104,7 @@ export default class AppRoute {
     router.use('/applications', authMiddleware, applicationRouter);
     router.use('/interviews', authMiddleware, interviewRouter);
     router.use('/dashboard', authMiddleware, dashboardRouter);
+    router.use('/notifications', authMiddleware, notificationRouter);
 
     this.initializedRouter = router;
     return router;

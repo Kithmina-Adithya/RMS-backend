@@ -9,6 +9,7 @@ import { InterviewUserEntity } from "./interview-user-entity";
 import { ApplicationEntity } from "./application-entity";
 import { DepartmentHeadApprovalEntity } from "./department-head-approval-entity";
 import { HrApprovalEntity } from "./hr-approval-entity";
+import { NotificationEntity } from "./notification-entity";
 
 @Entity("users")
 export class UserEntity {
@@ -84,4 +85,7 @@ export class UserEntity {
 
   @OneToMany(() => HrApprovalEntity, approval => approval.approver)
   hrApprovals!: HrApprovalEntity[];
+
+  @OneToMany(() => NotificationEntity, notification => notification.user)
+  notifications!: NotificationEntity[];
 }
