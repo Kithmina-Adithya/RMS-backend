@@ -11,3 +11,17 @@ export class ActivityLog {
     this.timestamp = timestamp;
   }
 }
+
+export interface ActivityLogDetails{
+  loggedId: number;
+  userId: number;
+  name?: string;
+  role_id?: number;
+  role_name?: string;
+  department_id?: number;
+  department_name?: string;
+  job_profile_id?: number;
+  job_profile_name?: string;
+  action: string;
+  timestamp: Date;
+}

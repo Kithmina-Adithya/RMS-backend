@@ -17,6 +17,8 @@ import { InterviewEntity } from "../../infrastructure/entities/interview-entity"
 import { GetDepartmentUserDashboard } from "../../domain/use-cases/Dashboards/department-user-dashboard";
 import { DepartmentUserDashboardImpl } from "../../data/data-sources/postgresql/department-user-data-source";
 import { InterviewUserEntity } from "../../infrastructure/entities/interview-user-entity";
+import { GetActivityLogs } from "../../domain/use-cases/Dashboards/get-activity-logs";
+import { ActivityLogDataSourceImpl } from "../../data/data-sources/postgresql/activity-log-data-source";
 
 export default function DashboardRouter() {
     const dashboardRouter = express.Router();
@@ -40,6 +42,9 @@ export default function DashboardRouter() {
 
     const departmentUserDataSource = new DepartmentUserDashboardImpl(applicationRepository, interviewRepository, interviewUserRepository);
     const departmentUserUseCase = new GetDepartmentUserDashboard(departmentUserDataSource);
+
+    const activityLogDataSource = new ActivityLogDataSourceImpl(activityLogRepository);
+    const activityLogUseCase = new GetActivityLogs(activityLogDataSource);
 
     dashboardRouter.get('/', async (req: Request, res: Response) => {
         try {
@@ -93,6 +98,24 @@ export default function DashboardRouter() {
                 success: false,
                 message: "Failed to fetch dashboard data.",
                 error: error instanceof Error ? error.message : "Unknown error",
+            });
+        }
+    });
+
+    dashboardRouter.get('/activity-logs', async (req: Request, res: Response) => {
+        try {
+            const activityLogs = await activityLogUseCase.execute();
+            return res.status(200).json({
+                success: true,
+                message: "Activity logs fetched successfully.",
+                data: activityLogs
+            });
+        } catch (error) {
+            console.error("Error fetching activity logs:", error);
+            return res.status(500).json({
+                success: false,
+                message: error instanceof Error ? error.message : "Unknown error",
+                error: "Failed to fetch activity logs."
             });
         }
     });
