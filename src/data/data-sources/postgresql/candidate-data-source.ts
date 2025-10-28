@@ -233,7 +233,7 @@ export class CandidateDataSourceImpl implements CandidateDataSource{
                 if (status === process.env.INTERVIEW_PROCESSING_STATUS) {
                     const userInterviews = application.interviews?.filter((interview: any) => 
                         interview.interviewUsers?.some((iu: any) => iu.userId === userId) &&
-                        [process.env.INTERVIEW_SCHEDULED_STATUS, process.env.INTERVIEW_RESCHEDULED_STATUS].includes(interview.status)
+                        [process.env.INTERVIEW_SCHEDULED_STATUS, process.env.INTERVIEW_RESCHEDULED_STATUS, process.env.INTERVIEW_COMPLETED_STATUS].includes(interview.status)
                     );
                     
                     if (userInterviews && userInterviews.length > 0) {
