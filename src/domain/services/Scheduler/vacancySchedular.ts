@@ -49,7 +49,7 @@ export class VacancySchedulerService{
             this.logger.error('Error in scheduled vacancy status update:', error);
             throw new BadRequestError(
                 ErrorCodes.E24,
-                'Error performing auto vacancy status update',
+                'Error performing auto vacancy status update: ' + error,
                 true,
                 ErrorTypes.DATA
             );

@@ -1,7 +1,7 @@
 import { MigrationInterface, QueryRunner, Table, TableForeignKey } from "typeorm";
 
-export class CreateInterviewUserTable1693150000008 implements MigrationInterface {
-    name = 'CreateInterviewUserTable1693150000008'
+export class CreateInterviewUserTable1693150000016 implements MigrationInterface {
+    name = 'CreateInterviewUserTable1693150000016'
 
     public async up(queryRunner: QueryRunner): Promise<void> {
         await queryRunner.createTable(new Table({

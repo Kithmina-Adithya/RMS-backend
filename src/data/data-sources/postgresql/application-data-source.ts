@@ -179,7 +179,7 @@ export class ApplicationRepositoryImpl implements ApplicationDataSource {
                     interview_id: interview.interview_id,
                     candidate_id: application.candidate_id,
                     application_id: interview.application_id,
-                    interview_status: interview.status,
+                    interview_status: interview.status || '',
                     interview_user: interview.interviewUsers && interview.interviewUsers.length > 0 
                         ? interview.interviewUsers.map(iu => ({
                             interview_user_id: iu.user.id,

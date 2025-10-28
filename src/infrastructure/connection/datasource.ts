@@ -1,5 +1,4 @@
 import { DataSource } from "typeorm";
-import { SampleEntity } from "../entities/sample-entity";
 import 'dotenv/config';
 import { UserEntity } from "../entities/user-entity";
 import { RoleEntity } from "../entities/role-entity";
@@ -27,7 +26,6 @@ export const AppDataSource = new DataSource({
   database: process.env.DATABASE_NAME || "orel_rms",
   synchronize: false,
   entities: [
-    SampleEntity, 
     UserEntity, 
     RoleEntity, 
     ActivityLogEntity,

@@ -1,4 +1,3 @@
-import { CandidateRepository } from "../../interfaces/repositories/candidate-repository";
 import { ApplicationRepository } from "../../interfaces/repositories/application-repository";
 import { GetCandidateInterviewDetailsUseCase } from "../../interfaces/use-cases/candidate/get-candidate-interview-use-case";
 import {  interview_details_scheduled } from "../../models/interview";
