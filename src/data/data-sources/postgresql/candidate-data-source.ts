@@ -125,7 +125,17 @@ export class CandidateDataSourceImpl implements CandidateDataSource{
             return {
                 ...interviewProcess,
                 selectable_status: !hasScheduledInterview, // True if not scheduled, False if already scheduled
-                schedulable: !hasNonPendingInterview // True if no non-pending interviews exist
+                schedulable: !hasNonPendingInterview, // True if no non-pending interviews exist
+                interview_details: interviews
+                    .filter(interview => interview.interview_process_id === interviewProcess.interview_process_id)
+                    .map(interview => ({
+                        interview_id: interview.interview_id,
+                        interview_status: interview.status,
+                        interview_process_name: interviewProcess.name,
+                        interview_date: interview.date,
+                        meeting_link: interview.meeting_URL,
+                        time_slot: interview.time_slot
+                    })) || null
             };
         });
     }
