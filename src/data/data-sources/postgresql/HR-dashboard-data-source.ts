@@ -87,7 +87,7 @@ export class HRDashboardImpl implements HRDashboardDataSource {
 
         // Number of positions opened
         const positions_opened = await queryBuilder
-            .andWhere("vacancy.status = :status", { status: "Open" })
+            .andWhere("vacancy.status = :status", { status: "Active" })
             .select("SUM(vacancy.count)", "total")
             .getRawOne()
             .then(result => parseInt(result?.total || "0"));
@@ -125,7 +125,7 @@ export class HRDashboardImpl implements HRDashboardDataSource {
         const queryBuilder = this.vacancyRepository
             .createQueryBuilder("vacancy")
             .leftJoin("vacancy.jobProfile", "jobProfile")
-            .where("vacancy.status = :status", { status: "Open" });
+            .where("vacancy.status = :status", { status: "Active" });
 
         if (departmentId) {
             queryBuilder.andWhere("jobProfile.department_id = :departmentId", { departmentId });
