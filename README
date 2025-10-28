@@ -45,7 +45,9 @@
 
 2. **Run migrations:**
    ```sh
-   npx typeorm-ts-node-commonjs migration:run -d src/infrastructure/connection/datasource.ts
+   1. npm run build
+   
+   2. npx typeorm-ts-node-commonjs migration:run -d src/infrastructure/connection/datasource.ts
    ```
 
 ## Running the Server

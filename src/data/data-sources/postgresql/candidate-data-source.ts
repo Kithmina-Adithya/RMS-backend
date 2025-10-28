@@ -339,6 +339,7 @@ export class CandidateDataSourceImpl implements CandidateDataSource{
                     interviewer_name: iu.user?.name,
                     interviewer_email: iu.user?.email,
                     interview_user_comments: iu.overall_feedback,
+                    feedback_status: iu.status,
                 })) || []),
             })),
         };
