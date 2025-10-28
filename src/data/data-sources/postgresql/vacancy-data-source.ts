@@ -5,16 +5,19 @@ import { Vacancy, VacancyCard, CreateVacancyRequest, UpdateVacancyRequest, Inter
 import { AppDataSource } from "../../../infrastructure/connection/datasource";
 import { SelectorEntity } from "../../../infrastructure/entities/selectors-entity";
 import { InterviewProcessEntity } from "../../../infrastructure/entities/interview-process-entity";
+import { ApplicationEntity } from "../../../infrastructure/entities/application-entity";
 
 export class VacancyRepositoryImpl implements VacancyDataSource {
     private vacancyRepository: Repository<VacancyEntity>;
     private selectorRepository: Repository<SelectorEntity>;
     private interviewProcessRepository: Repository<InterviewProcessEntity>;
+    private applicationRepository: Repository<ApplicationEntity>;
 
     constructor() {
         this.vacancyRepository = AppDataSource.getRepository(VacancyEntity);
         this.selectorRepository = AppDataSource.getRepository(SelectorEntity);
         this.interviewProcessRepository = AppDataSource.getRepository(InterviewProcessEntity);
+        this.applicationRepository = AppDataSource.getRepository(ApplicationEntity);
     }
 
     // get details of all vacancies for vacancy cards

@@ -58,18 +58,11 @@ export class CreateApplicationImpl implements CreateApplicationUseCase {
             );
         }
 
-        // Get the vacancy details for the job profile
+        // Get the vacancy details for the job profile if there are no vacancies available then set vacancy_id to null
         const vacancyDetails = await this.jobProfileRepository.findVacancyDetails(applicationData.job_profile_id);
-        if (!vacancyDetails) {
-            throw new BadRequestError(
-                ErrorCodes.E23,
-                `No vacancies found for the job profile ID ${applicationData.job_profile_id}`,
-                true,
-                ErrorTypes.DATA
-            );
+        if (vacancyDetails) {
+            applicationData.vacancy_id = vacancyDetails.vacancy_id;
         }
-
-        applicationData.vacancy_id = vacancyDetails.vacancy_id;
 
         // Check the performedByUserId is valid
         const isValidUser = await this.userRepository.findById(applicationData.performedByUserId);

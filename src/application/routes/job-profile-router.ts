@@ -277,8 +277,8 @@ export default function JobProfileRouter() {
             console.error("Error creating job profile:", error);
             res.status(500).json({
                 success: false,
-                message: successCodes.FAILD_TO_UPDATE_DATA,
-                error: error instanceof Error ? error.message : "Unknown error"
+                error: successCodes.FAILD_TO_UPDATE_DATA,
+                message: error instanceof Error ? error.message : "Unknown error"
             });
         }
     });
@@ -296,8 +296,8 @@ export default function JobProfileRouter() {
             console.error("Error creating job profile:", error);
             res.status(500).json({
                 success: false,
-                message: successCodes.FAILD_TO_UPDATE_DATA,
-                error: error instanceof Error ? error.message : "Unknown error"
+                error: successCodes.FAILD_TO_UPDATE_DATA,
+                message: error instanceof Error ? error.message : "Unknown error"
             });
         }
     });

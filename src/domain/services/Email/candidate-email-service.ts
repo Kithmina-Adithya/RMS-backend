@@ -28,18 +28,23 @@ export class CandidateEmailService {
 
         // If custom email body is provided, use it; otherwise use the default template
         if (customBody) {
-            emailHtml = CandidateEmailTemplates.getCustomRecruitmentEmailTemplate(
+            emailHtml = CandidateEmailTemplates.getRecruitmentEmailTemplate(
                 candidateName,
+                position,
+                department,
+                formattedJoinDate,
+                salaryPackage,
                 customBody
             );
-            emailSubject = customSubject || 'Congratulations! Welcome to OREL Corporation';
+            emailSubject = customSubject || 'Congratulations! You Have Been Selected to Join OREL Corporation';
         } else {
             emailHtml = CandidateEmailTemplates.getRecruitmentEmailTemplate(
                 candidateName,
                 position,
                 department,
                 formattedJoinDate,
-                salaryPackage
+                salaryPackage,
+                `We are delighted to inform you that you have been selected to join OREL Corporation! On behalf of the entire team, I would like to extend our warmest welcome to you.`
             );
             emailSubject = customSubject || 'Congratulations! You Have Been Selected to Join OREL Corporation';
         }

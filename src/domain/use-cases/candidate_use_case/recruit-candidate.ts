@@ -109,7 +109,6 @@ export class RecruitCandidate implements RecruitCandidateUseCase {
                     ErrorTypes.DATA
                 );
             }
-
             // Send recruitment email
             const emailSent = await this.candidateEmailService.sendRecruitmentEmail(
                 candidate.email,

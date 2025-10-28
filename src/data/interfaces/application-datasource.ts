@@ -25,4 +25,6 @@ export interface ApplicationDataSource {
 
     updateDepartmentHeadApprovalStatus(approveData: { application_id: number; userId: number; Status: string; }): Promise<boolean>;
     updateHrApprovalStatus(approveData: ApproveCandidateDetails): Promise<boolean>;
+
+    updateByJobProfileId(job_profile_id: number, vacancy_id: number): Promise<void>;
 }

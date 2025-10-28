@@ -1,4 +1,4 @@
-import express, { Request, Response } from 'express';
+import express, { application, Request, Response } from 'express';
 import successCodes from "../../config/success.codes";
 import { GetActiveVacanciesByDepartmentIdUseCase, GetActiveVacanciesUseCase, GetAllVacancyCardsUseCase, GetApplicationIdsByVacancyIdUseCase, GetSelectorsByVacancyIdUseCase, GetVacancyByDepartmentIdUseCase, GetVacancyByIdUseCase } from '../../domain/use-cases/vacancy_use_cases/get-all-vacancy-details';
 import { VacancyRepositoryImpl } from '../../data/data-sources/postgresql/vacancy-data-source';
@@ -76,7 +76,8 @@ export default function VacancyRouter() {
         jobProfileRepository, 
         activityLogService,
         selectorRepositoryImpl,
-        applicationDistributionService
+        applicationDistributionService,
+        applicationRepository
     );
     const updateVacancyUseCase = new UpdateVacancy(
         vacancyRepository, 
@@ -239,8 +240,7 @@ export default function VacancyRouter() {
             console.error("Error creating vacancy:", error);
             res.status(500).json({
                 success: false,
-                message: successCodes.FAILD_TO_CREATE_DATA,
-                error: error instanceof Error ? error.message : "Unknown error"
+                message: error instanceof Error ? error.message : "Unknown error"
             });
             }
     });

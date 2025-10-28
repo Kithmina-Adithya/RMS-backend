@@ -1,4 +1,4 @@
-import { Repository } from "typeorm";
+import { In, Repository } from "typeorm";
 import { AppDataSource } from "../../../infrastructure/connection/datasource";
 import { ApplicationEntity } from "../../../infrastructure/entities/application-entity";
 import { ApplicationData, ApplicationInfo, CreateApplicationRequest } from "../../../domain/models/applications";
@@ -424,5 +424,23 @@ export class ApplicationRepositoryImpl implements ApplicationDataSource {
             } finally {
                 await queryRunner.release();
             }
+        }
+
+        // update applications by job profile id with new vacancy id where status is Pending, Selected, Interview_processing, Interview_done, Approved, Not_approved
+        async updateByJobProfileId(job_profile_id: number, vacancy_id: number): Promise<void> {
+            await this.applicationRepository.update(
+                { 
+                    job_profile_id, 
+                    status: In([
+                        process.env.PENDING_STATUS, 
+                        process.env.SELECTED_STATUS, 
+                        process.env.INTERVIEW_PROCESSING_STATUS, 
+                        process.env.INTERVIEW_DONE_STATUS, 
+                        process.env.APPROVED_STATUS, 
+                        process.env.NOT_APPROVED_STATUS
+                    ]) 
+                },
+                { vacancy_id }
+            );
         }
 }

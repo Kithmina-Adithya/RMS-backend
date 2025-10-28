@@ -13,6 +13,7 @@ import { ACTIVITY_LOG_ACTIONS } from "../../constants/activity-log-actions";
 import { Selector } from "../../models/selector";
 import { SelectorRepository } from "../../interfaces/repositories/selector-repository";
 import { ApplicationDistributionService } from "../../../infrastructure/services/Application-distribution-service";
+import { ApplicationRepository } from "../../interfaces/repositories/application-repository";
 
 export class CreateVacancy implements CreateVacancyUseCase {
     vacancyRepository: VacancyRepository;
@@ -21,14 +22,16 @@ export class CreateVacancy implements CreateVacancyUseCase {
     activityLogService: ActivityLogService;
     selectorRepository: SelectorRepository;
     applicationDistributionService: ApplicationDistributionService;
+    applicationRepository: ApplicationRepository;
 
-    constructor(vacancyRepository: VacancyRepository, userRepository: UserRepository, jobProfileRepository: JobProfileDataSource, activityLogService: ActivityLogService, selectorRepository: SelectorRepository, applicationDistributionService: ApplicationDistributionService) {
+    constructor(vacancyRepository: VacancyRepository, userRepository: UserRepository, jobProfileRepository: JobProfileDataSource, activityLogService: ActivityLogService, selectorRepository: SelectorRepository, applicationDistributionService: ApplicationDistributionService, applicationRepository: ApplicationRepository) {
         this.vacancyRepository = vacancyRepository;
         this.userRepository = userRepository;
         this.jobProfileRepository = jobProfileRepository;
         this.activityLogService = activityLogService;
         this.selectorRepository = selectorRepository;
         this.applicationDistributionService = applicationDistributionService;
+        this.applicationRepository = applicationRepository;
     }
 
     async execute(vacancyData: CreateVacancyRequest): Promise<Vacancy> {
@@ -47,8 +50,10 @@ export class CreateVacancy implements CreateVacancyUseCase {
         // convert start_date and end_date to Date object
         vacancyData.start_date = new Date(vacancyData.start_date);
         vacancyData.end_date = new Date(vacancyData.end_date);
+        console.log("Current Date:", currentDate);
+        console.log("Start Date:", vacancyData.start_date);
         
-        if(vacancyData.start_date <= currentDate){
+        if(vacancyData.start_date.getDate < currentDate.getDate){
             throw new BadRequestError(
                 ErrorCodes.E20,
                 ErrorMessages.E20, // Date cannot be in the past
@@ -164,6 +169,12 @@ export class CreateVacancy implements CreateVacancyUseCase {
                     );
                 }
             }
+
+            // Update the application table with new vacancy id
+            await this.applicationRepository.updateByJobProfileId(
+                vacancyData.job_profile_id,
+                newVacancy.vacancy_id
+            );
 
             // log activity
             await this.activityLogService.logVacancyAction(

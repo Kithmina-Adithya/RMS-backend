@@ -4,7 +4,8 @@ export class CandidateEmailTemplates {
             position: string,
             department: string,
             joinDate: string,
-            salaryPackage: string
+            salaryPackage: string,
+            emailBody: string 
         ): string {
             return `
     <!DOCTYPE html>
@@ -91,7 +92,7 @@ export class CandidateEmailTemplates {
         <div class="content">
             <p>Dear ${candidateName},</p>
             
-            <p>We are delighted to inform you that you have been selected to join OREL Corporation! On behalf of the entire team, I would like to extend our warmest welcome to you.</p>
+            <p>${emailBody}</p>
             
             <div class="highlight">
                 Welcome to the OREL Family!
@@ -202,7 +203,7 @@ export class CandidateEmailTemplates {
     </head>
     <body>
         <div class="header">
-            <h1>🎉 Congratulations!</h1>
+            <h1>Congratulations! You Have Been Recruited</h1>
         </div>
         <div class="content">
             <p>Dear ${candidateName},</p>
