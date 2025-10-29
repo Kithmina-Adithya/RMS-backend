@@ -426,7 +426,7 @@ export class ApplicationRepositoryImpl implements ApplicationDataSource {
             }
         }
 
-        // update applications by job profile id with new vacancy id where status is Pending, Selected, Interview_processing, Interview_done, Approved, Not_approved
+        // update applications by job profile id with new vacancy id where status is Pending, Selected, Interview_processing, Interview_done, Approved, Not_approved, Interview_moved
         async updateByJobProfileId(job_profile_id: number, vacancy_id: number): Promise<void> {
             await this.applicationRepository.update(
                 { 
@@ -435,6 +435,7 @@ export class ApplicationRepositoryImpl implements ApplicationDataSource {
                         process.env.PENDING_STATUS, 
                         process.env.SELECTED_STATUS, 
                         process.env.INTERVIEW_PROCESSING_STATUS, 
+                        process.env.INTERVIEW_MOVED_STATUS, 
                         process.env.INTERVIEW_DONE_STATUS, 
                         process.env.APPROVED_STATUS, 
                         process.env.NOT_APPROVED_STATUS
