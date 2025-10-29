@@ -60,7 +60,7 @@ export class MoveCandidateToInterviewDone implements MoveCandidateUseCase {
         }
 
         // Check if the interview is in a valid state to move to 'Interview Done' (status = 'Done')
-        const interviewDone = interviewDetails.find(interview => interview.interview_status === process.env.DONE_STATUS);
+        const interviewDone = interviewDetails.find(interview => interview.interview_status === process.env.INTERVIEW_COMPLETED_STATUS);
         if (!interviewDone) {
             throw new BadRequestError(
                 ErrorCodes.E24,
