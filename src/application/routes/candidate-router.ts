@@ -35,6 +35,7 @@ import { NodemailerEmailProvider } from "../../infrastructure/services/nodemaile
 import { RecruitCandidate } from "../../domain/use-cases/candidate_use_case/recruit-candidate";
 import { ApplicationEntity } from "../../infrastructure/entities/application-entity";
 import { DropCandidate } from "../../domain/use-cases/candidate_use_case/drop-candidate";
+import { MoveCandidateToInterviewDone } from "../../domain/use-cases/candidate_use_case/move-candidate";
 
 export default function CandidateRouter() {
     const CandidateRouter = express.Router();
@@ -77,6 +78,7 @@ export default function CandidateRouter() {
     const approveCandidateUseCase = new ApproveCandidate(CandidateDataSource, applicationRepositoryImpl, userRepositoryImpl, activityLogService);
     const recruitCandidateUseCase = new RecruitCandidate(CandidateDataSource, applicationRepositoryImpl, userRepositoryImpl, activityLogService, candidateEmailService);
     const dropCandidateUseCase = new DropCandidate(CandidateDataSource, applicationRepositoryImpl);
+    const moveCandidateToInterviewDoneUseCase = new MoveCandidateToInterviewDone(CandidateDataSource, applicationRepositoryImpl);
 
     // Create a new candidate
     CandidateRouter.post(
@@ -314,7 +316,7 @@ export default function CandidateRouter() {
         }
     });
 
-    // Drop and Move to Interview Done
+    // Drop Candidate
     CandidateRouter.post('/drop', async (req: Request, res: Response) => {
         try {
             const result = await dropCandidateUseCase.execute(req.body);
@@ -325,6 +327,25 @@ export default function CandidateRouter() {
             });
         } catch (error) {
             console.error('Error dropping candidate:', error);
+            res.status(ErrorHttpStatusCode.INTERNAL_SERVER_ERROR).json({
+                success: false,
+                message: successCodes.FAILD_TO_UPDATE_DATA,
+                error: error instanceof Error ? error.message : "Unknown error"
+            });
+        }
+    });
+
+    // Move Candidate to Interview Done
+    CandidateRouter.post('/move-candidate', async (req: Request, res: Response) => {
+        try {
+            const result = await moveCandidateToInterviewDoneUseCase.execute(req.body);
+            res.status(SuccessHttpStatusCode.OK).json({
+                success: true,
+                data: result,
+                message: "Candidate moved to Interview Done successfully"
+            });
+        } catch (error) {
+            console.error('Error moving candidate to Interview Done:', error);
             res.status(ErrorHttpStatusCode.INTERNAL_SERVER_ERROR).json({
                 success: false,
                 message: successCodes.FAILD_TO_UPDATE_DATA,

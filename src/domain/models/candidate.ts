@@ -254,3 +254,8 @@ export interface DropCandidateDetails {
     performedByUserId: number;
     dropReason?: string;
 }
+
+export interface MoveCandidateDetails {
+    application_id: number;
+    performedByUserId: number;
+}
