@@ -1,12 +1,13 @@
 import { Repository } from "typeorm";
 import { CandidateDataSource } from "../../interfaces/candidate-datasource";
 import { CandidateEntity } from "../../../infrastructure/entities/candidates-entity";
-import { Approved, Candidate, CandidateDetailsResponse, CandidateDetailsResponseDPTUser, CreateCandidateRequest, GetCandidateAll, Interview_Done, Interview_processing, Pending, RecruitCandidateDetails, Recruited, Rejected, Selected, SigUpCandidateRequest } from "../../../domain/models/candidate";
+import { Approved, Candidate, CandidateDetailsResponse, CandidateDetailsResponseDPTUser, CreateCandidateRequest, DropCandidateDetails, GetCandidateAll, Interview_Done, Interview_processing, Pending, RecruitCandidateDetails, Recruited, Rejected, Selected, SigUpCandidateRequest } from "../../../domain/models/candidate";
 import { InterviewProcess } from "../../../domain/models/interview-process";
 import { ApplicationData } from "../../../domain/models/applications";
 import { ApplicationEntity } from "../../../infrastructure/entities/application-entity";
 import { InterviewEntity } from "../../../infrastructure/entities/interview-entity";
 import { InterviewProcessEntity } from "../../../infrastructure/entities/interview-process-entity";
+import { AppDataSource } from "../../../infrastructure/connection/datasource";
 
 export class CandidateDataSourceImpl implements CandidateDataSource{
     private candidateRepository: Repository<CandidateEntity>;
@@ -82,6 +83,31 @@ export class CandidateDataSourceImpl implements CandidateDataSource{
     async getInterviewProcess(vacancy_id: number): Promise<InterviewProcess | null> {
         const interviewProcess = await this.interviewProcessRepository.findOne({ where: { vacancy_id } });
         return interviewProcess || null;
+    }
+
+    // Drop candidate
+    async dropCandidate(dropCandidateData: DropCandidateDetails): Promise<Candidate> {
+        const queryRunner = AppDataSource.createQueryRunner();
+        await queryRunner.connect();
+        await queryRunner.startTransaction();
+
+        try {
+            const DROPPED_STATUS = process.env.DROPPED_STATUS || "Dropped";
+            // Update application status to "Dropped"
+            const application = await queryRunner.manager.findOne(ApplicationEntity, { where: { application_id: dropCandidateData.application_id }, relations: ["candidate"] });
+            if (!application) {
+                throw new Error(`Application with ID ${dropCandidateData.application_id} not found`);
+            }
+            application.status = DROPPED_STATUS;
+            await queryRunner.manager.save(application);
+            await queryRunner.commitTransaction();
+            return application.candidate;
+        } catch (error) {
+            await queryRunner.rollbackTransaction();
+            throw error;
+        } finally {
+            await queryRunner.release();
+        }
     }
 
     // Get interview processes for scheduling interviews 

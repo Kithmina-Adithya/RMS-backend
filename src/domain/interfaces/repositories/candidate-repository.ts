@@ -1,5 +1,5 @@
 import exp from "constants";
-import { Candidate, CandidateDetailsResponse, CandidateDetailsResponseDPTUser, CreateCandidateRequest, GetCandidateAll, GetFullCandidateDetails, RecruitCandidateDetails } from "../../models/candidate";
+import { Candidate, CandidateDetailsResponse, CandidateDetailsResponseDPTUser, CreateCandidateRequest, DropCandidateDetails, GetFullCandidateDetails, RecruitCandidateDetails } from "../../models/candidate";
 import { InterviewProcess } from "../../models/interview-process";
 import { ApplicationData } from "../../models/applications";
 
@@ -16,4 +16,5 @@ export interface CandidateRepository {
     getCandidateDetails(application_id: number): Promise<ApplicationData | null>;
     getInterviewProcessesForScheduling(vacancy_id: number, application_id: number): Promise<InterviewProcess[]>;
     getFullCandidateDetails(application_id: number): Promise<GetFullCandidateDetails>;
+    dropCandidate(dropCandidateData: DropCandidateDetails): Promise<Candidate>;
 }

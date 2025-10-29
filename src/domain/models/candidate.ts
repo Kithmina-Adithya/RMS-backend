@@ -248,3 +248,9 @@ export interface RecruitCandidateDetails {
     email_body?: string;
     email_subject?: string;
 }
+
+export interface DropCandidateDetails {
+    application_id: number;
+    performedByUserId: number;
+    dropReason?: string;
+}
