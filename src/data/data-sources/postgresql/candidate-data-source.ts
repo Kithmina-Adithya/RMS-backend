@@ -122,7 +122,7 @@ export class CandidateDataSourceImpl implements CandidateDataSource{
                 throw new Error(`Application with ID ${moveCandidateData.application_id} not found`);
             }
 
-            application.status = process.env.INTERVIEW_MOVED_STATUS || "Interview_Moved";
+            application.status = process.env.INTERVIEW_DONE_STATUS || "Interview_done";
             await queryRunner.manager.save(application);
             await queryRunner.commitTransaction();
             return application.candidate;
@@ -235,9 +235,6 @@ export class CandidateDataSourceImpl implements CandidateDataSource{
                         result.Interview_processing.push(this.mapToInterviewProcessing(candidate, application));
                         break;
                     case process.env.INTERVIEW_DONE_STATUS:
-                        result.Interview_Done.push(this.mapToInterviewDone(candidate, application));
-                        break;
-                    case process.env.INTERVIEW_MOVED_STATUS:
                         result.Interview_Done.push(this.mapToInterviewDone(candidate, application));
                         break;
                     case process.env.APPROVED_STATUS:

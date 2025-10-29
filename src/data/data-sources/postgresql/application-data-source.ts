@@ -435,7 +435,6 @@ export class ApplicationRepositoryImpl implements ApplicationDataSource {
                         process.env.PENDING_STATUS, 
                         process.env.SELECTED_STATUS, 
                         process.env.INTERVIEW_PROCESSING_STATUS, 
-                        process.env.INTERVIEW_MOVED_STATUS, 
                         process.env.INTERVIEW_DONE_STATUS, 
                         process.env.APPROVED_STATUS, 
                         process.env.NOT_APPROVED_STATUS
