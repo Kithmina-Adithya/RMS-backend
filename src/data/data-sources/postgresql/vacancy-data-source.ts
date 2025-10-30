@@ -1,4 +1,4 @@
-import { Repository } from "typeorm";
+import { In, Repository } from "typeorm";
 import { VacancyDataSource } from "../../../data/interfaces/vacancy-datasource";
 import { VacancyEntity } from "../../../infrastructure/entities/vacancy-entity";
 import { Vacancy, VacancyCard, CreateVacancyRequest, UpdateVacancyRequest, InterviewProcessWithId, AssignSelectorRequest, VacancyCandidatePage } from "../../../domain/models/vacancy";
@@ -394,7 +394,7 @@ export class VacancyRepositoryImpl implements VacancyDataSource {
                 const selectedApplications = await queryRunner.manager.find(ApplicationEntity, {
                     where: { 
                         vacancy_id: vacancyData.vacancy_id,
-                        status: 'Selected'
+                        status: In(['Selected', 'Interview Processing'])
                     }
                 });
 
