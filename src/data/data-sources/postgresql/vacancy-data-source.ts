@@ -394,7 +394,7 @@ export class VacancyRepositoryImpl implements VacancyDataSource {
                 const selectedApplications = await queryRunner.manager.find(ApplicationEntity, {
                     where: { 
                         vacancy_id: vacancyData.vacancy_id,
-                        status: In(['Selected', 'Interview Processing'])
+                        status: In([process.env.SELECTED_STATUS || 'Selected', process.env.INTERVIEW_PROCESSING_STATUS || 'Interview Processing'])
                     }
                 });
 
