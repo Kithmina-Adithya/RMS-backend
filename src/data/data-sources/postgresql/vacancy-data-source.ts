@@ -373,54 +373,67 @@ export class VacancyRepositoryImpl implements VacancyDataSource {
                 await queryRunner.manager.save(SelectorEntity, newSelectors);
             }
             
-            // Reset interview process if provided
+            // Add new interview processes if provided
             if (vacancyData.interview_process && vacancyData.interview_process.length > 0) {
-                // Delete all existing interview processes for this vacancy
-                await queryRunner.manager.delete(InterviewProcessEntity, {
-                    vacancy_id: vacancyData.vacancy_id
+                // Get existing interview processes for this vacancy
+                const existingInterviewProcesses = await queryRunner.manager.find(InterviewProcessEntity, {
+                    where: { vacancy_id: vacancyData.vacancy_id }
                 });
 
-                // Create new interview processes
-                const newInterviewProcesses = vacancyData.interview_process.map(processName =>
-                    this.interviewProcessRepository.create({
-                        name: processName,
-                        vacancy_id: vacancyData.vacancy_id
-                    })
+                const existingProcessNames = existingInterviewProcesses.map(ip => ip.name);
+
+                // Filter out only the NEW interview processes (ones that don't exist yet)
+                const newProcessNames = vacancyData.interview_process.filter(
+                    processName => !existingProcessNames.includes(processName)
                 );
 
-                await queryRunner.manager.save(InterviewProcessEntity, newInterviewProcesses);
+                // Only proceed if there are new processes to add
+                if (newProcessNames.length > 0) {
+                    // Create new interview processes
+                    const newInterviewProcesses = newProcessNames.map(processName =>
+                        this.interviewProcessRepository.create({
+                            name: processName,
+                            vacancy_id: vacancyData.vacancy_id
+                        })
+                    );
 
-                // Get all applications with "Selected" status for this vacancy
-                const selectedApplications = await queryRunner.manager.find(ApplicationEntity, {
-                    where: { 
-                        vacancy_id: vacancyData.vacancy_id,
-                        status: In([process.env.SELECTED_STATUS || 'Selected', process.env.INTERVIEW_PROCESSING_STATUS || 'Interview Processing'])
-                    }
-                });
+                    await queryRunner.manager.save(InterviewProcessEntity, newInterviewProcesses);
 
-                // If there are selected applications, create pending interviews for each new interview process
-                if (selectedApplications && selectedApplications.length > 0) {
-                    // Get the newly created interview processes
-                    const newInterviewProcessesFromDB = await queryRunner.manager.find(InterviewProcessEntity, {
-                        where: { vacancy_id: vacancyData.vacancy_id }
+                    // Get all applications with "Selected" or "Interview Processing" status for this vacancy
+                    const selectedApplications = await queryRunner.manager.find(ApplicationEntity, {
+                        where: { 
+                            vacancy_id: vacancyData.vacancy_id,
+                            status: In([process.env.SELECTED_STATUS || 'Selected', process.env.INTERVIEW_PROCESSING_STATUS || 'Interview Processing'])
+                        }
                     });
 
-                    // Create pending interviews for each selected application and each interview process
-                    const pendingInterviews: InterviewEntity[] = [];
-                    for (const application of selectedApplications) {
-                        for (const process of newInterviewProcessesFromDB) {
-                            const pendingInterview = queryRunner.manager.create(InterviewEntity, {
-                                interview_process_id: process.interview_process_id,
+                    // If there are selected applications, create pending interviews for each NEW interview process
+                    if (selectedApplications && selectedApplications.length > 0) {
+                        // Get the newly created interview processes from DB (to get their IDs)
+                        const newInterviewProcessesFromDB = await queryRunner.manager.find(InterviewProcessEntity, {
+                            where: { 
                                 vacancy_id: vacancyData.vacancy_id,
-                                application_id: application.application_id,
-                                status: 'Pending'
-                            });
-                            pendingInterviews.push(pendingInterview);
-                        }
-                    }
+                                name: In(newProcessNames)
+                            }
+                        });
 
-                    if (pendingInterviews.length > 0) {
-                        await queryRunner.manager.save(InterviewEntity, pendingInterviews);
+                        // Create pending interviews for each selected application and each NEW interview process
+                        const pendingInterviews: InterviewEntity[] = [];
+                        for (const application of selectedApplications) {
+                            for (const process of newInterviewProcessesFromDB) {
+                                const pendingInterview = queryRunner.manager.create(InterviewEntity, {
+                                    interview_process_id: process.interview_process_id,
+                                    vacancy_id: vacancyData.vacancy_id,
+                                    application_id: application.application_id,
+                                    status: 'Pending'
+                                });
+                                pendingInterviews.push(pendingInterview);
+                            }
+                        }
+
+                        if (pendingInterviews.length > 0) {
+                            await queryRunner.manager.save(InterviewEntity, pendingInterviews);
+                        }
                     }
                 }
             }
