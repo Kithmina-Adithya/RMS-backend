@@ -6,18 +6,21 @@ import { AppDataSource } from "../../../infrastructure/connection/datasource";
 import { SelectorEntity } from "../../../infrastructure/entities/selectors-entity";
 import { InterviewProcessEntity } from "../../../infrastructure/entities/interview-process-entity";
 import { ApplicationEntity } from "../../../infrastructure/entities/application-entity";
+import { InterviewEntity } from "../../../infrastructure/entities/interview-entity";
 
 export class VacancyRepositoryImpl implements VacancyDataSource {
     private vacancyRepository: Repository<VacancyEntity>;
     private selectorRepository: Repository<SelectorEntity>;
     private interviewProcessRepository: Repository<InterviewProcessEntity>;
     private applicationRepository: Repository<ApplicationEntity>;
+    private interviewRepository: Repository<InterviewEntity>;
 
     constructor() {
         this.vacancyRepository = AppDataSource.getRepository(VacancyEntity);
         this.selectorRepository = AppDataSource.getRepository(SelectorEntity);
         this.interviewProcessRepository = AppDataSource.getRepository(InterviewProcessEntity);
         this.applicationRepository = AppDataSource.getRepository(ApplicationEntity);
+        this.interviewRepository = AppDataSource.getRepository(InterviewEntity);
     }
 
     // get details of all vacancies for vacancy cards
@@ -384,7 +387,42 @@ export class VacancyRepositoryImpl implements VacancyDataSource {
                         vacancy_id: vacancyData.vacancy_id
                     })
                 );
+
                 await queryRunner.manager.save(InterviewProcessEntity, newInterviewProcesses);
+
+                // Get all applications with "Selected" status for this vacancy
+                const selectedApplications = await queryRunner.manager.find(ApplicationEntity, {
+                    where: { 
+                        vacancy_id: vacancyData.vacancy_id,
+                        status: 'Selected'
+                    }
+                });
+
+                // If there are selected applications, create pending interviews for each new interview process
+                if (selectedApplications && selectedApplications.length > 0) {
+                    // Get the newly created interview processes
+                    const newInterviewProcessesFromDB = await queryRunner.manager.find(InterviewProcessEntity, {
+                        where: { vacancy_id: vacancyData.vacancy_id }
+                    });
+
+                    // Create pending interviews for each selected application and each interview process
+                    const pendingInterviews: InterviewEntity[] = [];
+                    for (const application of selectedApplications) {
+                        for (const process of newInterviewProcessesFromDB) {
+                            const pendingInterview = queryRunner.manager.create(InterviewEntity, {
+                                interview_process_id: process.interview_process_id,
+                                vacancy_id: vacancyData.vacancy_id,
+                                application_id: application.application_id,
+                                status: 'Pending'
+                            });
+                            pendingInterviews.push(pendingInterview);
+                        }
+                    }
+
+                    if (pendingInterviews.length > 0) {
+                        await queryRunner.manager.save(InterviewEntity, pendingInterviews);
+                    }
+                }
             }
 
             await queryRunner.commitTransaction();
