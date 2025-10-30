@@ -18,6 +18,8 @@ export class AddNewFeatures1692750000000 implements MigrationInterface {
             ('DM003', 'Edit Department', true),
             ('DM004', 'Activate/ Deactivate Department', true),
             ('SM001', 'Assign features', true),
+            ('SM002', 'Activity Logs', true),
+            ('SM003', 'Reports and Analytics', true),
             ('JP001', 'Add Job Profile', true),
             ('JP002', 'View Pending Job Profiles', true),
             ('JP003', 'View Active Job Profiles', true),
