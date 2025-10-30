@@ -10,6 +10,7 @@ import { ErrorMessages } from "../../../config/error.messages";
 import { ErrorTypes } from "../../../config/error.types";
 import { InterviewRepositoryImpl } from "../../../data/data-sources/postgresql/interview-data-source";
 import { InterviewEmailService } from "../../services/Email/interview-email-service";
+import { NotificationService } from "../../services/Notification/notification-service";
 
 export class RemoveVacancy implements RemoveVacancyUseCase{
     vacancyRepository: VacancyRepository;
@@ -17,13 +18,15 @@ export class RemoveVacancy implements RemoveVacancyUseCase{
     interviewRepository: InterviewRepositoryImpl;
     emailService: InterviewEmailService;
     activityLogService: ActivityLogService;
+    notificationService: NotificationService;
 
-    constructor(vacancyRepository: VacancyRepository, userRepository: UserRepository, interviewRepository: InterviewRepositoryImpl, emailService: InterviewEmailService, activityLogService: ActivityLogService){
+    constructor(vacancyRepository: VacancyRepository, userRepository: UserRepository, interviewRepository: InterviewRepositoryImpl, emailService: InterviewEmailService, activityLogService: ActivityLogService, notificationService: NotificationService){
         this.vacancyRepository = vacancyRepository;
         this.userRepository = userRepository;
         this.interviewRepository = interviewRepository;
         this.emailService = emailService;
         this.activityLogService = activityLogService;
+        this.notificationService = notificationService;
     }
 
     async execute(vacancyData: RemoveVacancyRequest): Promise<Vacancy> {
@@ -139,6 +142,10 @@ export class RemoveVacancy implements RemoveVacancyUseCase{
                 ACTIVITY_LOG_ACTIONS.DELETE_VACANCY,
                 `Vacancy ID ${vacancyData.vacancy_id} marked as Inactive`
             );
+
+            await this.notificationService.createNotificationsForRole(2, `Vacancy "${existingVacancy.job_profile_title}" has been removed.`);
+            // notify department head
+            await this.notificationService.createNotificationsForRoleAndJobProfile(3, existingVacancy.job_profile_id, `Vacancy "${existingVacancy.job_profile_title}" has been removed.`);
 
             return removedVacancy;
         } else {

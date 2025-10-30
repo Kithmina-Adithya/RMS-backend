@@ -215,6 +215,7 @@ export class VacancyRepositoryImpl implements VacancyDataSource {
         return {
             vacancy_id: vacancy.vacancy_id,
             job_profile_id: vacancy.job_profile_id,
+            job_profile_title: vacancy.jobProfile?.job_profile_title || '',
             count: vacancy.count,
             start_date: vacancy.start_date,
             end_date: vacancy.end_date,

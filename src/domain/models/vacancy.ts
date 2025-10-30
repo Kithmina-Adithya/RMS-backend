@@ -12,6 +12,7 @@ export interface VacancyCard {
 export interface Vacancy {
   vacancy_id: number;
   job_profile_id: number;
+  job_profile_title?: string;
   count: number;
   start_date: Date;
   end_date: Date;

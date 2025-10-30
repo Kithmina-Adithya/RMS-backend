@@ -101,7 +101,8 @@ export default function VacancyRouter() {
         userRepositoryImpl, 
         interviewRepositoryImpl, 
         interviewEmailService, 
-        activityLogService
+        activityLogService,
+        notificationsService
     );
     const deleteUpcomingVacancyUseCase = new DeleteUpcomingVacancy(
         vacancyRepository, 
@@ -110,12 +111,14 @@ export default function VacancyRouter() {
         selectorRepositoryImpl, 
         interviewProcessRepositoryImpl, 
         interviewEmailService, 
-        activityLogService
+        activityLogService,
+        notificationsService
     );
     const assignApplicationsToSelectorsUseCase = new AssignApplicationsToSelectors(
         vacancyRepository, 
         userRepositoryImpl, 
-        activityLogService
+        activityLogService,
+        notificationsService
     );
 
     const logger = winston.createLogger({

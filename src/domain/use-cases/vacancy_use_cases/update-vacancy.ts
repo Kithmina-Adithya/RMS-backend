@@ -198,15 +198,15 @@ export class UpdateVacancy implements UpdateVacancyUseCase{
             );
 
             // notify HR role about the vacancy update
-            await this.notificationsService.createNotificationsForRole(2, `Vacancy for Job Profile ID: ${vacancyData.job_profile_id} has been updated.`);
+            await this.notificationsService.createNotificationsForRole(2, `Vacancy for Job Profile: ${jobProfile.job_profile_title} has been updated.`);
             // notify department heads about the vacancy update
-            await this.notificationsService.createNotificationsForRoleAndJobProfile(3, vacancyData.job_profile_id, `Vacancy for Job Profile ID: ${vacancyData.job_profile_id} has been updated.`);
+            await this.notificationsService.createNotificationsForRoleAndJobProfile(3, vacancyData.job_profile_id, `Vacancy for Job Profile: ${jobProfile.job_profile_title } has been updated.`);
             // notify selectors about the vacancy update
             const selectorsToNotify = vacancyData.added_selectors || [];
             for(const selectorId of selectorsToNotify){
                 const notificationData = {
                     userId: selectorId,
-                    message: `You have been assigned as a selector for the updated vacancy of Job Profile ID: ${vacancyData.job_profile_id}.`,
+                    message: `You have been assigned as a selector for the updated vacancy of Job Profile: ${jobProfile.job_profile_title}.`,
                     isRead: false,
                 };
                 await this.notificationsService.createNotification(notificationData);

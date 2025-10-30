@@ -1,3 +1,4 @@
+import is from "zod/v4/locales/is.cjs";
 import { ErrorCodes } from "../../../config/error.codes";
 import { ErrorMessages } from "../../../config/error.messages";
 import { ErrorTypes } from "../../../config/error.types";
@@ -8,16 +9,19 @@ import { VacancyRepository } from "../../interfaces/repositories/vacancy-reposit
 import { AssignApplicationsToSelectorsUseCase } from "../../interfaces/use-cases/vacancy/assign-selectors-use-case";
 import { AssignSelectorRequest, Vacancy } from "../../models/vacancy";
 import { ActivityLogService } from "../../services/Activity_Logs/activity-log-service";
+import { NotificationService } from "../../services/Notification/notification-service";
 
 export class AssignApplicationsToSelectors implements AssignApplicationsToSelectorsUseCase{
     vacancyRepository: VacancyRepository;
     userRepository: UserRepository;
     activityLogService: ActivityLogService;
+    notificationsService: NotificationService;  
 
-    constructor(vacancyRepository: VacancyRepository, userRepository: UserRepository, activityLogService: ActivityLogService){
+    constructor(vacancyRepository: VacancyRepository, userRepository: UserRepository, activityLogService: ActivityLogService, notificationsService: NotificationService){
         this.vacancyRepository = vacancyRepository;
         this.userRepository = userRepository;
         this.activityLogService = activityLogService;
+        this.notificationsService = notificationsService;
     }
     
     async execute(vacancyData: AssignSelectorRequest): Promise<Vacancy> {
@@ -114,7 +118,20 @@ export class AssignApplicationsToSelectors implements AssignApplicationsToSelect
                 vacancyData.vacancy_id,
                 ACTIVITY_LOG_ACTIONS.ASSIGNED_SELECTORS,
                 "Assigned selectors to applications"
-            )
+            );
+
+            // notify selectors about their assignments
+            for (const assignment of vacancyData.selector_assignments) {
+                const selector = await this.userRepository.findById(assignment.selector_id);
+                if (selector) {
+                    const notificationData = {
+                        userId: selector.id,
+                        message: `You have been assigned to review ${assignment.application_ids.length} new applications for vacancy ${existingVacancy.job_profile_title}.`,
+                        isRead: false,
+                    };
+                    await this.notificationsService.createNotification(notificationData);
+                }
+            }
         } else {
             // log activity 
             await this.activityLogService.logVacancyAction(

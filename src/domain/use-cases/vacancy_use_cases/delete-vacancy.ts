@@ -13,6 +13,7 @@ import { InterviewRepositoryImpl } from "../../../data/data-sources/postgresql/i
 import { de } from "zod/v4/locales/index.cjs";
 import { SelectorRepository } from "../../interfaces/repositories/selector-repository";
 import { InterviewProcessRepositoryImpl } from "../../../data/data-sources/postgresql/interview-process-data-source";
+import { NotificationService } from "../../services/Notification/notification-service";
 
 export class DeleteUpcomingVacancy implements DeleteUpcomingVacancyUseCase{
     vacancyRepository: VacancyRepository
@@ -22,6 +23,7 @@ export class DeleteUpcomingVacancy implements DeleteUpcomingVacancyUseCase{
     interviewProcessRepository: InterviewProcessRepositoryImpl
     emailService: InterviewEmailService
     activityLogService: ActivityLogService
+    notificationService: NotificationService
 
     constructor(
         vacancyRepository: VacancyRepository,
@@ -30,7 +32,8 @@ export class DeleteUpcomingVacancy implements DeleteUpcomingVacancyUseCase{
         selectorRepository: SelectorRepository,
         interviewProcessRepository: InterviewProcessRepositoryImpl,
         emailService: InterviewEmailService,
-        activityLogService: ActivityLogService
+        activityLogService: ActivityLogService,
+        notificationService: NotificationService
     ) {
         this.vacancyRepository = vacancyRepository;
         this.userRepository = userRepository;
@@ -39,6 +42,7 @@ export class DeleteUpcomingVacancy implements DeleteUpcomingVacancyUseCase{
         this.interviewProcessRepository = interviewProcessRepository;
         this.emailService = emailService;
         this.activityLogService = activityLogService;
+        this.notificationService = notificationService;
     }
 
     async execute(vacancyData: RemoveVacancyRequest): Promise<boolean> {
@@ -182,6 +186,11 @@ export class DeleteUpcomingVacancy implements DeleteUpcomingVacancyUseCase{
             ACTIVITY_LOG_ACTIONS.DELETE_VACANCY,
             `User ID ${vacancyData.performedByUserId} initiated deletion of Vacancy ID ${vacancyData.vacancy_id}`
         );
+
+        // notify HR and department head about deletion
+        await this.notificationService.createNotificationsForRole(2, `Vacancy "${existingVacancy.job_profile_title}" has been removed.`);
+        // notify department head
+        await this.notificationService.createNotificationsForRoleAndJobProfile(3, existingVacancy.job_profile_id, `Vacancy "${existingVacancy.job_profile_title}" has been removed.`);
 
         // Proceed with deletion
         return await this.vacancyRepository.deleteVacancy(vacancyData.vacancy_id);
