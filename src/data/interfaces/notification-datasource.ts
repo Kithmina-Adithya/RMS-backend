@@ -3,6 +3,7 @@ import { CreateNotificationData, NotificationDetails,  } from "../../domain/mode
 export interface NotificationDataSource {
     createNotifications(notificationData: CreateNotificationData) : Promise<NotificationDetails | null>;
     createBulkNotifications(notificationDataArray: CreateNotificationData[]) : Promise<NotificationDetails[]>;
+    createNotificationsByRole(roleId: number, message: string): Promise<NotificationDetails[]>;
     getNotificationsByUserId(userId: number) : Promise<NotificationDetails[]>;
     markNotificationAsRead(notificationId: number) : Promise<boolean>;
     markAllNotificationsAsRead(userId: number) : Promise<number>;

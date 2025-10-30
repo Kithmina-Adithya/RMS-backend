@@ -30,6 +30,10 @@ import { ErrorHttpStatusCode } from "../../config/error.http.status.codes";
 import { checkFeatureAccess } from "../middlewares/feature-middleware";
 import { FEATURE_IDS } from "../../domain/constants/Features";
 import { UpdatePassword } from "../../domain/use-cases/user_use-cases/update-password";
+import { NotificationEntity } from "../../infrastructure/entities/notification-entity";
+import { NotificationService } from "../../domain/services/Notification/notification-service";
+import { NotificationRepositoryImpl } from "../../data/data-sources/postgresql/notification-data-source";
+import { no } from "zod/v4/locales/index.cjs";
 
 export default function UserRouter() {
   const router = express.Router();
@@ -54,14 +58,19 @@ export default function UserRouter() {
   const emailProvider = new NodemailerEmailProvider();
   const emailService = new UserEmailService(emailProvider, jobProfileRepository, roleDataSource);
 
+  // Notification service setup
+  const notificationRepository = AppDataSource.getRepository(NotificationEntity);
+  const notificationDataSource = new NotificationRepositoryImpl(notificationRepository, userRepository);
+  const notificationsService = new NotificationService(notificationDataSource);
+
   // Use cases
   // creating the objects for creating the user
-  const createUserUseCase = new CreateUser(userRepositoryImpl, activityLogService, emailService);
+  const createUserUseCase = new CreateUser(userRepositoryImpl, activityLogService, emailService, notificationsService);
   const getAllUsersUseCase = new GetAllUsers(userRepositoryImpl);
-  const deleteUserUseCase = new DeleteUser(userRepositoryImpl);
-  const updateUserUseCase = new UpdateUser(userRepositoryImpl, activityLogService, emailService);
+  const deleteUserUseCase = new DeleteUser(userRepositoryImpl, notificationsService);
+  const updateUserUseCase = new UpdateUser(userRepositoryImpl, activityLogService, emailService, notificationsService);
   const getUserUseCase = new GetUser(userRepositoryImpl);
-  const updatePasswordUseCase = new UpdatePassword(userRepositoryImpl);
+  const updatePasswordUseCase = new UpdatePassword(userRepositoryImpl, notificationsService);
 
   // POST /api/users - Create a new user
   router.post(

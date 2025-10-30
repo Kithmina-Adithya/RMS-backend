@@ -8,16 +8,19 @@ import { ErrorCodes } from '../../../config/error.codes';
 import { BadRequestError } from '../../../utils/Errors';
 import { ErrorTypes } from '../../../config/error.types';
 import { ErrorMessages } from '../../../config/error.messages';
+import { NotificationService } from '../../services/Notification/notification-service';
 
 export class CreateUser implements CreateUserUseCase {
     userRepository: UserRepository;
     activityLogService: ActivityLogService;
     emailService: UserEmailService;
+    notificationsService: NotificationService;
 
-    constructor(userRepository: UserRepository, activityLogService: ActivityLogService, emailService: UserEmailService){
+    constructor(userRepository: UserRepository, activityLogService: ActivityLogService, emailService: UserEmailService, notificationsService: NotificationService) {
         this.userRepository = userRepository;
         this.activityLogService = activityLogService;
         this.emailService = emailService;
+        this.notificationsService = notificationsService;
     }
 
     async execute(userData: CreateUserRequest): Promise<User> {
@@ -97,6 +100,10 @@ export class CreateUser implements CreateUserUseCase {
             userData.password
         );
 
+        // Send notifications
+        await this.notificationsService.createNotificationsForRole(1, `A new user ${userData.name} has been created.`);
+        await this.notificationsService.createNotificationsForRole(2, `A new user ${userData.name} has been created.`);
+        
         if (!emailSent) {
             console.warn(`Failed to send welcome email to ${userData.email}`);
         } else {

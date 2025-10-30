@@ -74,6 +74,7 @@ export class Login implements LoginUseCase {
     } catch (error) {
       console.error('Failed to log activity:', error);
       // Don't throw here to prevent login failure due to activity log issues
+      await this.activityLogService.logActivity(user.id!, ACTIVITY_LOG_ACTIONS.LOGIN_FAILED);
     }
 
     // Return response without password

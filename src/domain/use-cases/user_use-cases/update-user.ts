@@ -8,20 +8,24 @@ import { ErrorMessages } from "../../../config/error.messages";
 import { BadRequestError, NotFoundError } from "../../../utils/Errors";
 import { ErrorCodes } from "../../../config/error.codes";
 import { ErrorTypes } from "../../../config/error.types";
+import { NotificationService } from "../../services/Notification/notification-service";
 
 export class UpdateUser implements UpdateUserUseCase {
     userRepository: UserRepository;
     activityLogService: ActivityLogService;
     emailService: UserEmailService;
+    notificationRepository: NotificationService;
 
     constructor(
         userRepository: UserRepository,
         activityLogService: ActivityLogService,
-        emailService: UserEmailService
+        emailService: UserEmailService,
+        notificationRepository: NotificationService
     ) {
         this.userRepository = userRepository;
         this.activityLogService = activityLogService;
         this.emailService = emailService;
+        this.notificationRepository = notificationRepository;
     }
 
     async execute(userData: UpdateUserRequest): Promise<User> {
@@ -72,6 +76,7 @@ export class UpdateUser implements UpdateUserUseCase {
                 console.warn(`Failed to send user updated email to ${existingUser.email}`);
             } else {
                 console.log(`User updated email sent successfully to ${existingUser.email}`);
+                await this.notificationRepository.createNotificationsForRole(1, `User with ID ${existingUser.id} has been updated.`);
             }
         } catch (emailError) {
             console.error('Error sending user updated email:', emailError);

@@ -2,12 +2,14 @@ import { LogoutUseCase } from "../../interfaces/use-cases/auth/logout-use-case";
 import { ActivityLogRepository } from "../../interfaces/repositories/activity-log-repository";
 import { ActivityLog } from "../../models/activity-log";
 import { UserRepository } from "../../interfaces/repositories/user-repository";
+import { ActivityLogService } from "../../services/Activity_Logs/activity-log-service";
+import { ACTIVITY_LOG_ACTIONS } from "../../constants/activity-log-actions";
 
 export class LogoutUseCaseImpl implements LogoutUseCase{
-    private activityLogRepository: ActivityLogRepository;
+    private activityLogRepository: ActivityLogService;
     private userRepository: UserRepository;
 
-    constructor(activityLogRepository: ActivityLogRepository, userRepository: UserRepository) {
+    constructor(activityLogRepository: ActivityLogService, userRepository: UserRepository) {
         this.activityLogRepository = activityLogRepository;
         this.userRepository = userRepository;
     }
@@ -21,8 +23,7 @@ export class LogoutUseCaseImpl implements LogoutUseCase{
       }
 
       // Create activity log entry for logout
-      const activityLog = new ActivityLog(userId, 'LOGOUT');
-      await this.activityLogRepository.createActivityLog(activityLog);
+      await this.activityLogRepository.logActivity(userId, ACTIVITY_LOG_ACTIONS.LOGOUT);
 
       return {
         success: true,
@@ -31,6 +32,7 @@ export class LogoutUseCaseImpl implements LogoutUseCase{
       
     } catch (error) {
       console.error('Logout error:', error);
+      await this.activityLogRepository.logActivity(userId, ACTIVITY_LOG_ACTIONS.LOGOUT_FAILED);
       if (error instanceof Error && error.message === 'User not found') {
         throw new Error('Invalid user ID: User does not exist');
       }

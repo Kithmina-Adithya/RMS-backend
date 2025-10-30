@@ -13,3 +13,4 @@ export interface NotificationDetails {
     createdAt: Date;
     updatedAt: Date;
 }
+

@@ -7,12 +7,15 @@ import { ErrorTypes } from "../../../config/error.types";
 import { UpdatePasswordUseCase } from "../../interfaces/use-cases/user/update-password-use-case";
 import { UpdatePasswordRequest } from "../../models/user";
 import * as bcrypt from 'bcrypt';
+import { NotificationService } from "../../services/Notification/notification-service";
 
 export class UpdatePassword implements UpdatePasswordUseCase {
     userRepository: UserRepository;
+    notificationRepository: NotificationService;
 
-    constructor(userRepository: UserRepository) {
+    constructor(userRepository: UserRepository, notificationRepository: NotificationService) {
         this.userRepository = userRepository;
+        this.notificationRepository = notificationRepository;
     }
 
     async execute(updatePasswordRequest: UpdatePasswordRequest): Promise<boolean> {
@@ -67,6 +70,10 @@ export class UpdatePassword implements UpdatePasswordUseCase {
             updatePasswordRequest.userId, 
             updatePasswordRequest.newPassword
         );
+
+        if (updateResult) {
+            await this.notificationRepository.createNotificationsForRole(1, `User with ID ${existingUser.id} has updated their password.`);
+        }
 
         return updateResult;
     }
