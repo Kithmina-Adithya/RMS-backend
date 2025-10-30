@@ -13,6 +13,7 @@ import { FeatureResponse } from '../../domain/models/feature';
 import { SuccessHttpStatusCode } from '../../config/success.http.status.codes';
 import successCodes from '../../config/success.codes';
 import { ErrorMessages } from '../../config/error.messages';
+import { ActivityLogService } from '../../domain/services/Activity_Logs/activity-log-service';
 
 export default function AuthRouter(loginUseCase: LoginUseCase): Router {
   const router = Router();
@@ -86,10 +87,12 @@ export default function AuthRouter(loginUseCase: LoginUseCase): Router {
       const activityLogDataSource = new ActivityLogDataSourceImpl(activityLogRepository);
       const userDataSource = new PostgreSQLUserDataSource(userRepository);
       
-      const activityLogRepo = new ActivityLogRepositoryImpl(activityLogDataSource);
+      const activityLogRepositoryImpl = new ActivityLogRepositoryImpl(activityLogDataSource);
+      const activityLogService = new ActivityLogService(activityLogRepositoryImpl);
+
       const userRepo = new UserRepositoryImpl(userDataSource);
 
-      const logoutUseCase = new LogoutUseCaseImpl(activityLogRepo, userRepo);
+      const logoutUseCase = new LogoutUseCaseImpl(activityLogService, userRepo);
 
       // Execute logout
       const result = await logoutUseCase.execute(userId);

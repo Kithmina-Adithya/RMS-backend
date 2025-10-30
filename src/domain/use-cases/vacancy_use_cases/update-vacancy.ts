@@ -10,6 +10,7 @@ import { VacancyRepository } from "../../interfaces/repositories/vacancy-reposit
 import { UpdateVacancyUseCase } from "../../interfaces/use-cases/vacancy/update-vacancy-use-case";
 import { Vacancy, UpdateVacancyRequest } from "../../models/vacancy";
 import { ActivityLogService } from "../../services/Activity_Logs/activity-log-service";
+import { NotificationService } from "../../services/Notification/notification-service";
 
 export class UpdateVacancy implements UpdateVacancyUseCase{
     vacancyRepository: VacancyRepository;
@@ -17,13 +18,15 @@ export class UpdateVacancy implements UpdateVacancyUseCase{
     jobProfileRepository: JobProfileDataSource;
     activityLogService: ActivityLogService;
     selectorRepository: SelectorRepository;
+    notificationsService: NotificationService;
 
-    constructor(vacancyRepository: VacancyRepository, userRepository: UserRepository, jobProfileRepository: JobProfileDataSource, activityLogService: ActivityLogService, selectorRepository: SelectorRepository){
+    constructor(vacancyRepository: VacancyRepository, userRepository: UserRepository, jobProfileRepository: JobProfileDataSource, activityLogService: ActivityLogService, selectorRepository: SelectorRepository, notificationsService: NotificationService){
         this.vacancyRepository = vacancyRepository;
         this.userRepository = userRepository;
         this.jobProfileRepository = jobProfileRepository;
         this.selectorRepository = selectorRepository;
         this.activityLogService = activityLogService;
+        this.notificationsService = notificationsService;
     }
 
     async execute(vacancyData: UpdateVacancyRequest): Promise<Vacancy> {
@@ -193,6 +196,21 @@ export class UpdateVacancy implements UpdateVacancyUseCase{
                 ACTIVITY_LOG_ACTIONS.UPDATE_VACANCY,
                 `Updated vacancy for Job Profile ID: ${vacancyData.job_profile_id} with count: ${vacancyData.count}`
             );
+
+            // notify HR role about the vacancy update
+            await this.notificationsService.createNotificationsForRole(2, `Vacancy for Job Profile ID: ${vacancyData.job_profile_id} has been updated.`);
+            // notify department heads about the vacancy update
+            await this.notificationsService.createNotificationsForRoleAndJobProfile(3, vacancyData.job_profile_id, `Vacancy for Job Profile ID: ${vacancyData.job_profile_id} has been updated.`);
+            // notify selectors about the vacancy update
+            const selectorsToNotify = vacancyData.added_selectors || [];
+            for(const selectorId of selectorsToNotify){
+                const notificationData = {
+                    userId: selectorId,
+                    message: `You have been assigned as a selector for the updated vacancy of Job Profile ID: ${vacancyData.job_profile_id}.`,
+                    isRead: false,
+                };
+                await this.notificationsService.createNotification(notificationData);
+            }
             return Vacancy;
         } catch (error) {
             // Log activity

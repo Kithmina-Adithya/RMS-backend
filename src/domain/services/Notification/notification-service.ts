@@ -35,6 +35,15 @@ export class NotificationService {
         }
     }
 
+    // Create notifications for a specific user role and job profile
+    async createNotificationsForRoleAndJobProfile(roleId: number, jobProfileId: number, message: string): Promise<void> {
+        try {
+            await this.notificationDataSource.createNotificationsByRoleAndJobProfile(roleId, jobProfileId, message);
+        } catch (error) {
+            console.error("Error creating notifications for role and job profile:", error);
+        }
+    }
+
     // Get notifications for a user
     async getUserNotifications(userId: number) {
         return this.notificationDataSource.getNotificationsByUserId(userId);

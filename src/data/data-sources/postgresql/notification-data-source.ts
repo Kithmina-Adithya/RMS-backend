@@ -92,6 +92,27 @@ export class NotificationRepositoryImpl implements NotificationDataSource {
         return await this.createBulkNotifications(notificationDataArray);
     }
 
+    // Create notifications by role and job profile
+    async createNotificationsByRoleAndJobProfile(roleId: number, job_profile_id: number, message: string): Promise<NotificationDetails[]> {
+        // Get all users with the specified role and job profile who are active
+        const users = await this.userRepository.find({
+            where: { role_id: roleId, job_profile_id: job_profile_id, is_active: true },
+            relations: ["jobProfile"],
+        });
+        if (users.length === 0) {
+            return [];
+        }
+
+        // Create notification data for each user
+        const notificationDataArray: CreateNotificationData[] = users.map(user => ({
+            userId: user.id,
+            message: message,
+            isRead: false,
+        }));
+        // Use the existing bulk create method
+        return await this.createBulkNotifications(notificationDataArray);
+    }
+
     // Get notifications by user ID
     async getNotificationsByUserId(userId: number): Promise<NotificationDetails[]> {
         const notifications = await this.notificationRepository.find({

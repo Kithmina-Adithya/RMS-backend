@@ -30,6 +30,9 @@ import { DeleteUpcomingVacancy } from '../../domain/use-cases/vacancy_use_cases/
 import { SelectorRepositoryImpl } from '../../data/data-sources/postgresql/selector-data-source';
 import { InterviewProcessRepositoryImpl } from '../../data/data-sources/postgresql/interview-process-data-source';
 import { ApplicationDistributionService } from '../../infrastructure/services/Application-distribution-service';
+import { NotificationEntity } from '../../infrastructure/entities/notification-entity';
+import { NotificationRepositoryImpl } from '../../data/data-sources/postgresql/notification-data-source';
+import { NotificationService } from '../../domain/services/Notification/notification-service';
 
 export default function VacancyRouter() {
     const vacancyRouter = express.Router();
@@ -70,6 +73,11 @@ export default function VacancyRouter() {
     // Application Assignment service
     const applicationDistributionService = new ApplicationDistributionService(applicationRepository, selectorRepositoryImpl, vacancyRepository);
 
+    // Notification service setup
+    const notificationRepository = AppDataSource.getRepository(NotificationEntity);
+    const notificationDataSource = new NotificationRepositoryImpl(notificationRepository, userRepository);
+    const notificationsService = new NotificationService(notificationDataSource);
+
     const createVacancyUseCase = new CreateVacancy(
         vacancyRepository, 
         userRepositoryImpl, 
@@ -77,14 +85,16 @@ export default function VacancyRouter() {
         activityLogService,
         selectorRepositoryImpl,
         applicationDistributionService,
-        applicationRepository
+        applicationRepository,
+        notificationsService
     );
     const updateVacancyUseCase = new UpdateVacancy(
         vacancyRepository, 
         userRepositoryImpl, 
         jobProfileRepository, 
         activityLogService,
-        selectorRepositoryImpl
+        selectorRepositoryImpl,
+        notificationsService
     );
     const removeVacancyUseCase = new RemoveVacancy(
         vacancyRepository, 

@@ -14,6 +14,7 @@ import { Selector } from "../../models/selector";
 import { SelectorRepository } from "../../interfaces/repositories/selector-repository";
 import { ApplicationDistributionService } from "../../../infrastructure/services/Application-distribution-service";
 import { ApplicationRepository } from "../../interfaces/repositories/application-repository";
+import { NotificationService } from "../../services/Notification/notification-service";
 
 export class CreateVacancy implements CreateVacancyUseCase {
     vacancyRepository: VacancyRepository;
@@ -23,8 +24,9 @@ export class CreateVacancy implements CreateVacancyUseCase {
     selectorRepository: SelectorRepository;
     applicationDistributionService: ApplicationDistributionService;
     applicationRepository: ApplicationRepository;
+    notificationService: NotificationService;
 
-    constructor(vacancyRepository: VacancyRepository, userRepository: UserRepository, jobProfileRepository: JobProfileDataSource, activityLogService: ActivityLogService, selectorRepository: SelectorRepository, applicationDistributionService: ApplicationDistributionService, applicationRepository: ApplicationRepository) {
+    constructor(vacancyRepository: VacancyRepository, userRepository: UserRepository, jobProfileRepository: JobProfileDataSource, activityLogService: ActivityLogService, selectorRepository: SelectorRepository, applicationDistributionService: ApplicationDistributionService, applicationRepository: ApplicationRepository, notificationService: NotificationService) {
         this.vacancyRepository = vacancyRepository;
         this.userRepository = userRepository;
         this.jobProfileRepository = jobProfileRepository;
@@ -32,6 +34,7 @@ export class CreateVacancy implements CreateVacancyUseCase {
         this.selectorRepository = selectorRepository;
         this.applicationDistributionService = applicationDistributionService;
         this.applicationRepository = applicationRepository;
+        this.notificationService = notificationService;
     }
 
     async execute(vacancyData: CreateVacancyRequest): Promise<Vacancy> {
@@ -183,6 +186,18 @@ export class CreateVacancy implements CreateVacancyUseCase {
                 ACTIVITY_LOG_ACTIONS.CREATE_VACANCY,
                 `Created vacancy for Job Profile ID: ${vacancyData.job_profile_id} with count: ${vacancyData.count}`
             );
+
+            await this.notificationService.createNotificationsForRole(2, "A new vacancy has been created for the job profile: " + jobProfile.job_profile_title); // notify HR role
+            await this.notificationService.createNotificationsForRoleAndJobProfile(3, vacancyData.job_profile_id, "A new vacancy has been created for the job profile: " + jobProfile.job_profile_title); // notify department heads
+            // notify selectors
+            for(const selectorId of vacancyData.cv_selectors){
+                const notificationData = {
+                    userId: selectorId,
+                    message: "You have been assigned as a CV selector for a new vacancy in the job profile: " + jobProfile.job_profile_title,
+                    isRead: false,
+                };
+                await this.notificationService.createNotification(notificationData);
+            }
             return newVacancy;
         } catch(error){
             // Log activity
