@@ -89,6 +89,12 @@ export class RecruitCandidate implements RecruitCandidateUseCase {
                 process.env.RECRUITED_STATUS || "Recruited"
             );
 
+            // update the vacancy count by -1
+            await this.applicationRepository.updateVacancyCount(
+                data.application_id,
+                -1
+            );
+
             if (!applicationUpdated) {
                 throw new BadRequestError(
                     ErrorCodes.E17,

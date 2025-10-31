@@ -9,6 +9,7 @@ import { InterviewEntity } from "../../../infrastructure/entities/interview-enti
 import { InterviewProcessEntity } from "../../../infrastructure/entities/interview-process-entity";
 import { DepartmentHeadApprovalEntity } from "../../../infrastructure/entities/department-head-approval-entity";
 import { HrApprovalEntity } from "../../../infrastructure/entities/hr-approval-entity";
+import { VacancyEntity } from "../../../infrastructure/entities/vacancy-entity";
 
 export class ApplicationRepositoryImpl implements ApplicationDataSource {
         private applicationRepository: Repository<ApplicationEntity>;
@@ -16,6 +17,7 @@ export class ApplicationRepositoryImpl implements ApplicationDataSource {
         private interviewProcessRepository: Repository<InterviewProcessEntity>;
         private departmentHeadApprovalRepository: Repository<DepartmentHeadApprovalEntity>;
         private hrApprovalRepository: Repository<HrApprovalEntity>;
+        private vacancyRepository: Repository<VacancyEntity>;
 
         constructor() {
             this.applicationRepository = AppDataSource.getRepository(ApplicationEntity);
@@ -23,6 +25,7 @@ export class ApplicationRepositoryImpl implements ApplicationDataSource {
             this.interviewProcessRepository = AppDataSource.getRepository(InterviewProcessEntity);
             this.departmentHeadApprovalRepository = AppDataSource.getRepository(DepartmentHeadApprovalEntity);
             this.hrApprovalRepository = AppDataSource.getRepository(HrApprovalEntity);
+            this.vacancyRepository = AppDataSource.getRepository(VacancyEntity);
         }
 
         async getApplicationDetailsByJobProfileId(jobProfileId: number): Promise<ApplicationInfo[]> {
@@ -442,5 +445,23 @@ export class ApplicationRepositoryImpl implements ApplicationDataSource {
                 },
                 { vacancy_id }
             );
+        }
+
+        async updateVacancyCount(applicationId: number, change: number): Promise<boolean> {
+            const application = await this.applicationRepository.findOne({ where: { application_id: applicationId } });
+            if (!application) {
+                return false;
+            }
+
+            const vacancy = await this.vacancyRepository.findOne({ where: { vacancy_id: application.vacancy_id } });
+            if (!vacancy) {
+                return false;
+            }
+
+            // update the vacancy count
+            vacancy.count += change;
+
+            await this.vacancyRepository.save(vacancy);
+            return true;
         }
 }

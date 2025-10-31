@@ -21,4 +21,6 @@ export interface ApplicationRepository {
     updateHrApprovalStatus(approveData: { application_id: number; userId: number; Status: string; }): Promise<boolean>;
 
     updateByJobProfileId(job_profile_id: number, vacancy_id: number): Promise<void>;
+
+    updateVacancyCount(applicationId: number, change: number): Promise<boolean>;
 }
