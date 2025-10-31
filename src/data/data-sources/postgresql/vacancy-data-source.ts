@@ -701,7 +701,7 @@ export class VacancyRepositoryImpl implements VacancyDataSource {
                     .createQueryBuilder()
                     .select('COUNT(DISTINCT a.application_id)', 'count')
                     .from('application', 'a')
-                    .where('a.job_profile_id = :job_profile_id', { job_profile_id: vacancy.job_profile_id })
+                    .where('a.vacancy_id = :vacancy_id', { vacancy_id: vacancy.vacancy_id })
                     .andWhere('a.status = :status', { status: 'Recruited' })
                     .getRawOne();
 
@@ -741,8 +741,11 @@ export class VacancyRepositoryImpl implements VacancyDataSource {
 
             // Calculate vacancy completion percentage
             const recruitedCount = recruitedMap.get(vacancy.vacancy_id) || 0;
-            const vacancyCompletion = vacancy.count > 0 
-                ? Math.round((recruitedCount / vacancy.count) * 100) 
+            const currentVacancyCount = vacancy.count;
+            const totalVacancyCount = recruitedCount + currentVacancyCount;
+            
+            const vacancyCompletion = totalVacancyCount > 0 
+                ? Math.round((recruitedCount / totalVacancyCount) * 100) 
                 : 0;
 
             return {

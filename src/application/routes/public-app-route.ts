@@ -9,7 +9,7 @@ export default class PublicAppRoute {
     const router = Router();
 
     // All public endpoints live here
-    router.use("/", CareerPublicRouter);
+    router.use("/", CareerPublicRouter());
 
     this.initializedRouter = router;
     return router;
