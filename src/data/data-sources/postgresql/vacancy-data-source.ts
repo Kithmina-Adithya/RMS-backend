@@ -670,8 +670,18 @@ export class VacancyRepositoryImpl implements VacancyDataSource {
 
     // Get active vacancies for candidates page
     async getActiveVacancies(): Promise<VacancyCandidatePage[]> {
+        return this.getVacancies({ status: process.env.ACTIVE_STATUS || 'Active' });
+    }
+
+    // Get all vacancies for candidates page
+    async getAllVacancies(): Promise<VacancyCandidatePage[]> {
+        return this.getVacancies();
+    }
+
+    // Private helper method that handles the shared logic
+    private async getVacancies(whereCondition?: any): Promise<VacancyCandidatePage[]> {
         const vacancies = await this.vacancyRepository.find({
-            where: { status: process.env.ACTIVE_STATUS || 'Active' },
+            where: whereCondition,
             relations: [
                 'jobProfile',
                 'jobProfile.department',

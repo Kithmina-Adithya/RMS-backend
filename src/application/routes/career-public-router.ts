@@ -1,4 +1,5 @@
-import express, { Request, Response } from "express";
+import express from "express";
+import { Request, Response } from "express";
 import { AppDataSource } from "../../infrastructure/connection/datasource";
 import { CandidateEntity } from "../../infrastructure/entities/candidates-entity";
 import { VacancyEntity } from "../../infrastructure/entities/vacancy-entity";
@@ -28,206 +29,227 @@ import {
   publicApplicationValidation,
 } from "../../validations/CareerPage";
 
-// ✅ Optional: Cloudinary upload service for CVs / Cover letters
-import { JobProfilePdfService } from "../../domain/services/PDF_Uploads/job_profile_pdf_upload";
+export default function CareerPageRouter() {
+    const router = express.Router();
 
-const router = express.Router();
+    // Get repository instances
+    // Dependency Injection Pattern
+    const candidateRepository = AppDataSource.getRepository(CandidateEntity);
+    const vacancyRepository = AppDataSource.getRepository(VacancyEntity);
+    const applicationRepository = AppDataSource.getRepository(ApplicationEntity);
+    const selectorRepository = AppDataSource.getRepository(SelectorEntity);
 
-/* ============================================================
-   Helper: Build Repository for Career Page
-   ============================================================ */
-function buildCareerRepo() {
-  const candRepo = AppDataSource.getRepository(CandidateEntity);
-  const vacRepo = AppDataSource.getRepository(VacancyEntity);
+    // Data sources
+    const candidatePublicDataSource = new CandidatePublicDataSourceImpl(candidateRepository);
+    const vacancyPublicDataSource = new VacancyPublicDataSourceImpl(vacancyRepository);
+    const careerPageDataSource = new CareerPageDataSourceImpl(
+      candidateRepository,
+      vacancyRepository,
+      applicationRepository,
+      selectorRepository
+    );
 
-  const candDS = new CandidatePublicDataSourceImpl(candRepo);
-  const vacDS = new VacancyPublicDataSourceImpl(vacRepo);
+    // Repository implementations
+    const candidateVacancyRepository = new CareerPageRepositoryImpl(
+      candidatePublicDataSource,
+      vacancyPublicDataSource
+    );
+    const fullCareerRepository = new CareerPageRepositoryImpl(
+      undefined,
+      undefined,
+      careerPageDataSource
+    );
 
-  return new CareerPageRepositoryImpl(candDS, vacDS);
-}
+    // Use cases
+    const signUpCandidateUseCase = new SignUpCandidate(
+      candidateVacancyRepository,
+      process.env.JWT_SECRET_PUBLIC || "career-secret",
+      process.env.JWT_EXPIRS_IN_PUBLIC || "1d"
+    );
+    const loginCandidateUseCase = new LoginCandidate(
+      candidateVacancyRepository,
+      process.env.JWT_SECRET_PUBLIC || "career-secret",
+      process.env.JWT_EXPIRS_IN_PUBLIC || "1d"
+    );
+    const getActiveVacanciesUseCase = new GetActiveVacancies(candidateVacancyRepository);
+    const submitApplicationUseCase = new SubmitApplication(fullCareerRepository);
+    const getCandidateApplicationsUseCase = new GetCandidateApplications(fullCareerRepository);
 
-/* ============================================================
-   Candidate Signup / Login / Vacancies (Same as before)
-   ============================================================ */
+    // POST /api/career/candidates/signup - Register a new candidate
+    router.post(
+      "/candidates/signup",
+      careerRateLimit,
+      validationMiddleware(publicCandidateSignupValidation),
+      async (req: Request, res: Response) => {
+        try {
 
-router.post(
-  "/candidates/signup",
-  careerRateLimit,
-  validationMiddleware(publicCandidateSignupValidation),
-  async (req: Request, res: Response) => {
-    try {
-      const repo = buildCareerRepo();
-      const useCase = new SignUpCandidate(
-        repo,
-        process.env.JWT_SECRET_PUBLIC || "career-secret",
-        process.env.JWT_EXPIRS_IN_PUBLIC || "1d"
-      );
-      const { name, email, phone_number, password } = req.body;
-      const result = await useCase.execute({ name, email, phone_number, password });
-      res.status(201).json({ success: true, message: "Candidate registered successfully.", data: result });
-    } catch (err: any) {
-      console.error("Signup Error:", err);
-      res.status(400).json({ success: false, message: err.message || "Signup failed" });
-    }
-  }
-);
+          console.log('Signup request body:', req.body);
+          console.log('Repository instance:', candidateVacancyRepository);
 
-router.post(
-  "/candidates/login",
-  careerRateLimit,
-  validationMiddleware(publicCandidateSignInValidation),
-  async (req: Request, res: Response) => {
-    try {
-      const repo = buildCareerRepo();
-      const useCase = new LoginCandidate(
-        repo,
-        process.env.JWT_SECRET_PUBLIC || "career-secret",
-        process.env.JWT_EXPIRS_IN_PUBLIC || "1d"
-      );
-      const { email, password } = req.body;
-      const result = await useCase.execute(email, password);
-      res.status(200).json({ success: true, message: "Login successful", data: result });
-    } catch (err: any) {
-      console.error("Login Error:", err);
-      res.status(401).json({ success: false, message: err.message || "Invalid credentials" });
-    }
-  }
-);
+          const { name, email, phone_number, password } = req.body;
+          console.log('Extracted data:', { name, email, phone_number, hasPassword: !!password });
+    
+          const result = await signUpCandidateUseCase.execute({
+            name,
+            email,
+            phone_number,
+            password,
+          });
 
-router.get("/vacancies", 
-  careerRateLimit,
-  async (_req: Request, res: Response) => {
-  try {
-    const repo = buildCareerRepo();
-    const useCase = new GetActiveVacancies(repo);
-    const data = await useCase.execute();
-    res.status(200).json({ success: true, message: "Vacancies retrieved", count: data.length, data });
-  } catch (err: any) {
-    console.error("Vacancy Fetch Error:", err);
-    res.status(500).json({ success: false, message: "Failed to fetch vacancies" });
-  }
-});
-
-/* ============================================================
-   📨 Submit Application
-   ============================================================ */
-
-router.post(
-  "/applications/submit",
-  careerRateLimit,
-  verifyCandidateJWT,
-  uploadCareerFiles.fields([
-    { name: "cv", maxCount: 1 },
-    { name: "cover_letter", maxCount: 1 },
-  ]),
-  async (req: CareerAuthRequest, res: Response) => {
-    console.log("\n🟢 --- [STEP 1] Incoming Application Request ---");
-    console.log("Headers:", req.headers);
-    console.log("Body:", req.body);
-    console.log("Files:", req.files);
-
-    try {
-      if (!req.candidateUser) {
-        console.error("🚫 Unauthorized access - JWT missing");
-        return res.status(403).json({ success: false, message: "Unauthorized access" });
+          res.status(201).json({
+            success: true,
+            message: "Candidate registered successfully.",
+            data: result,
+          });
+        } catch (error: any) {
+          console.error("Signup Error:", error);
+          res.status(400).json({
+            success: false,
+            message: error.message || "Signup failed",
+          });
+        }
       }
+    );
 
-      const candidate_id = req.candidateUser.candidate_id;
-      const { vacancy_id } = req.body;
+    // POST /api/career/candidates/login - Authenticate a candidate
+    router.post(
+      "/candidates/login",
+      careerRateLimit,
+      validationMiddleware(publicCandidateSignInValidation),
+      async (req: Request, res: Response) => {
+        try {
+          const { email, password } = req.body;
+          const result = await loginCandidateUseCase.execute(email, password);
 
-      const files = req.files as { [fieldname: string]: Express.Multer.File[] };
-      const cvFile = files?.["cv"]?.[0];
-      const coverLetterFile = files?.["cover_letter"]?.[0];
+          res.status(200).json({
+            success: true,
+            message: "Login successful",
+            data: result,
+          });
+        } catch (error: any) {
+          console.error("Login Error:", error);
+          res.status(401).json({
+            success: false,
+            message: error.message || "Invalid credentials",
+          });
+        }
+      }
+    );
 
-      console.log("\n🟢 --- [STEP 2] Files Extracted ---");
-      console.log("CV File:", cvFile?.originalname || "❌ Missing");
-      console.log("Cover Letter File:", coverLetterFile?.originalname || "❌ Missing");
+    // GET /api/career/vacancies - Get all active vacancies
+    router.get("/vacancies", careerRateLimit, async (req: Request, res: Response) => {
+      try {
+        const vacancies = await getActiveVacanciesUseCase.execute();
 
-      if (!cvFile) {
-        console.error("❌ Missing CV file — rejecting request");
-        return res.status(400).json({
+        res.status(200).json({
+          success: true,
+          message: "Vacancies retrieved successfully",
+          count: vacancies.length,
+          data: vacancies,
+        });
+      } catch (error: any) {
+        console.error("Vacancy Fetch Error:", error);
+        res.status(500).json({
           success: false,
-          message: "CV file is required to apply for a vacancy.",
+          message: error.message || "Failed to fetch vacancies",
         });
       }
+    });
 
-      const CV_PDF_link = `/uploads/career/${cvFile.filename}`;
+    // POST /api/career/applications/submit - Submit a job application
+    router.post(
+      "/applications/submit",
+      careerRateLimit,
+      verifyCandidateJWT,
+      uploadCareerFiles.fields([
+        { name: "cv", maxCount: 1 },
+        { name: "cover_letter", maxCount: 1 },
+      ]),
+      async (req: CareerAuthRequest, res: Response) => {
+        try {
+          // Verify candidate authentication
+          if (!req.candidateUser) {
+            return res.status(403).json({
+              success: false,
+              message: "Unauthorized access",
+            });
+          }
 
-      console.log("\n🟢 --- [STEP 3] File Paths Built ---");
-      console.log("CV_PDF_link:", CV_PDF_link);
+          const candidate_id = req.candidateUser.candidate_id;
+          const { vacancy_id } = req.body;
 
-      // Now use your data source and repo as before...
-      const candidateRepo = AppDataSource.getRepository(CandidateEntity);
-      const vacancyRepo = AppDataSource.getRepository(VacancyEntity);
-      const applicationRepo = AppDataSource.getRepository(ApplicationEntity);
-      const selectorRepo = AppDataSource.getRepository(SelectorEntity);
+          // Extract uploaded files
+          const files = req.files as { [fieldname: string]: Express.Multer.File[] };
+          const cvFile = files?.["cv"]?.[0];
+          const coverLetterFile = files?.["cover_letter"]?.[0];
 
-      const ds = new CareerPageDataSourceImpl(candidateRepo, vacancyRepo, applicationRepo, selectorRepo);
-      const repo = new CareerPageRepositoryImpl(undefined, undefined, ds);
-      const useCase = new SubmitApplication(repo);
+          // Validate required CV file
+          if (!cvFile) {
+            return res.status(400).json({
+              success: false,
+              message: "CV file is required to apply for a vacancy.",
+            });
+          }
 
-      const application = await useCase.execute({
-        candidate_id,
-        vacancy_id: Number(vacancy_id),
-        CV_PDF_link,
-      });
+          // Build file path for CV
+          const CV_PDF_link = `/uploads/career/${cvFile.filename}`;
 
-      console.log("\n✅ --- [STEP 4] Application Saved Successfully ---");
-      console.log("Saved Application Data:", application);
+          // Execute application submission
+          const application = await submitApplicationUseCase.execute({
+            candidate_id,
+            vacancy_id: Number(vacancy_id),
+            CV_PDF_link,
+          });
 
-      return res.status(201).json({
-        success: true,
-        message: "Application submitted successfully.",
-        data: application,
-      });
-    } catch (error: any) {
-      console.error("\n❌ --- [STEP 5] Submit Application Error ---");
-      console.error(error);
-      return res.status(400).json({
-        success: false,
-        message: error.message || "Failed to submit application.",
-      });
-    }
-  }
-);
-
-
-  router.get(
-  "/applications/track",
-  verifyCandidateJWT,
-  async (req: CareerAuthRequest, res: Response) => {
-    try {
-      if (!req.candidateUser) {
-        return res.status(403).json({ success: false, message: "Unauthorized" });
+          res.status(201).json({
+            success: true,
+            message: "Application submitted successfully.",
+            data: application,
+          });
+        } catch (error: any) {
+          console.error("Submit Application Error:", error);
+          res.status(400).json({
+            success: false,
+            message: error.message || "Failed to submit application.",
+          });
+        }
       }
+    );
 
-      const candidate_id = req.candidateUser.candidate_id;
-      const candidateRepo = AppDataSource.getRepository(CandidateEntity);
-      const vacancyRepo = AppDataSource.getRepository(VacancyEntity);
-      const applicationRepo = AppDataSource.getRepository(ApplicationEntity);
-      const selectorRepo = AppDataSource.getRepository(SelectorEntity);
+    // GET /api/career/applications/track - Get candidate's applications
+    router.get(
+      "/applications/track",
+      verifyCandidateJWT,
+      async (req: CareerAuthRequest, res: Response) => {
+        try {
+          // Verify candidate authentication
+          if (!req.candidateUser) {
+            return res.status(403).json({
+              success: false,
+              message: "Unauthorized access",
+            });
+          }
 
-      const ds = new CareerPageDataSourceImpl(candidateRepo, vacancyRepo, applicationRepo, selectorRepo);
-      const repo = new CareerPageRepositoryImpl(undefined, undefined, ds);
+          const candidate_id = req.candidateUser.candidate_id;
 
-      const useCase = new GetCandidateApplications(repo);
-      const data = await useCase.execute(candidate_id);
+          // Retrieve candidate applications
+          const applications = await getCandidateApplicationsUseCase.execute(candidate_id);
 
-      return res.status(200).json({
-        success: true,
-        message: "Candidate applications retrieved successfully.",
-        count: data.length,
-        data,
-      });
-    } catch (error: any) {
-      console.error("❌ Error fetching candidate applications:", error);
-      return res.status(500).json({
-        success: false,
-        message: error.message || "Failed to fetch applications.",
-      });
-    }
-  }
-);
+          res.status(200).json({
+            success: true,
+            message: "Candidate applications retrieved successfully.",
+            count: applications.length,
+            data: applications,
+          });
+        } catch (error: any) {
+          console.error("Error fetching candidate applications:", error);
+          res.status(500).json({
+            success: false,
+            message: error.message || "Failed to fetch applications.",
+          });
+        }
+      }
+    );
 
-
-export default router;
+    return router;
+}

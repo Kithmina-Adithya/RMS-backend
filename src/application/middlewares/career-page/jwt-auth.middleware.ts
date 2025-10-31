@@ -37,7 +37,7 @@ export const verifyCandidateJWT = (
       });
     }
 
-    req.candidateUser = decoded; // ✅ use a unique field name
+    req.candidateUser = decoded; // use a unique field name
     next();
   } catch (error) {
     return res.status(401).json({

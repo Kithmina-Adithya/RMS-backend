@@ -12,4 +12,5 @@ export interface VacancyDataSource{
     getActiveVacancies(): Promise<VacancyCandidatePage[]>;
     findActiveVacanciesByJobProfileId(jobProfileId: number): Promise<Vacancy[]>;
     getActiveVacanciesByDepartmentId(departmentId: number): Promise<VacancyCandidatePage[]>;
+    getAllVacancies(): Promise<VacancyCandidatePage[]>;
 }
