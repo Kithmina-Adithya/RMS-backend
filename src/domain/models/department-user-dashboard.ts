@@ -68,6 +68,5 @@ export interface DepartmentUserDashboardData {
     assigned_applications: AssignedApplication[];
     my_interviews: MyInterview[];
     selection_history: SelectionHistory[];
-    interview_calendar: InterviewCalendarEvent[];
     pending_feedback: PendingFeedback[];
 }

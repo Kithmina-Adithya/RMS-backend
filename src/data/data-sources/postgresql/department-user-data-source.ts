@@ -26,23 +26,28 @@ export class DepartmentUserDashboardImpl implements DepartmentUserDashboardDataS
             assigned_applications,
             my_interviews,
             selection_history,
-            interview_calendar,
             pending_feedback
         ] = await Promise.all([
             this.getQuickStats(userId),
             this.getAssignedApplications(userId),
             this.getMyInterviews(userId),
             this.getSelectionHistory(userId, 10),
-            this.getInterviewCalendar(userId),
             this.getPendingFeedback(userId)
         ]);
+
+        console.log("Department User Dashboard Data:", {
+            quick_stats,
+            assigned_applications,
+            my_interviews,
+            selection_history,
+            pending_feedback
+        });
 
         return {
             quick_stats,
             assigned_applications,
             my_interviews,
             selection_history,
-            interview_calendar,
             pending_feedback
         };
     }
@@ -157,7 +162,7 @@ export class DepartmentUserDashboardImpl implements DepartmentUserDashboardDataS
                 "candidate.name",
                 "candidate.email",
                 "jobProfile.job_profile_title",
-                "interviewProcess.name" 
+                "interviewProcess.name"
             ])
             .leftJoin("iu.interview", "interview")
             .leftJoin("interview.application", "application")
@@ -165,25 +170,28 @@ export class DepartmentUserDashboardImpl implements DepartmentUserDashboardDataS
             .leftJoin("interview.vacancy", "vacancy")
             .leftJoin("vacancy.jobProfile", "jobProfile")
             .leftJoin("interview.interviewProcess", "interviewProcess")
-            .where("iu.userId = :userId", { userId })
+            .where('iu."userId" = :userId', { userId })
             .andWhere("interview.status IN (:...statuses)", {
-                statuses: ["Scheduled", "In Progress"]
+                statuses: [
+                process.env.INTERVIEW_SCHEDULED_STATUS,
+                process.env.INTERVIEW_RESCHEDULED_STATUS,
+                ],
             })
             .orderBy("interview.date", "ASC")
             .addOrderBy("interview.time_slot", "ASC")
-            .getMany();
+            .getRawMany();
 
         return interviewUsers.map(iu => ({
-            interview_id: iu.interview.interview_id,
-            interview_date: iu.interview.date,
-            interview_time_slot: iu.interview.time_slot || "TBD",
-            candidate_name: iu.interview.application?.candidate?.name || "Unknown",
-            candidate_email: iu.interview.application?.candidate?.email || "",
-            job_profile_title: iu.interview.vacancy?.jobProfile?.job_profile_title || "Unknown Position",
-            interview_process_name: iu.interview.interviewProcess?.name || "Interview", 
-            meeting_url: iu.interview.meeting_URL,
-            status: iu.interview.status,
-            application_id: iu.interview.application_id
+            interview_id: iu.interview_interview_id,
+            interview_date: iu.interview_date,
+            interview_time_slot: iu.interview_time_slot || "TBD",
+            candidate_name: iu.candidate_name || "Unknown",
+            candidate_email: iu.candidate_email || "",
+            job_profile_title: iu.jobProfile_job_profile_title || "Unknown Position",
+            interview_process_name: iu.interviewProcess_name || "Interview",
+            meeting_url: iu.interview_meeting_URL,
+            status: iu.interview_status,
+            application_id: iu.interview_application_id
         }));
     }
 
@@ -264,8 +272,6 @@ export class DepartmentUserDashboardImpl implements DepartmentUserDashboardDataS
     }
 
     async getPendingFeedback(userId: number): Promise<PendingFeedback[]> {
-        const INTERVIEW_FEEDBACK_DONE_STATUS = process.env.INTERVIEW_FEEDBACK_DONE_STATUS || 'Done';
-
         const interviewUsers = await this.interviewUserRepository
             .createQueryBuilder("iu")
             .select([
@@ -281,19 +287,21 @@ export class DepartmentUserDashboardImpl implements DepartmentUserDashboardDataS
             .leftJoin("application.candidate", "candidate")
             .leftJoin("interview.vacancy", "vacancy")
             .leftJoin("vacancy.jobProfile", "jobProfile")
-            .where("iu.userId = :userId", { userId })
-            .andWhere("interview.status = :status", { status: "Completed" })
-            .andWhere("iu.status != :doneStatus", { doneStatus: INTERVIEW_FEEDBACK_DONE_STATUS })
+            .where('iu."userId" = :userId', { userId })
+            .andWhere("interview.status = :status", { status: "Done" })
+            .andWhere("iu.status != :doneStatus", { doneStatus: "Pending"})
             .orderBy("interview.date", "DESC")
-            .getMany();
+            .getRawMany();
+
+        console.log("Pending Feedback Interviews Data:", interviewUsers);
 
         return interviewUsers.map(iu => ({
-            interview_id: iu.interview.interview_id,
-            candidate_name: iu.interview.application?.candidate?.name || "Unknown",
-            job_profile_title: iu.interview.vacancy?.jobProfile?.job_profile_title || "Unknown Position",
-            interview_date: iu.interview.date,
-            interview_time_slot: iu.interview.time_slot || "TBD",
-            application_id: iu.interview.application_id
+            interview_id: iu.interview_interview_id,
+            candidate_name: iu.candidate_name || "Unknown",
+            job_profile_title: iu.jobProfile_job_profile_title || "Unknown Position",
+            interview_date: iu.interview_date,
+            interview_time_slot: iu.interview_time_slot || "TBD",
+            application_id: iu.interview_application_id
         }));
     }
 }
