@@ -13,6 +13,7 @@ export class GetHRDashboard implements GetHRDashboardDataUseCase {
         try {
             return await this.hrDashboardDataSource.getDashboardData(userId);
         } catch (error) {
+            console.error("Error in GetHRDashboard use case:", error);
             throw new Error("Failed to fetch HR dashboard data");
         }
     }

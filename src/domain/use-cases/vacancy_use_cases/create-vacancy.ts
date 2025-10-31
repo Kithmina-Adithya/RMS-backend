@@ -112,15 +112,15 @@ export class CreateVacancy implements CreateVacancyUseCase {
         }
 
         // maxVacancyCount = jobProfile.carder_amount - jobProfile.no_of_users; if not "please provide valid number of vacancy count"
-        // const maxVacancyCount = (jobProfile.carder_amount || 0) - (jobProfile.no_of_users || 0);
-        // if(vacancyData.count > maxVacancyCount){
-        //     throw new BadRequestError(
-        //         ErrorCodes.E13,
-        //         ("The maximum vacancy count is " + maxVacancyCount + ". Please provide a valid number of vacancy count."), // Invalid Request Body
-        //         true,
-        //         ErrorTypes.DATA
-        //     );
-        // }
+        const maxVacancyCount = (jobProfile.carder_amount || 0) - (jobProfile.no_of_users || 0);
+        if(vacancyData.count > maxVacancyCount){
+            throw new BadRequestError(
+                ErrorCodes.E13,
+                ("The maximum vacancy count is " + maxVacancyCount + ". Please provide a valid number of vacancy count."), // Invalid Request Body
+                true,
+                ErrorTypes.DATA
+            );
+        }
 
         // Check if the cv selectors are valid users
         for(const selectorId of vacancyData.cv_selectors){

@@ -1,5 +1,5 @@
 import { HRDashboardDataSource } from "../../interfaces/HR-dashboard-datasource";
-import { HRDashboardData, InterviewCalendar, QuickStats, RecruitmentStage } from "../../../domain/models/HR-dashboard";
+import { HRDashboardData, InterviewCalendar, QuickStats, RecruitmentStage, ActiveVacancyDetail } from "../../../domain/models/HR-dashboard";
 import { Repository } from "typeorm";
 import { UserEntity } from "../../../infrastructure/entities/user-entity";
 import { VacancyEntity } from "../../../infrastructure/entities/vacancy-entity";
@@ -54,7 +54,8 @@ export class HRDashboardImpl implements HRDashboardDataSource {
             total_candidates_count,
             active_users_count,
             interview_calendar,
-            recruitment_stages
+            recruitment_stages,
+            active_vacancy_details
         ] = await Promise.all([
             this.getQuickStats(departmentId),
             this.getActiveVacanciesCount(departmentId),
@@ -62,7 +63,8 @@ export class HRDashboardImpl implements HRDashboardDataSource {
             this.getTotalCandidatesCount(departmentId),
             this.getActiveUsersCount(departmentId),
             this.getInterviewCalendar(departmentId),
-            this.getRecruitmentStages(departmentId)
+            this.getRecruitmentStages(departmentId),
+            this.getActiveVacancyDetails(departmentId)
         ]);
 
         return {
@@ -72,7 +74,8 @@ export class HRDashboardImpl implements HRDashboardDataSource {
             total_candidates_count,
             active_users_count,
             interview_calendar,
-            recruitment_stages
+            recruitment_stages,
+            active_vacancy_details
         };
     }
 
@@ -181,6 +184,8 @@ export class HRDashboardImpl implements HRDashboardDataSource {
             .addSelect("jobProfile.job_profile_title", "job_profile_title")
             .addSelect("interview.date", "interview_date")
             .addSelect("interview.time_slot", "interview_time_slot")
+            .addSelect("interview.meeting_URL", "interview_link")
+            .addSelect("interview.interview_id", "interview_id")
             .leftJoin("interview.vacancy", "vacancy")
             .leftJoin("vacancy.jobProfile", "jobProfile")
             .where("interview.status = :status", { status: "Scheduled" })
@@ -194,12 +199,33 @@ export class HRDashboardImpl implements HRDashboardDataSource {
 
         const interviews = await queryBuilder.getRawMany();
 
-        return interviews.map(interview => ({
-            job_profile_id: parseInt(interview.job_profile_id),
-            job_profile_title: interview.job_profile_title || "Unknown Job Profile",
-            interview_date: interview.interview_date,
-            interview_time_slot: interview.interview_time_slot || "TBD"
-        }));
+        // Get interviewers for each interview
+        const interviewCalendar: InterviewCalendar[] = await Promise.all(
+            interviews.map(async (interview) => {
+                const interviewers = await this.interviewRepository
+                    .createQueryBuilder("interview")
+                    .select("user.id", "interviewer_id")
+                    .addSelect("user.name", "interviewer_name")
+                    .leftJoin("interview.interviewUsers", "interviewUser")
+                    .leftJoin("interviewUser.user", "user")
+                    .where("interview.interview_id = :interviewId", { interviewId: interview.interview_id })
+                    .getRawMany();
+
+                return {
+                    job_profile_id: parseInt(interview.job_profile_id),
+                    job_profile_title: interview.job_profile_title || "Unknown Job Profile",
+                    interview_date: interview.interview_date,
+                    interview_time_slot: interview.interview_time_slot || "TBD",
+                    interview_link: interview.interview_link || "",
+                    interviewers: interviewers.map(i => ({
+                        interviewer_id: parseInt(i.interviewer_id),
+                        interviewer_name: i.interviewer_name || "Unknown"
+                    }))
+                };
+            })
+        );
+
+        return interviewCalendar;
     }
 
     async getRecruitmentStages(departmentId: number | null = null): Promise<RecruitmentStage[]> {
@@ -252,5 +278,32 @@ export class HRDashboardImpl implements HRDashboardDataSource {
         });
 
         return Object.values(groupedResults);
+    }
+
+    async getActiveVacancyDetails(departmentId: number | null = null): Promise<ActiveVacancyDetail[]> {
+        const queryBuilder = this.vacancyRepository
+            .createQueryBuilder("vacancy")
+            .select("vacancy.vacancy_id", "vacancy_id")
+            .addSelect("jobProfile.job_profile_title", "job_profile_title")
+            .addSelect("department.department_name", "department_name")
+            .addSelect("vacancy.count", "vacancy_count")
+            .leftJoin("vacancy.jobProfile", "jobProfile")
+            .leftJoin("jobProfile.department", "department")
+            .where("vacancy.status = :status", { status: "Active" })
+            .orderBy("department.department_name", "ASC")
+            .addOrderBy("jobProfile.job_profile_title", "ASC");
+
+        if (departmentId) {
+            queryBuilder.andWhere("jobProfile.department_id = :departmentId", { departmentId });
+        }
+
+        const results = await queryBuilder.getRawMany();
+
+        return results.map(result => ({
+            vacancy_id: parseInt(result.vacancy_id),
+            job_profile_title: result.job_profile_title || "Unknown Job Profile",
+            department_name: result.department_name || "Unknown Department",
+            vacancy_count: parseInt(result.vacancy_count) || 0
+        }));
     }
 }

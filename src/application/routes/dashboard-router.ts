@@ -77,8 +77,8 @@ export default function DashboardRouter() {
             console.error("Error fetching dashboard data:", error);
             return res.status(500).json({
                 success: false,
-                message: "Failed to fetch dashboard data.",
-                error: error instanceof Error ? error.message : "Unknown error",
+                message: error instanceof Error ? error.message : "Unknown error",
+                error: "Failed to fetch dashboard data.",
             });
         }
     });
