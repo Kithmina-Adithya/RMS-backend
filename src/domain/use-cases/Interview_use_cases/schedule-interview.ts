@@ -186,7 +186,7 @@ export class ScheduleInterviewImpl implements ScheduleInterviewUseCase {
 
                 throw new BadRequestError(
                     ErrorCodes.E27,
-                    `Cannot schedule interview. There is already an active interview for application ID ${interviewData.application_id} in a different interview process (Process ID(s): ${conflictingProcessIds}). Please wait until the current interview process is completed.`,
+                    `Cannot schedule interview. There is already an active interview for application.`,
                     true,
                     ErrorTypes.DATA
                 );
