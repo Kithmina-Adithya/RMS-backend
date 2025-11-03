@@ -28,12 +28,17 @@ import { AppDataSource } from "./infrastructure/connection/datasource";
 (async () => {
     const server = express();
     server.use(express.json());
-    server.use(helmet());
-    server.use(cors());
+    server.use(helmet({
+        crossOriginResourcePolicy: { policy: "cross-origin" }
+    }));
+    server.use(cors({
+        origin: ['http://localhost:3000', 'http://localhost:5173'], // Your frontend URLs
+        credentials: true
+    }));
     server.use(express.urlencoded({ extended: true }));
 
     const uploadsPath = path.join(process.cwd(), 'uploads');
-    server.use('/uploads', express.static(uploadsPath));
+    server.use('/uploads', cors(), express.static(uploadsPath));
     console.log('Static files serving from:', uploadsPath);
 
     class TerminalStream extends Writable {
