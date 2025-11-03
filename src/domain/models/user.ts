@@ -63,3 +63,15 @@ export interface UpdatePasswordRequest {
   currentPassword: string;
   confirmPassword: string;
 }
+
+export interface UpdateProfileImageRequest {
+  userId: number;
+  performedByUserId: number;
+  file: Express.Multer.File;
+}
+
+export interface UploadResult {
+  filePath: string;
+  fileName: string;
+  fileUrl: string;
+}

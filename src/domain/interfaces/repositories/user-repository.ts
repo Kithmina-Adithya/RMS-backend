@@ -11,4 +11,5 @@ export interface UserRepository {
   existsByEmail(email: string): Promise<boolean>;
   updatePassword(id: number, newPassword: string): Promise<boolean>;
   findUserById(id: number): Promise<User | null>; // with password
+  updateProfilePicture(id: number, profilePictureUrl: string | null): Promise<boolean>;
 }

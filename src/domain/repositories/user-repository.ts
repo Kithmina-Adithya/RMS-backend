@@ -49,4 +49,8 @@ export class UserRepositoryImpl implements UserRepository {
   async updatePassword(id: number, newPassword: string): Promise<boolean> {
     return await this.userDataSource.updatePassword(id, newPassword);
   }
+
+  async updateProfilePicture(id: number, profilePictureUrl: string | null): Promise<boolean> {
+    return await this.userDataSource.updateProfilePicture(id, profilePictureUrl);
+  }
 }

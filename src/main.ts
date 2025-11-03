@@ -2,6 +2,7 @@ import config from "./config/config";
 // npx ts-node src/main.ts
 import express from "express";
 const helmet = require("helmet");
+import path from "path";
 import winston, { Logger } from "winston";
 import AppRoute from "./application/routes";
 import handleError from "./application/middlewares/error.middleware";
@@ -29,6 +30,12 @@ import { AppDataSource } from "./infrastructure/connection/datasource";
     server.use(express.json());
     server.use(helmet());
     server.use(cors());
+    server.use(express.urlencoded({ extended: true }));
+
+    const uploadsPath = path.join(process.cwd(), 'uploads');
+    server.use('/uploads', express.static(uploadsPath));
+    console.log('Static files serving from:', uploadsPath);
+
     class TerminalStream extends Writable {
         write(data: any) {
             // Here you send the log line to wherever you need

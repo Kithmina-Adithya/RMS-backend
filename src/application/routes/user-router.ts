@@ -34,6 +34,9 @@ import { NotificationEntity } from "../../infrastructure/entities/notification-e
 import { NotificationService } from "../../domain/services/Notification/notification-service";
 import { NotificationRepositoryImpl } from "../../data/data-sources/postgresql/notification-data-source";
 import { no } from "zod/v4/locales/index.cjs";
+import { UpdateProfileImage } from "../../domain/use-cases/user_use-cases/update-profile-image";
+import path from "path/win32";
+import { ImageUploadService } from "../../domain/services/Profile_Image_uploads.ts/Profile_image_uploads";
 
 export default function UserRouter() {
   const router = express.Router();
@@ -63,6 +66,11 @@ export default function UserRouter() {
   const notificationDataSource = new NotificationRepositoryImpl(notificationRepository, userRepository);
   const notificationsService = new NotificationService(notificationDataSource);
 
+  // Initialize image upload service with configuration
+  const uploadsDir = path.join(process.cwd(), 'uploads/profile-pictures');
+  const baseUrl = process.env.BASE_URL || `http://localhost:${process.env.PORT || 4001}`;
+  const imageUploadService = new ImageUploadService(uploadsDir, baseUrl);
+
   // Use cases
   // creating the objects for creating the user
   const createUserUseCase = new CreateUser(userRepositoryImpl, activityLogService, emailService, notificationsService);
@@ -71,6 +79,7 @@ export default function UserRouter() {
   const updateUserUseCase = new UpdateUser(userRepositoryImpl, activityLogService, emailService, notificationsService);
   const getUserUseCase = new GetUser(userRepositoryImpl);
   const updatePasswordUseCase = new UpdatePassword(userRepositoryImpl, notificationsService);
+  const updateProfilePictureUseCase = new UpdateProfileImage(userRepositoryImpl, notificationsService, imageUploadService);
 
   // POST /api/users - Create a new user
   router.post(
@@ -309,6 +318,41 @@ export default function UserRouter() {
         success: false,
         message: successCodes.FAILD_TO_UPDATE_DATA,
         error: error instanceof Error ? error.message : "Unknown error"
+      });
+    }
+  });
+
+  router.post(
+    '/:id/profilePicture', 
+    upload.single('profilePicture'),
+    async (req: Request, res: Response) => {
+    try {
+      const userId = parseInt(req.params.id);
+
+      // Validate file exists
+      if (!req.file) {
+        return res.status(ErrorHttpStatusCode.BAD_REQUEST).json({
+          success: false,
+          message: "No profile picture file provided"
+        });
+      }
+
+      // Execute the use case
+      const result = await updateProfilePictureUseCase.execute({
+        userId,
+        performedByUserId: userId, 
+        file: req.file
+      });
+
+      res.status(SuccessHttpStatusCode.OK).json({
+        success: true,
+        message: successCodes.SUCCESSFULLY_DATA_UPDATED,
+        data: result
+      });
+    } catch (error: any) {
+      res.status(ErrorHttpStatusCode.BAD_REQUEST).json({
+        success: false,
+        message: error.message || successCodes.FAILD_TO_UPDATE_DATA
       });
     }
   });
