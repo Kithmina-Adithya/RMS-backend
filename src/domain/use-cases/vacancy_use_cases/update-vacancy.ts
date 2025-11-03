@@ -194,7 +194,7 @@ export class UpdateVacancy implements UpdateVacancyUseCase{
                 vacancyData.performedByUserId,
                 Vacancy.vacancy_id,
                 ACTIVITY_LOG_ACTIONS.UPDATE_VACANCY,
-                `Updated vacancy for Job Profile ID: ${vacancyData.job_profile_id} with count: ${vacancyData.count}`
+                `Updated vacancy for Job Profile: ${jobProfile.job_profile_title} with count: ${vacancyData.count}`
             );
 
             // notify HR role about the vacancy update

@@ -76,7 +76,7 @@ export class UpdateUser implements UpdateUserUseCase {
                 console.warn(`Failed to send user updated email to ${existingUser.email}`);
             } else {
                 console.log(`User updated email sent successfully to ${existingUser.email}`);
-                await this.notificationRepository.createNotificationsForRole(1, `User with ID ${existingUser.id} has been updated.`);
+                await this.notificationRepository.createNotificationsForRole(1, `User ${existingUser.name} has been updated.`);
             }
         } catch (emailError) {
             console.error('Error sending user updated email:', emailError);
