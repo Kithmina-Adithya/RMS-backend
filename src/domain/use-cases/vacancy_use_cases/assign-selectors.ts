@@ -126,7 +126,7 @@ export class AssignApplicationsToSelectors implements AssignApplicationsToSelect
                 if (selector) {
                     const notificationData = {
                         userId: selector.id,
-                        message: `You have been assigned to review ${assignment.application_ids.length} new applications for vacancy ${existingVacancy.job_profile_title}.`,
+                        message: `You have been assigned to Select ${assignment.application_ids.length} new applications for vacancy ${existingVacancy.job_profile_title}.`,
                         isRead: false,
                     };
                     await this.notificationsService.createNotification(notificationData);

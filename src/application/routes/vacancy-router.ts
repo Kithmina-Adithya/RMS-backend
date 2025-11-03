@@ -33,6 +33,7 @@ import { ApplicationDistributionService } from '../../infrastructure/services/Ap
 import { NotificationEntity } from '../../infrastructure/entities/notification-entity';
 import { NotificationRepositoryImpl } from '../../data/data-sources/postgresql/notification-data-source';
 import { NotificationService } from '../../domain/services/Notification/notification-service';
+import { AutoAssignSelectors } from '../../domain/use-cases/vacancy_use_cases/auto-assign-selectors';
 
 export default function VacancyRouter() {
     const vacancyRouter = express.Router();
@@ -117,6 +118,13 @@ export default function VacancyRouter() {
     const assignApplicationsToSelectorsUseCase = new AssignApplicationsToSelectors(
         vacancyRepository, 
         userRepositoryImpl, 
+        activityLogService,
+        notificationsService
+    );
+    const autoAssignSelectorsUseCase = new AutoAssignSelectors(
+        vacancyRepository,
+        userRepositoryImpl,
+        applicationDistributionService,
         activityLogService,
         notificationsService
     );
@@ -431,6 +439,26 @@ export default function VacancyRouter() {
                 success: false,
                 message: successCodes.FAILD_TO_RETRIVE_DATA,
                 error: error instanceof Error ? error.message : "Unknown error"
+            });
+        }
+    });
+
+    // Auto Assign selectors to applications
+    vacancyRouter.post('/auto-assign', async (req: Request, res: Response) => {
+        try {
+            const vacancyData = req.body;
+            const vacancies = await autoAssignSelectorsUseCase.execute(vacancyData);
+            res.status(200).json({
+                success: true,
+                message: "Successfully auto-assigned selectors to applications",
+                data: vacancies
+            });
+        }
+        catch (error) {
+            console.error("Error auto-assigning selectors to applications:", error);
+            res.status(500).json({  
+                success: false,
+                message: error instanceof Error ? error.message : "Unknown error",
             });
         }
     });

@@ -63,6 +63,12 @@ export interface CreateVacancyRequest {
   performedByUserId: number;
 }
 
+export interface AutoAssignSelectorsRequest {
+  vacancy_id: number;
+  job_profile_id: number;
+  performedByUserId: number;
+}
+
 export interface UpdateVacancyRequest {
     job_profile_id?: number;
     vacancy_id: number;

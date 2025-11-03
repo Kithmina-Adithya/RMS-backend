@@ -296,12 +296,12 @@ export class DepartmentUserDashboardImpl implements DepartmentUserDashboardDataS
         console.log("Pending Feedback Interviews Data:", interviewUsers);
 
         return interviewUsers.map(iu => ({
-            interview_id: iu.interview_interview_id,
+            interview_id: iu.interview_id,
             candidate_name: iu.candidate_name || "Unknown",
-            job_profile_title: iu.jobProfile_job_profile_title || "Unknown Position",
+            job_profile_title: iu.job_profile_title || "Unknown Position",
             interview_date: iu.interview_date,
             interview_time_slot: iu.interview_time_slot || "TBD",
-            application_id: iu.interview_application_id
+            application_id: iu.application_id
         }));
     }
 }
