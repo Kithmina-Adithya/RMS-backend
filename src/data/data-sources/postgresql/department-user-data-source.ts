@@ -117,7 +117,8 @@ export class DepartmentUserDashboardImpl implements DepartmentUserDashboardDataS
                 "application.certification_score",
                 "candidate.name",
                 "candidate.email",
-                "jobProfile.job_profile_title"
+                "jobProfile.job_profile_title",
+                "application.vacancy_id"
             ])
             .leftJoin("application.candidate", "candidate")
             .leftJoin("application.jobProfile", "jobProfile")
@@ -136,6 +137,7 @@ export class DepartmentUserDashboardImpl implements DepartmentUserDashboardDataS
             candidate_id: app.candidate_id,
             candidate_name: app.candidate?.name || "Unknown",
             candidate_email: app.candidate?.email || "",
+            vacancy_id: app.vacancy_id,
             job_profile_id: app.job_profile_id,
             job_profile_title: app.jobProfile?.job_profile_title || "Unknown Position",
             application_date: app.created_at,
@@ -280,7 +282,8 @@ export class DepartmentUserDashboardImpl implements DepartmentUserDashboardDataS
                 "interview.time_slot",
                 "interview.application_id",
                 "candidate.name",
-                "jobProfile.job_profile_title"
+                "jobProfile.job_profile_title",
+                "vacancy.vacancy_id"
             ])
             .leftJoin("iu.interview", "interview")
             .leftJoin("interview.application", "application")
@@ -296,12 +299,13 @@ export class DepartmentUserDashboardImpl implements DepartmentUserDashboardDataS
         console.log("Pending Feedback Interviews Data:", interviewUsers);
 
         return interviewUsers.map(iu => ({
-            interview_id: iu.interview_id,
+            interview_id: iu.interview_interview_id,
             candidate_name: iu.candidate_name || "Unknown",
-            job_profile_title: iu.job_profile_title || "Unknown Position",
+            vacancy_id: iu.vacancy_vacancy_id || 0,
+            job_profile_title: iu.jobProfile_job_profile_title || "Unknown Position",
             interview_date: iu.interview_date,
             interview_time_slot: iu.interview_time_slot || "TBD",
-            application_id: iu.application_id
+            application_id: iu.interview_application_id
         }));
     }
 }

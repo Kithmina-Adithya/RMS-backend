@@ -1,4 +1,4 @@
-import { In, Repository } from "typeorm";
+import { In, IsNull, Repository } from "typeorm";
 import { VacancyDataSource } from "../../../data/interfaces/vacancy-datasource";
 import { VacancyEntity } from "../../../infrastructure/entities/vacancy-entity";
 import { Vacancy, VacancyCard, CreateVacancyRequest, UpdateVacancyRequest, InterviewProcessWithId, AssignSelectorRequest, VacancyCandidatePage } from "../../../domain/models/vacancy";
@@ -239,14 +239,17 @@ export class VacancyRepositoryImpl implements VacancyDataSource {
     // get application ids by job profile id, status -> "Pending" only
     async getApplicationIdsByJobProfileId(jobProfileId: number): Promise<number[]> {
         const applications = await AppDataSource
-            .createQueryBuilder()
-            .select('a.application_id', 'id')
-            .from('application', 'a')
-            .where('a.job_profile_id = :job_profile_id', { job_profile_id: jobProfileId })
-            .andWhere('a.status = :status', { status: 'Pending' })
-            .getRawMany();
+            .getRepository(ApplicationEntity)
+            .find({
+                where: {
+                    job_profile_id: jobProfileId,
+                    status: 'Pending',
+                    selector_id: IsNull()
+                },
+                select: ['application_id']
+            });
 
-        return applications.map(app => app.id);
+        return applications.map(app => app.application_id);
     }
     
 

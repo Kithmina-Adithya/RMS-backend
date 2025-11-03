@@ -21,6 +21,7 @@ export interface AssignedApplication {
     value_score?: number;
     experience_score?: number;
     certification_score?: number;
+    vacancy_id?: number;
 }
 
 export interface MyInterview {
@@ -61,6 +62,7 @@ export interface PendingFeedback {
     interview_date: Date;
     interview_time_slot: string;
     application_id: number;
+    vacancy_id?: number;
 }
 
 export interface DepartmentUserDashboardData {
