@@ -22,7 +22,7 @@ export class VacancyEntity {
   @Column({ type: "integer" })
   count!: number;
 
-  @Column({ type: "varchar", length: 50, default: "Open" })
+  @Column({ type: "varchar", length: 50, default: "Active" })
   status!: string;
 
   @Column({ type: "varchar", length: 255 })
