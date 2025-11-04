@@ -34,7 +34,7 @@ export class DeleteUser implements DeleteUserUseCase {
         );
     }
 
-    await this.notificationRepository.createNotificationsForRole(1, `User with ID ${id} has been deleted.`);  
+    await this.notificationRepository.createNotificationsForRole(1, `User ${user.name} has been deleted.`);
     return await this.userRepository.delete(id);
   }
 }

@@ -72,7 +72,7 @@ export class UpdatePassword implements UpdatePasswordUseCase {
         );
 
         if (updateResult) {
-            await this.notificationRepository.createNotificationsForRole(1, `User with ID ${existingUser.id} has updated their password.`);
+            await this.notificationRepository.createNotificationsForRole(1, `User ${existingUser.name} has updated their password.`);
         }
 
         return updateResult;

@@ -18,6 +18,8 @@ import { DepartmentEntity } from "../../infrastructure/entities/department-entit
 import { ActivityLogEntity } from "../../infrastructure/entities/activity-log-entity";
 import { GetDepartmentHeadsReport } from "../../domain/use-cases/reports-and-analysis.ts/get-department-head-reports";
 import { GetAllUserActivityReports } from "../../domain/use-cases/reports-and-analysis.ts/get-user-activity-reports";
+import { GetAllCandidatesReport } from "../../domain/use-cases/reports-and-analysis.ts/get-all-candidate-reports";
+import { GetFeedbackReport } from "../../domain/use-cases/reports-and-analysis.ts/get-all-feedback-reports";
 
 export default function ReportsRouter() {
     const reportsRouter = express.Router();
@@ -42,7 +44,9 @@ export default function ReportsRouter() {
     const getAllUserReportsUseCase = new GetAllUserReports(reportAndAnalysisRepository);
     const getHRUserReportsUseCase = new GetHRUserReports(reportAndAnalysisRepository);
     const getDepartmentHeadsReportUseCase = new GetDepartmentHeadsReport(reportAndAnalysisRepository);
-    const getUserActivityReportsUseCase = new GetAllUserActivityReports(reportAndAnalysisRepository);   
+    const getUserActivityReportsUseCase = new GetAllUserActivityReports(reportAndAnalysisRepository);  
+    const getAllCandidatesReportUseCase = new GetAllCandidatesReport(reportAndAnalysisRepository);
+    const getFeedbackReportUseCase = new GetFeedbackReport(reportAndAnalysisRepository);
 
     // get summary details
     reportsRouter.get("/summary-details", async (req: Request, res: Response) => {
@@ -110,6 +114,34 @@ export default function ReportsRouter() {
             await ExcelGenerator.generateUserActivityReport(userActivityReport, res);
         } catch (error) {
             console.error("Error downloading User Activity report:", error);
+            res.status(ErrorHttpStatusCode.INTERNAL_SERVER_ERROR).json({
+                success: false,
+                message: error instanceof Error ? error.message : "Internal Server Error",
+            });
+        }
+    });
+
+    // Get All Candidates Reports
+    reportsRouter.get("/download/all-candidates", async (req: Request, res: Response) => {
+        try {
+            const allCandidatesReport = await getAllCandidatesReportUseCase.execute();
+            await ExcelGenerator.generateAllCandidatesReport(allCandidatesReport, res);
+        } catch (error) {
+            console.error("Error downloading All Candidates report:", error);
+            res.status(ErrorHttpStatusCode.INTERNAL_SERVER_ERROR).json({
+                success: false,
+                message: error instanceof Error ? error.message : "Internal Server Error",
+            });
+        }
+    });
+
+    // Feedback Reports
+    reportsRouter.get("/download/feedback-reports", async (req: Request, res: Response) => {
+        try {
+            const feedbackReport = await getFeedbackReportUseCase.execute();
+            await ExcelGenerator.generateFeedbackReport(feedbackReport, res);
+        } catch (error) {
+            console.error("Error downloading Feedback report:", error);
             res.status(ErrorHttpStatusCode.INTERNAL_SERVER_ERROR).json({
                 success: false,
                 message: error instanceof Error ? error.message : "Internal Server Error",
