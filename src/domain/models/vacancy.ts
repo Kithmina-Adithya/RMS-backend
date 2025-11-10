@@ -65,6 +65,11 @@ export interface CreateVacancyRequest {
   start_date: Date;
   end_date: Date;
   status?: string;
+  job_type?: string;
+  description?: string;
+  requirements?: string;
+  additional_details?: string;
+  work_location_type?: string; // e.g., Remote, On-site, Hybrid
   cv_selectors: number[];
   interview_process: string[];
   performedByUserId: number;
@@ -83,6 +88,11 @@ export interface UpdateVacancyRequest {
     start_date?: Date;
     end_date?: Date;
     status?: string;
+    job_type?: string;
+    description?: string;
+    requirements?: string;
+    additional_details?: string;
+    work_location_type?: string; // e.g., Remote, On-site, Hybrid
     cv_selectors?: number[];
     interview_process?: string[];
     performedByUserId?: number;

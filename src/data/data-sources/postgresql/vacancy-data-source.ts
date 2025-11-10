@@ -279,7 +279,10 @@ export class VacancyRepositoryImpl implements VacancyDataSource {
                 start_date: vacancyData.start_date,
                 end_date: vacancyData.end_date,
                 count: vacancyData.count,
-                status: vacancyData.status
+                status: vacancyData.status,
+                additional_details: vacancyData.additional_details,
+                job_type: vacancyData.job_type,
+                work_location_type: vacancyData.work_location_type,
             });
 
             // Save the vacancy
@@ -305,6 +308,19 @@ export class VacancyRepositoryImpl implements VacancyDataSource {
                     })
                 );
                 await queryRunner.manager.save(InterviewProcessEntity, interviewProcessEntities);
+            }
+
+            // update the job profile details
+            if (vacancyData.requirements || vacancyData.description) {
+                await queryRunner.manager.update(
+                    JobProfileEntity,
+                    { job_profile_id: vacancyData.job_profile_id },
+                    {
+                        description: vacancyData.description,
+                        requirements: vacancyData.requirements,
+                        updated_at: new Date()
+                    }
+                );
             }
 
             await queryRunner.commitTransaction();
@@ -359,6 +375,9 @@ export class VacancyRepositoryImpl implements VacancyDataSource {
             if (vacancyData.start_date !== undefined) updateData.start_date = vacancyData.start_date;
             if (vacancyData.end_date !== undefined) updateData.end_date = vacancyData.end_date;
             if (vacancyData.status !== undefined) updateData.status = vacancyData.status;
+            if (vacancyData.additional_details !== undefined) updateData.additional_details = vacancyData.additional_details;
+            if (vacancyData.job_type !== undefined) updateData.job_type = vacancyData.job_type;
+            if (vacancyData.work_location_type !== undefined) updateData.work_location_type = vacancyData.work_location_type;
 
             if (Object.keys(updateData).length > 0) {
                 await queryRunner.manager.update(
@@ -443,6 +462,19 @@ export class VacancyRepositoryImpl implements VacancyDataSource {
                         }
                     }
                 }
+            }
+
+            // update the job profile details
+            if (vacancyData.requirements || vacancyData.description) {
+                await queryRunner.manager.update(
+                    JobProfileEntity,
+                    { job_profile_id: vacancyData.job_profile_id },
+                    {
+                        description: vacancyData.description,
+                        requirements: vacancyData.requirements,
+                        updated_at: new Date()
+                    }
+                );
             }
 
             await queryRunner.commitTransaction();
