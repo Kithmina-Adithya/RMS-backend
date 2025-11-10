@@ -34,6 +34,7 @@ import { NotificationEntity } from '../../infrastructure/entities/notification-e
 import { NotificationRepositoryImpl } from '../../data/data-sources/postgresql/notification-data-source';
 import { NotificationService } from '../../domain/services/Notification/notification-service';
 import { AutoAssignSelectors } from '../../domain/use-cases/vacancy_use_cases/auto-assign-selectors';
+import { UpdateCareerPageVacancy } from '../../domain/use-cases/vacancy_use_cases/update-career-page';
 
 export default function VacancyRouter() {
     const vacancyRouter = express.Router();
@@ -125,6 +126,11 @@ export default function VacancyRouter() {
         vacancyRepository,
         userRepositoryImpl,
         applicationDistributionService,
+        activityLogService,
+        notificationsService
+    );
+    const updateCareerPageVacancyUseCase = new UpdateCareerPageVacancy(
+        vacancyRepository,
         activityLogService,
         notificationsService
     );
@@ -459,6 +465,24 @@ export default function VacancyRouter() {
             res.status(500).json({  
                 success: false,
                 message: error instanceof Error ? error.message : "Unknown error",
+            });
+        }
+    });
+
+    // Update Career Page Vacancy details
+    vacancyRouter.put('/career-page/update', validationMiddleware(updateVacancyValidation), async (req: Request, res: Response) => {
+        try {
+            const vacancy = await updateCareerPageVacancyUseCase.execute(req.body);
+            res.status(200).json({
+                success: true,
+                message: successCodes.SUCCESSFULLY_DATA_UPDATED,
+                data: vacancy
+            });
+        } catch (error) {
+            console.error("Error updating vacancy:", error);
+            res.status(500).json({
+                success: false,
+                message: error instanceof Error ? error.message : "Unknown error"
             });
         }
     });

@@ -1,3 +1,5 @@
+import { ExpandIcon } from "lucide-react";
+
 export interface VacancyCard {
   vacancy_id: number;
   job_profile_id: number;
@@ -25,6 +27,11 @@ export interface Vacancy {
   application_count?: number;
   max_vacancy_count?: number;
   selector_details?: SelectorDetail[];
+  job_type?: string;
+  description?: string;
+  requirements?: string;
+  additional_details?: string;
+  work_location_type?: string;
 }
 
 export interface VacancyCandidatePage {
@@ -103,4 +110,14 @@ export interface AssignSelectorRequest {
 export interface SelectorAssignment {
     selector_id: number;
     application_ids: number[];
+}
+
+export interface UpdateCareerPageDetails {
+    vacancy_id: number;
+    job_type: string;
+    description: string;
+    requirements: string;
+    additional_details?: string;
+    work_location_type: string; // e.g., Remote, On-site, Hybrid
+    performedByUserId: number;
 }

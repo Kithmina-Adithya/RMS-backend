@@ -1,12 +1,13 @@
 import { In, IsNull, Repository } from "typeorm";
 import { VacancyDataSource } from "../../../data/interfaces/vacancy-datasource";
 import { VacancyEntity } from "../../../infrastructure/entities/vacancy-entity";
-import { Vacancy, VacancyCard, CreateVacancyRequest, UpdateVacancyRequest, InterviewProcessWithId, AssignSelectorRequest, VacancyCandidatePage } from "../../../domain/models/vacancy";
+import { Vacancy, VacancyCard, CreateVacancyRequest, UpdateVacancyRequest, InterviewProcessWithId, AssignSelectorRequest, VacancyCandidatePage, UpdateCareerPageDetails } from "../../../domain/models/vacancy";
 import { AppDataSource } from "../../../infrastructure/connection/datasource";
 import { SelectorEntity } from "../../../infrastructure/entities/selectors-entity";
 import { InterviewProcessEntity } from "../../../infrastructure/entities/interview-process-entity";
 import { ApplicationEntity } from "../../../infrastructure/entities/application-entity";
 import { InterviewEntity } from "../../../infrastructure/entities/interview-entity";
+import { JobProfileEntity } from "../../../infrastructure/entities/job-profile-entity";
 
 export class VacancyRepositoryImpl implements VacancyDataSource {
     private vacancyRepository: Repository<VacancyEntity>;
@@ -769,5 +770,47 @@ export class VacancyRepositoryImpl implements VacancyDataSource {
                 vacancy_completion: vacancyCompletion
             } as VacancyCandidatePage;
         });
+    }
+
+    async updateCareerPageDetails(details: UpdateCareerPageDetails): Promise<Vacancy> {
+        const updateData: Partial<VacancyEntity> = {
+            job_type: details.job_type,
+            additional_details: details.additional_details,
+            work_location_type: details.work_location_type,
+            updated_at: new Date()
+        };
+        await AppDataSource.getRepository(VacancyEntity).update(details.vacancy_id, updateData);
+        const updatedVacancy = await AppDataSource.getRepository(VacancyEntity).findOneBy({ vacancy_id: details.vacancy_id });
+        if (!updatedVacancy) {
+            throw new Error("Failed to update career page details");
+        }
+
+        // update the job profile description and requirements as well
+        await AppDataSource.getRepository(JobProfileEntity).update(updatedVacancy.job_profile_id, {
+            description: details.description,
+            requirements: details.requirements,
+            updated_at: new Date()
+        });
+
+        const jobProfileUpdateResult = await AppDataSource.getRepository(JobProfileEntity).findOneBy({ job_profile_id: updatedVacancy.job_profile_id });
+        if (!jobProfileUpdateResult) {
+            throw new Error("Failed to update job profile details");
+        }
+
+        return {
+            vacancy_id: updatedVacancy.vacancy_id,
+            job_profile_id: updatedVacancy.job_profile_id,
+            count: updatedVacancy.count,
+            start_date: updatedVacancy.start_date,
+            end_date: updatedVacancy.end_date,
+            status: updatedVacancy.status,
+            job_type: updatedVacancy.job_type,
+            description: jobProfileUpdateResult.description,
+            requirements: jobProfileUpdateResult.requirements,
+            additional_details: updatedVacancy.additional_details,
+            work_location_type: updatedVacancy.work_location_type,
+            created_at: updatedVacancy.created_at,
+            updated_at: updatedVacancy.updated_at
+        } as Vacancy;
     }
 }

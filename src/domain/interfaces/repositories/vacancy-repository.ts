@@ -1,4 +1,4 @@
-import { CreateVacancyRequest, VacancyCard, Vacancy, UpdateVacancyRequest, InterviewProcessWithId, AssignSelectorRequest } from "../../models/vacancy";
+import { CreateVacancyRequest, VacancyCard, Vacancy, UpdateVacancyRequest, InterviewProcessWithId, AssignSelectorRequest, UpdateCareerPageDetails } from "../../models/vacancy";
 
 export interface VacancyRepository {
     getAllVacancyDetails(): Promise<VacancyCard[]>;
@@ -11,4 +11,5 @@ export interface VacancyRepository {
     deleteVacancy(vacancyId: number): Promise<boolean>;
 
     findActiveVacanciesByJobProfileId(jobProfileId: number): Promise<Vacancy[]>;
+    updateCareerPageDetails(details: UpdateCareerPageDetails): Promise<Vacancy>;
 }

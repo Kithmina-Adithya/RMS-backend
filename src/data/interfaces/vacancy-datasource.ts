@@ -1,4 +1,4 @@
-import { VacancyCard, Vacancy, VacancyCandidatePage} from "../../domain/models/vacancy";
+import { VacancyCard, Vacancy, VacancyCandidatePage, UpdateCareerPageDetails} from "../../domain/models/vacancy";
 
 export interface VacancyDataSource{
     getAllVacancyDetails(): Promise<VacancyCard[]>;
@@ -13,4 +13,6 @@ export interface VacancyDataSource{
     findActiveVacanciesByJobProfileId(jobProfileId: number): Promise<Vacancy[]>;
     getActiveVacanciesByDepartmentId(departmentId: number): Promise<VacancyCandidatePage[]>;
     getAllVacancies(): Promise<VacancyCandidatePage[]>;
+
+    updateCareerPageDetails(details: UpdateCareerPageDetails): Promise<Vacancy>;
 }
