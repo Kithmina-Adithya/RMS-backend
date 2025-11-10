@@ -344,6 +344,11 @@ export class VacancyRepositoryImpl implements VacancyDataSource {
                 status: completeVacancy.status,
                 cv_selectors: completeVacancy.selectors.map(s => s.userId),
                 interview_process: completeVacancy.interviewProcesses.map(ip => ip.name),
+                job_type: completeVacancy.job_type,
+                description: completeVacancy.jobProfile.description,
+                requirements: completeVacancy.jobProfile.requirements,
+                additional_details: completeVacancy.additional_details,
+                work_location_type: completeVacancy.work_location_type,
                 created_at: completeVacancy.created_at,
                 updated_at: completeVacancy.updated_at
             } as Vacancy;
@@ -524,7 +529,12 @@ export class VacancyRepositoryImpl implements VacancyDataSource {
                 })) || [],
                 interview_process: updatedVacancy.interviewProcesses?.map(ip => ip.name) || [],
                 created_at: updatedVacancy.created_at,
-                updated_at: updatedVacancy.updated_at
+                updated_at: updatedVacancy.updated_at,
+                job_type: updatedVacancy.job_type,
+                description: updatedVacancy.jobProfile.description,
+                requirements: updatedVacancy.jobProfile.requirements,
+                additional_details: updatedVacancy.additional_details,
+                work_location_type: updatedVacancy.work_location_type
             } as Vacancy;
         } catch (error) {
             await queryRunner.rollbackTransaction();
