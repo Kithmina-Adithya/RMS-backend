@@ -32,7 +32,7 @@ import { AppDataSource } from "./infrastructure/connection/datasource";
         crossOriginResourcePolicy: { policy: "cross-origin" }
     }));
     server.use(cors({
-        origin: ['http://localhost:3000', 'http://localhost:5173'], // Your frontend URLs
+        origin: ['http://localhost:3000', 'http://localhost:5173', 'http://localhost:8080'], // Your frontend URLs
         credentials: true
     }));
     server.use(express.urlencoded({ extended: true }));
