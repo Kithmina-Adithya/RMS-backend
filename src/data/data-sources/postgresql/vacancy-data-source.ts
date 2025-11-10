@@ -38,7 +38,12 @@ export class VacancyRepositoryImpl implements VacancyDataSource {
             count: vacancy.count,
             start_date: vacancy.start_date,
             end_date: vacancy.end_date,
-            status: vacancy.status
+            status: vacancy.status,
+            job_type: vacancy.job_type,
+            description: vacancy.jobProfile?.description || '',
+            requirements: vacancy.jobProfile?.requirements || '',
+            additional_details: vacancy.additional_details || '',
+            work_location_type: vacancy.work_location_type || '',
         })) as VacancyCard[];
     }
 
@@ -65,7 +70,12 @@ export class VacancyRepositoryImpl implements VacancyDataSource {
             count: vacancy.count,
             start_date: vacancy.start_date,
             end_date: vacancy.end_date,
-            status: vacancy.status
+            status: vacancy.status,
+            job_type: vacancy.job_type,
+            description: vacancy.jobProfile?.description || '',
+            requirements: vacancy.jobProfile?.requirements || '',
+            additional_details: vacancy.additional_details || '',
+            work_location_type: vacancy.work_location_type || '',
         })) as VacancyCard[];
     }
 
@@ -154,7 +164,12 @@ export class VacancyRepositoryImpl implements VacancyDataSource {
                 status: vacancy.status,
                 selectors: selectors,
                 interviewers: interviewers,
-                vacancy_completion: vacancyCompletion
+                vacancy_completion: vacancyCompletion,
+                job_type: vacancy.job_type,
+                description: vacancy.jobProfile?.description || '',
+                requirements: vacancy.jobProfile?.requirements || '',
+                additional_details: vacancy.additional_details || '',
+                work_location_type: vacancy.work_location_type || '',
             } as VacancyCandidatePage;
         });
     }
@@ -179,7 +194,12 @@ export class VacancyRepositoryImpl implements VacancyDataSource {
             cv_selectors: vacancy.selectors?.map(s => s.userId) || [],
             interview_process: vacancy.interviewProcesses?.map(ip => ip.name) || [],
             created_at: vacancy.created_at,
-            updated_at: vacancy.updated_at
+            updated_at: vacancy.updated_at,
+            job_type: vacancy.job_type,
+            description: vacancy.jobProfile?.description || '',
+            requirements: vacancy.jobProfile?.requirements || '',
+            additional_details: vacancy.additional_details || '',
+            work_location_type: vacancy.work_location_type || '',
         })) as Vacancy[];
     }
 
@@ -229,6 +249,11 @@ export class VacancyRepositoryImpl implements VacancyDataSource {
             status: vacancy.status,
             application_count: parseInt(applicationCount?.count || '0'),
             max_vacancy_count: maxVacancyCount,
+            job_type: vacancy.job_type,
+            description: vacancy.jobProfile?.description || '',
+            requirements: vacancy.jobProfile?.requirements || '',
+            additional_details: vacancy.additional_details || '',
+            work_location_type: vacancy.work_location_type || '',
             selector_details: vacancy.selectors?.map(s => ({
                 id: s.userId,
                 name: s.user?.name || ''
@@ -698,7 +723,12 @@ export class VacancyRepositoryImpl implements VacancyDataSource {
             count: vacancy.count,
             start_date: vacancy.start_date,
             end_date: vacancy.end_date,
-            status: vacancy.status
+            status: vacancy.status,
+            job_type: vacancy.job_type,
+            description: vacancy.jobProfile?.description || '',
+            requirements: vacancy.jobProfile?.requirements || '',
+            additional_details: vacancy.additional_details || '',
+            work_location_type: vacancy.work_location_type || '',
         })) as VacancyCard[];
     }
 
@@ -809,7 +839,12 @@ export class VacancyRepositoryImpl implements VacancyDataSource {
                 status: vacancy.status,
                 selectors: selectors,
                 interviewers: interviewers,
-                vacancy_completion: vacancyCompletion
+                vacancy_completion: vacancyCompletion,
+                job_type: vacancy.job_type,
+                description: vacancy.jobProfile?.description || '',
+                requirements: vacancy.jobProfile?.requirements || '',
+                additional_details: vacancy.additional_details || '',
+                work_location_type: vacancy.work_location_type || '',
             } as VacancyCandidatePage;
         });
     }
