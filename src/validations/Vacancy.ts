@@ -116,3 +116,45 @@ export const updateVacancyValidation = Joi.object({
         'any.required': 'Performed by user ID is required'
         }),
 });
+
+export const updateCareerPageDetailsValidation = Joi.object({
+    vacancy_id: Joi.number().integer().positive().required().messages({
+        'number.base': 'Vacancy ID must be a number',
+        'number.integer': 'Vacancy ID must be an integer',
+        'number.positive': 'Vacancy ID must be a positive number',
+        'any.required': 'Vacancy ID is required'
+        }),
+    job_type: Joi.string().messages({
+        'string.base': 'Job type must be a string',
+        'any.only': 'Job type must be one of Full-Time, Part-Time, Contract, Internship, Temporary',
+        'any.required': 'Job type is required'
+        }),
+    description: Joi.string().min(10).max(5000).messages({
+        'string.base': 'Description must be a string',
+        'string.min': 'Description must be at least 10 characters long',
+        'string.max': 'Description must be at most 5000 characters long',
+        'any.required': 'Description is required'
+        }),
+    requirements: Joi.string().min(10).max(5000).messages({
+        'string.base': 'Requirements must be a string',
+        'string.min': 'Requirements must be at least 10 characters long',
+        'string.max': 'Requirements must be at most 5000 characters long',
+        'any.required': 'Requirements are required'
+        }),
+    additional_details: Joi.string().min(0).max(5000).allow(null, '').messages({
+        'string.base': 'Additional details must be a string',
+        'string.min': 'Additional details must be at least 0 characters long',
+        'string.max': 'Additional details must be at most 5000 characters long',
+        }),
+    work_location_type: Joi.string().messages({
+        'string.base': 'Work location type must be a string',
+        'any.only': 'Work location type must be one of On-site, Remote, Hybrid',
+        'any.required': 'Work location type is required'
+        }),
+    performedByUserId: Joi.number().integer().positive().required().messages({
+        'number.base': 'Performed by user ID must be a number',
+        'number.integer': 'Performed by user ID must be an integer',
+        'number.positive': 'Performed by user ID must be a positive number',
+        'any.required': 'Performed by user ID is required'
+        }),
+});

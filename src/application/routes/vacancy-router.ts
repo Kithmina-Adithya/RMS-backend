@@ -3,7 +3,7 @@ import successCodes from "../../config/success.codes";
 import { GetActiveVacanciesByDepartmentIdUseCase, GetActiveVacanciesUseCase, GetAllVacanciesUseCase, GetAllVacancyCardsUseCase, GetApplicationIdsByVacancyIdUseCase, GetSelectorsByVacancyIdUseCase, GetVacancyByDepartmentIdUseCase, GetVacancyByIdUseCase } from '../../domain/use-cases/vacancy_use_cases/get-all-vacancy-details';
 import { VacancyRepositoryImpl } from '../../data/data-sources/postgresql/vacancy-data-source';
 import { validationMiddleware } from '../middlewares/validation.middleware';
-import { createVacancyValidation, updateVacancyValidation } from '../../validations/Vacancy';
+import { createVacancyValidation, updateCareerPageDetailsValidation, updateVacancyValidation } from '../../validations/Vacancy';
 import { CreateVacancy } from '../../domain/use-cases/vacancy_use_cases/create-vacancy';
 import { UserRepositoryImpl } from '../../domain/repositories/user-repository';
 import { PostgreSQLUserDataSource } from '../../data/data-sources/postgresql/user-data-source';
@@ -470,7 +470,7 @@ export default function VacancyRouter() {
     });
 
     // Update Career Page Vacancy details
-    vacancyRouter.put('/career-page/update', validationMiddleware(updateVacancyValidation), async (req: Request, res: Response) => {
+    vacancyRouter.put('/career-page/update', validationMiddleware(updateCareerPageDetailsValidation), async (req: Request, res: Response) => {
         try {
             const vacancy = await updateCareerPageVacancyUseCase.execute(req.body);
             res.status(200).json({
