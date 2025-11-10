@@ -24,6 +24,16 @@ export class CreateJobProfilesTable1691500000000 implements MigrationInterface {
                     type: "integer"
                 },
                 {
+                    name: "description",
+                    type: "text",
+                    isNullable: true
+                },
+                {
+                    name: "requirements",
+                    type: "text",
+                    isNullable: true
+                },
+                {
                     name: "skills",
                     type: "text",
                     isNullable: true

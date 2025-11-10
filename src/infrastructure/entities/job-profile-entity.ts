@@ -16,6 +16,12 @@ export class JobProfileEntity {
   department_id!: number;
 
   @Column({ type: "text", nullable: true })
+  description?: string;
+
+  @Column({ type: "text", nullable: true })
+  requirements?: string;
+
+  @Column({ type: "text", nullable: true })
   skills?: string;
 
   @Column({ type: "text", nullable: true })

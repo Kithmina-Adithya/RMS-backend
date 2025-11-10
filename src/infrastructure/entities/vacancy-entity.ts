@@ -31,6 +31,9 @@ export class VacancyEntity {
   @Column({ type: "varchar", length: 255, nullable: true })
   additional_details?: string;
 
+  @Column({ type: "varchar", length: 50, default: "On-site" })
+  work_location_type!: string; // "Remote", "Hybrid", "On-site"
+
   @CreateDateColumn()
   created_at!: Date;
 

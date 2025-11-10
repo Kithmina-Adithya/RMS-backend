@@ -48,6 +48,12 @@ export class CreateVacancyTable1693150000002 implements MigrationInterface {
                     isNullable: true
                 },
                 {
+                    name: "work_location_type",
+                    type: "varchar",
+                    length: "50",
+                    default: "'On-site'"
+                },
+                {
                     name: "created_at",
                     type: "timestamp",
                     default: "CURRENT_TIMESTAMP"
