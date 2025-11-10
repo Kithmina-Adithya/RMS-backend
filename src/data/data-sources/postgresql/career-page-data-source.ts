@@ -66,16 +66,7 @@ export class VacancyPublicDataSourceImpl implements VacancyPublicDataSource {
         work_location_type: v.work_location_type,
         additional_details: v.additional_details || null,
         start_date: v.start_date,
-        end_date: v.end_date,
-        status: v.status,
-        recruited,
-        count: v.count,
-        skills: v.jobProfile?.skills || null,
-        values: v.jobProfile?.values || null,
-        knowledge: v.jobProfile?.knowledge || null,
-        experience: v.jobProfile?.experience || null,
-        certifications: v.jobProfile?.certifications || null,
-        created_at: v.created_at,
+        end_date: v.end_date
       };
     });
   }
