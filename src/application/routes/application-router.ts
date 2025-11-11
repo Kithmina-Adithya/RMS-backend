@@ -148,7 +148,7 @@ export default function ApplicationRouter() {
                 if (uploadedFiles && uploadedFiles.length > 0) {
                     cleanupFiles.cleanupFiles(uploadedFiles);
                 }
-
+                console.error('Error extracting candidate applications:', error);
                 res.status(ErrorHttpStatusCode.INTERNAL_SERVER_ERROR).json({
                     message: (error as Error).message,
                     success: false,

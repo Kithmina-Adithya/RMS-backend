@@ -85,6 +85,7 @@ export class CreateApplicationImpl implements CreateApplicationUseCase {
                 ErrorTypes.DATA
             );
         }
+        console.log('Checked candidate email existence', await this.applicationRepository.findByCandidateEmail(applicationData.email, applicationData.job_profile_id));
 
         // Check the phone number exists for the given job profile
         const candidateExistsByPhone = await this.applicationRepository.findByCandidatePhoneNumber(applicationData.phone_number, applicationData.job_profile_id);

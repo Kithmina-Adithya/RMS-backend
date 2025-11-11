@@ -31,7 +31,7 @@ export class ApplicationRepositoryImpl implements ApplicationDataSource {
         async getApplicationDetailsByJobProfileId(jobProfileId: number): Promise<ApplicationInfo[]> {
             const applications = await this.applicationRepository
                 .createQueryBuilder("application")
-                .leftJoinAndSelect("application.candidate", "candidate")
+                .leftJoinAndSelect("application.candidates", "candidates")
                 .leftJoinAndSelect("application.selector", "selector")
                 .where("application.job_profile_id = :jobProfileId", { jobProfileId })
                 .andWhere("application.status = :status", { status: "Pending" })
@@ -74,13 +74,14 @@ export class ApplicationRepositoryImpl implements ApplicationDataSource {
         async findByCandidateEmail(email: string, job_profile_id: number): Promise<ApplicationInfo | null> {
             const application = await this.applicationRepository
                 .createQueryBuilder("application")
-                .leftJoinAndSelect("application.candidate", "candidate")
+                .leftJoinAndSelect("application.candidates", "candidates")
                 .where("candidate.email = :email", { email })
                 .andWhere("application.job_profile_id = :jobProfileId", { jobProfileId: job_profile_id })
                 .getOne();
             if (!application) {
                 return null;
             }
+            console.log('Found application by email:', application);
             return {
                 application_id: application.application_id,
                 candidate_id: application.candidate_id,
@@ -94,7 +95,7 @@ export class ApplicationRepositoryImpl implements ApplicationDataSource {
         async findByCandidatePhoneNumber(phone_number: string, job_profile_id: number): Promise<ApplicationInfo | null> {
             const application = await this.applicationRepository
                 .createQueryBuilder("application")
-                .leftJoinAndSelect("application.candidate", "candidate")
+                .leftJoinAndSelect("application.candidates", "candidates")
                 .where("candidate.phone_number = :phone_number", { phone_number })
                 .andWhere("application.job_profile_id = :jobProfileId", { jobProfileId: job_profile_id })
                 .getOne();

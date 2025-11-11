@@ -4,64 +4,62 @@ import fs from 'fs';
 import config from '../../../config/config';
 import { ExtractCVsFromRequestUseCase } from '../../interfaces/use-cases/AI/extract_CVs-use-case';
 import { ExtractCVDetails } from '../../models/candidate';
-import { AwardIcon } from 'lucide-react';
-import path from 'path/win32';
+import path from 'path';
 
-const AI_BASE_URL = config.AI_BASE_URL; // AI base URL
-const CV_EXTRACT_ENDPOINT = '/extract/applications'; // AI endpoint for CV extraction
+const AI_BASE_URL = process.env.AI_BASE_URL; // AI base URL
+const CV_EXTRACT_ENDPOINT = '/api/extract/personal'; // AI endpoint for CV extraction
 
 export class CVExtractionService implements ExtractCVsFromRequestUseCase {
     async execute(job_profile_id: number, cvFiles: Express.Multer.File[]): Promise<ExtractCVDetails[]> {
         try {
-            const formData = new FormData();
-        
-            // Add job_profile_id to form data
-            formData.append('job_profile_id', job_profile_id.toString());
+            // Validate all files before processing
+            for (const file of cvFiles) {
+                const fileExtension = path.extname(file.originalname).toLowerCase();
+                if (fileExtension !== '.pdf') {
+                    throw new Error(`Invalid file type for ${file.originalname}. Only PDF files are allowed.`);
+                }
 
-            // check file extentions and mime types
-            const fileExtension = path.extname(cvFiles[0].originalname).toLowerCase();
-            if(fileExtension !== ".pdf"){
-                throw new Error('Invalid file type. Only PDF files are allowed.');
+                if (file.mimetype !== 'application/pdf') {
+                    throw new Error(`Invalid MIME type for ${file.originalname}. Only PDF files are allowed.`);
+                }
             }
 
-            // Check MIME type
-            if(cvFiles[0].mimetype !== 'application/pdf'){
-                throw new Error('Invalid file type. Only PDF files are allowed.');
-            }
+            // Process each CV file separately since AI expects single file
+            const allExtractedData: ExtractCVDetails[] = [];
 
-            // Add all CV files to form data
-            cvFiles.forEach((file, index) => {
-                formData.append('cvs', fs.createReadStream(file.path), {
+            for (const file of cvFiles) {
+                const formData = new FormData();
+                
+                // AI expects parameter name 'file', not 'cvs'
+                formData.append('file', fs.createReadStream(file.path), {
                     filename: file.originalname,
                     contentType: file.mimetype
                 });
-            });
 
-            // Make request to AI service
-            // const AIResponse = await axios.post(`${AI_BASE_URL}${CV_EXTRACT_ENDPOINT}`, formData, {
-            //     headers: {
-            //                 ...formData.getHeaders(),
-            //             },
-            //             timeout: 300000, // 5 minutes timeout for large files
-            //     });
+                // Make request to AI service for each file
+                const AIResponse = await axios.post(`${AI_BASE_URL}${CV_EXTRACT_ENDPOINT}`, formData, {
+                    headers: {
+                        ...formData.getHeaders(),
+                    },
+                    timeout: 300000, // 5 minutes timeout for large files
+                });
+                console.log(`The AI response': `, AIResponse.data);
 
-            // Give Some Sample Data, for the response
-            const sampleData: ExtractCVDetails[] = [
-                {
-                    name: "John Doe",
-                    email: "john.doe@example.com",
-                    phone_number: "+1234567890",
-                    job_profile_id: job_profile_id,
-                },
-                {
-                    name: "Jane Smith",
-                    email: "jane.smith@example.com",
-                    phone_number: "+0987654321",
-                    job_profile_id: job_profile_id,
+                // Add job_profile_id to each extracted CV detail
+                const extractedData = AIResponse.data;
+                if (Array.isArray(extractedData)) {
+                    extractedData.forEach(cv => {
+                        cv.job_profile_id = job_profile_id;
+                    });
+                    allExtractedData.push(...extractedData);
+                } else {
+                    // If single object returned
+                    extractedData.job_profile_id = job_profile_id;
+                    allExtractedData.push(extractedData);
                 }
-            ];
-            // return AIResponse.data;
-            return sampleData;
+            }
+
+            return allExtractedData;
         } catch (error) {
             if (axios.isAxiosError(error)) {
                 throw new Error(
@@ -83,4 +81,3 @@ export class CleanupService {
         });
     }
 }
-

@@ -218,48 +218,24 @@ export default function JobProfileRouter() {
                         message: "PDF file is required"
                     });
                 }
+                const additionalData = req.body;
 
                 // Extract job profile data using AI model
-                const jobProfile = await jobProfilePdfService.execute(req.file, req.body);
+                const jobProfileData = await jobProfilePdfService.execute(req.file, additionalData);
                 // const jobProfile = await createJobProfileUseCase.execute(jobProfileData);
-
-                res.status(201).json({
+                console.log("Extracted Job Profile Data from PDF:", jobProfileData);
+                // Return success response to frontend
+                res.status(200).json({
                     success: true,
-                    message: "Job profile created successfully",
-                    data: {
-                        jobProfile,
-                        extractedSections: Object.keys(jobProfile).filter(key => 
-                            Array.isArray(jobProfile[key as keyof typeof jobProfile]) && 
-                            (jobProfile[key as keyof typeof jobProfile] as string[]).length > 0
-                        )
-                    }
+                    message: 'Job profile extracted successfully',
+                    data: jobProfileData
                 });
             } catch (error) {
-                // Determine appropriate status code based on error type
-                let statusCode = 500;
-                let errorMessage = "Failed to create job profile";
-
-                if (error instanceof Error) {
-                    errorMessage = error.message;
-                    
-                    // Set specific status codes for different error types
-                    if (error.message.includes('Invalid file type') || 
-                        error.message.includes('PDF file is required')) {
-                        statusCode = 400; // Bad Request
-                    } else if (error.message.includes('Unable to connect') || 
-                            error.message.includes('AI service is running')) {
-                        statusCode = 503; // Service Unavailable
-                    } else if (error.message.includes('timed out')) {
-                        statusCode = 408; // Request Timeout
-                    } else if (error.message.includes('AI model server error')) {
-                        statusCode = 502; // Bad Gateway
-                    }
-                }
-
-                res.status(statusCode).json({
+                console.error("Error creating job profile from PDF:", error);
+                res.status(500).json({
                     success: false,
-                    message: errorMessage,
-                    error: error instanceof Error ? error.message : "Unknown error occurred"
+                    message: "Failed to create job profile from PDF",
+                    error: error instanceof Error ? error.message : "Unknown error"
                 });
             }
         }
