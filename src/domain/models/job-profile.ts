@@ -61,6 +61,7 @@ export interface JobProfileResponse {
   knowledge?: string;
   experience?: string;
   certifications?: string;
+  requirements?: string;
   carder_amount?: number;
   reporting_job_id?: number;
   status: string;

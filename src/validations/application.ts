@@ -10,7 +10,8 @@ export const saveApplicationValidation = Joi.object({
         'string.empty': 'Email is required',
         'string.email': 'Email must be a valid email address'
     }),
-    phone_number: Joi.string().pattern(/^[0-9+\-() ]{7,15}$/).optional().messages({
+    phone_number: Joi.string().pattern(/^[0-9+\-() ]{7,15}$/).required().messages({
+        'string.empty': 'Phone number is required',
         'string.pattern.base': 'Phone number must be a valid format'
     }),
     performedByUserId: Joi.number().integer().positive().required().messages({
@@ -24,5 +25,11 @@ export const saveApplicationValidation = Joi.object({
         'number.integer': 'Job Profile ID must be an integer',
         'number.positive': 'Job Profile ID must be positive',
         'any.required': 'Job Profile ID is required'
+    }),
+    stored_cv_filename: Joi.string().optional().allow(''),
+    stored_cv_path: Joi.string().optional().allow(''),
+    extractedData: Joi.object().required().messages({
+        'any.required': 'Extracted CV data is required',
+        'object.base': 'Extracted data must be an object'
     })
 });

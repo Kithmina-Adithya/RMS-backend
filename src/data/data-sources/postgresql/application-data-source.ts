@@ -31,7 +31,7 @@ export class ApplicationRepositoryImpl implements ApplicationDataSource {
         async getApplicationDetailsByJobProfileId(jobProfileId: number): Promise<ApplicationInfo[]> {
             const applications = await this.applicationRepository
                 .createQueryBuilder("application")
-                .leftJoinAndSelect("application.candidates", "candidates")
+                .leftJoinAndSelect("application.candidate", "candidate")
                 .leftJoinAndSelect("application.selector", "selector")
                 .where("application.job_profile_id = :jobProfileId", { jobProfileId })
                 .andWhere("application.status = :status", { status: "Pending" })
@@ -70,18 +70,36 @@ export class ApplicationRepositoryImpl implements ApplicationDataSource {
             return count;
         }
 
-        // Find the application by candidate email for the given job profile
-        async findByCandidateEmail(email: string, job_profile_id: number): Promise<ApplicationInfo | null> {
+        // Find the application by candidate email and phone number for the given job profile
+        async findByCandidateEmailAndPhone(email: string, phone_number: string, job_profile_id: number): Promise<ApplicationInfo | null> {
+            
+            // Helper function to normalize phone number (remove spaces, dashes, parentheses, and country code)
+            const normalizePhone = (phone: string): string => {
+                return phone.replace(/[\s\-\(\)\+]/g, '').replace(/^94/, '0');
+            };
+            
+            // First, find by email and job profile
             const application = await this.applicationRepository
                 .createQueryBuilder("application")
-                .leftJoinAndSelect("application.candidates", "candidates")
+                .leftJoinAndSelect("application.candidate", "candidate")
+                .leftJoinAndSelect("application.selector", "selector")
                 .where("candidate.email = :email", { email })
                 .andWhere("application.job_profile_id = :jobProfileId", { jobProfileId: job_profile_id })
                 .getOne();
+            
             if (!application) {
                 return null;
             }
-            console.log('Found application by email:', application);
+            
+            // Normalize both phone numbers for comparison
+            const normalizedSearchPhone = normalizePhone(phone_number);
+            const normalizedDbPhone = normalizePhone(application.candidate.phone_number || '');
+
+            // Check if normalized phone numbers match
+            if (normalizedSearchPhone !== normalizedDbPhone) {
+                return null;
+            }
+            
             return {
                 application_id: application.application_id,
                 candidate_id: application.candidate_id,
@@ -95,7 +113,7 @@ export class ApplicationRepositoryImpl implements ApplicationDataSource {
         async findByCandidatePhoneNumber(phone_number: string, job_profile_id: number): Promise<ApplicationInfo | null> {
             const application = await this.applicationRepository
                 .createQueryBuilder("application")
-                .leftJoinAndSelect("application.candidates", "candidates")
+                .leftJoinAndSelect("application.candidate", "candidate")
                 .where("candidate.phone_number = :phone_number", { phone_number })
                 .andWhere("application.job_profile_id = :jobProfileId", { jobProfileId: job_profile_id })
                 .getOne();
@@ -464,5 +482,52 @@ export class ApplicationRepositoryImpl implements ApplicationDataSource {
 
             await this.vacancyRepository.save(vacancy);
             return true;
+        }
+
+        async updateScores(applicationId: number, scores: {
+            knowledge_score?: number;
+            skill_score?: number;
+            value_score?: number;
+            experience_score?: number;
+            certification_score?: number;
+            AI_report_link?: string;
+        }): Promise<boolean> {
+            try {
+                const application = await this.applicationRepository.findOne({ 
+                    where: { application_id: applicationId } 
+                });
+                
+                if (!application) {
+                    return false;
+                }
+
+                // Update the scores
+                if (scores.knowledge_score !== undefined) {
+                    application.knowledge_score = scores.knowledge_score;
+                }
+                if (scores.skill_score !== undefined) {
+                    application.skill_score = scores.skill_score;
+                }
+                if (scores.value_score !== undefined) {
+                    application.value_score = scores.value_score;
+                }
+                if (scores.experience_score !== undefined) {
+                    application.experience_score = scores.experience_score;
+                }
+                if (scores.certification_score !== undefined) {
+                    application.certification_score = scores.certification_score;
+                }
+                if (scores.AI_report_link !== undefined) {
+                    application.AI_report_link = scores.AI_report_link;
+                }
+
+                application.updated_at = new Date();
+
+                await this.applicationRepository.save(application);
+                return true;
+            } catch (error) {
+                console.error('Error updating application scores:', error);
+                return false;
+            }
         }
 }

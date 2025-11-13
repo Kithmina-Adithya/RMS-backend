@@ -1,5 +1,4 @@
 // AI Model Response Interfaces
-
 export interface KnowledgeSection {
     degree_levels: string[];
     fields: string[];

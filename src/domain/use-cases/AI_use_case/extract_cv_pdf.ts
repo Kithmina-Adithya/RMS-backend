@@ -7,7 +7,7 @@ import { ExtractCVDetails } from '../../models/candidate';
 import path from 'path';
 
 const AI_BASE_URL = process.env.AI_BASE_URL; // AI base URL
-const CV_EXTRACT_ENDPOINT = '/api/extract/personal'; // AI endpoint for CV extraction
+const CV_EXTRACT_ENDPOINT = '/api/extract/cv'; // AI endpoint for CV extraction
 
 export class CVExtractionService implements ExtractCVsFromRequestUseCase {
     async execute(job_profile_id: number, cvFiles: Express.Multer.File[]): Promise<ExtractCVDetails[]> {
@@ -31,9 +31,10 @@ export class CVExtractionService implements ExtractCVsFromRequestUseCase {
                 const formData = new FormData();
                 
                 // AI expects parameter name 'file', not 'cvs'
+                // Use file path for disk storage
                 formData.append('file', fs.createReadStream(file.path), {
                     filename: file.originalname,
-                    contentType: file.mimetype
+                    contentType: file.mimetype,
                 });
 
                 // Make request to AI service for each file
@@ -45,16 +46,20 @@ export class CVExtractionService implements ExtractCVsFromRequestUseCase {
                 });
                 console.log(`The AI response': `, AIResponse.data);
 
-                // Add job_profile_id to each extracted CV detail
+                // Add job_profile_id and stored filename to each extracted CV detail
                 const extractedData = AIResponse.data;
                 if (Array.isArray(extractedData)) {
                     extractedData.forEach(cv => {
                         cv.job_profile_id = job_profile_id;
+                        cv.stored_cv_filename = file.filename; // Add stored filename
+                        cv.stored_cv_path = file.path; // Add full path for reference
                     });
                     allExtractedData.push(...extractedData);
                 } else {
                     // If single object returned
                     extractedData.job_profile_id = job_profile_id;
+                    extractedData.stored_cv_filename = file.filename; // Add stored filename
+                    extractedData.stored_cv_path = file.path; // Add full path for reference
                     allExtractedData.push(extractedData);
                 }
             }
@@ -72,10 +77,11 @@ export class CVExtractionService implements ExtractCVsFromRequestUseCase {
 }
 
 export class CleanupService {
-    // Clean up temporary files
+    // Clean up temporary files (only for disk storage)
     cleanupFiles(files: Express.Multer.File[]): void {
         files.forEach((file) => {
-            if (fs.existsSync(file.path)) {
+            // Only try to delete if file.path exists (disk storage)
+            if (file.path && fs.existsSync(file.path)) {
                 fs.unlinkSync(file.path);
             }
         });

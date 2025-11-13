@@ -35,6 +35,8 @@ export interface ExtractCVDetails {
     email: string;
     phone_number?: string;
     job_profile_id: number;
+    stored_cv_filename?: string; // Filename of stored CV on disk
+    stored_cv_path?: string; // Full path to stored CV
 }
 
 export interface GetCandidateAll {

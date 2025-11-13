@@ -11,9 +11,9 @@ export interface ApplicationDataSource {
 
     // Get shortlisting count
     getShortlistCountsForVacancies(job_profile_id: number): Promise<number>;
-    
-    
-    findByCandidateEmail(email: string, job_profile_id: number): Promise<ApplicationInfo | null>;
+
+
+    findByCandidateEmailAndPhone(email: string, phone_number: string, job_profile_id: number): Promise<ApplicationInfo | null>;
     findByCandidatePhoneNumber(phone_number: string, job_profile_id: number): Promise<ApplicationInfo | null>;
 
     create(candidateData: Candidate, applicationData: CreateApplicationRequest): Promise<ApplicationData>;

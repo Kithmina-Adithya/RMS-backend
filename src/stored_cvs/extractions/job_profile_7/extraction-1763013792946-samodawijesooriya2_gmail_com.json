@@ -1,0 +1,401 @@
+{
+  "PersonalInfo": {
+    "full_name": "SAMODA WIJESOORIYA",
+    "email": "samodawijesooriya2@gmail.com",
+    "phone": "+94 70 380 4216",
+    "address": null
+  },
+  "Knowledge": [
+    {
+      "degree": "B.Sc. (Hons) in Management and Information Technology",
+      "field": "Management and Information Technology",
+      "institution": "University of Kelaniya, Sri Lanka",
+      "location": "Sri Lanka",
+      "start_date": "2023",
+      "end_date": null,
+      "ongoing": true,
+      "gpa": "3.67",
+      "honors": [],
+      "notable_courses": [],
+      "thesis": null
+    },
+    {
+      "degree": "GCE (A/L) in Physical Science Stream",
+      "field": "Physical Science",
+      "institution": "Rivisanda Central College, Aranayaka",
+      "location": "Aranayaka",
+      "start_date": "2013",
+      "end_date": "2022",
+      "ongoing": false,
+      "gpa": null,
+      "honors": [],
+      "notable_courses": [],
+      "thesis": null
+    }
+  ],
+  "Skills": {
+    "categories": [
+      {
+        "name": "Programming",
+        "items": [
+          "Python",
+          "Java",
+          "Django",
+          "Flutter",
+          "Kotlin",
+          "Apex",
+          "C",
+          "C++"
+        ]
+      },
+      {
+        "name": "Libraries/Frameworks",
+        "items": [
+          "React",
+          "Node.js",
+          "Express",
+          "Django",
+          "Flask",
+          "FastAPI",
+          "Hugging Face",
+          "Pinecone"
+        ]
+      },
+      {
+        "name": "Databases",
+        "items": [
+          "MySQL",
+          "MongoDB",
+          "Firebase"
+        ]
+      },
+      {
+        "name": "Cloud",
+        "items": [
+          "Salesforce"
+        ]
+      },
+      {
+        "name": "Big Data/Streaming",
+        "items": [
+          "Arduino"
+        ]
+      },
+      {
+        "name": "MLOps/DevOps",
+        "items": [
+          "Salesforce Tools"
+        ]
+      },
+      {
+        "name": "Testing/CI/CD",
+        "items": []
+      },
+      {
+        "name": "Infra as Code",
+        "items": []
+      },
+      {
+        "name": "Visualization",
+        "items": [
+          "Adobe Photoshop",
+          "Adobe Premiere Pro",
+          "Figma",
+          "Canva"
+        ]
+      },
+      {
+        "name": "OS/Shell",
+        "items": []
+      },
+      {
+        "name": "Security",
+        "items": []
+      },
+      {
+        "name": "Other",
+        "items": []
+      }
+    ],
+    "flat": [
+      "Adobe Photoshop",
+      "Adobe Premiere Pro",
+      "Apex",
+      "Arduino",
+      "C",
+      "C++",
+      "Canva",
+      "Django",
+      "Express",
+      "Figma",
+      "Firebase",
+      "Flutter",
+      "Hugging Face",
+      "Java",
+      "Kotlin",
+      "MongoDB",
+      "MySQL",
+      "Node.js",
+      "Pinecone",
+      "Python",
+      "React",
+      "Salesforce",
+      "Salesforce Tools"
+    ]
+  },
+  "Values": [
+    "leadership",
+    "teamwork",
+    "communication",
+    "adaptability",
+    "ownership",
+    "innovation",
+    "problem-solving",
+    "resourcefulness",
+    "collaboration"
+  ],
+  "Experience": {
+    "ProjectExperiences": [
+      {
+        "title": "Chattermind AI",
+        "organization": null,
+        "start_date": null,
+        "end_date": null,
+        "ongoing": false,
+        "tech_stack": [
+          "Hugging Face",
+          "Pinecone",
+          "Django",
+          "Python"
+        ],
+        "summary": "Design and Developed Chattermind AI",
+        "bullets": [
+          "Enabling users to upload personalized documents",
+          "Generates customizable chatbots tailored for individual or business use",
+          "Offering intelligent, document-based responses"
+        ]
+      },
+      {
+        "title": "Inventory Management System",
+        "organization": null,
+        "start_date": null,
+        "end_date": null,
+        "ongoing": false,
+        "tech_stack": [
+          "HTML",
+          "CSS",
+          "JavaScript",
+          "PHP"
+        ],
+        "summary": "Design and Developed Inventory Management System",
+        "bullets": [
+          "Manage product listings, user interactions, and orders",
+          "Supports browsing, purchasing, and basic inventory control for an online electronics store"
+        ]
+      },
+      {
+        "title": "Android Recipe App",
+        "organization": null,
+        "start_date": null,
+        "end_date": null,
+        "ongoing": false,
+        "tech_stack": [
+          "Java",
+          "Android Studio",
+          "Firebase"
+        ],
+        "summary": "Design and Developed Android Recipe App",
+        "bullets": [
+          "Allow users to add, edit, delete, and view recipes",
+          "Recipes include YouTube video tutorials, step-by-step instructions, and a full list of ingredients for easy cooking"
+        ]
+      },
+      {
+        "title": "Calculator App",
+        "organization": null,
+        "start_date": null,
+        "end_date": null,
+        "ongoing": false,
+        "tech_stack": [
+          "Flutter"
+        ],
+        "summary": "Design and Developed Calculator App",
+        "bullets": [
+          "Ensure seamless performance on both Android and iOS devices",
+          "Delivers a consistent UI/UX, efficient functionality, and native-like responsiveness across platforms"
+        ]
+      },
+      {
+        "title": "Revolutional Neck Pillow",
+        "organization": "Arduino Technolog",
+        "start_date": null,
+        "end_date": null,
+        "ongoing": false,
+        "tech_stack": [
+          "Arduino"
+        ],
+        "summary": "Invented Revolutional Neck Pillow",
+        "bullets": [
+          "Enhance travel comfort with vibration alerts and destination monitoring",
+          "The pillow gently wakes the user before reaching their stop, preventing missed destinations"
+        ]
+      },
+      {
+        "title": "IOT based Fish Tank Management System",
+        "organization": null,
+        "start_date": null,
+        "end_date": null,
+        "ongoing": true,
+        "tech_stack": [
+          "Arduino",
+          "MERN stack"
+        ],
+        "summary": "IOT based Fish Tank Management System",
+        "bullets": [
+          "Currently developing to monitor and maintain environmental conditions in a fish tank",
+          "Collected data will used to automate control and replicate optimal settings across other IoT-based aquatic systems"
+        ]
+      },
+      {
+        "title": "Photography Management System",
+        "organization": null,
+        "start_date": "2025",
+        "end_date": null,
+        "ongoing": true,
+        "tech_stack": [
+          "React.js",
+          "Node.js",
+          "Express",
+          "MySQL"
+        ],
+        "summary": "Designed and Developed Photography Management System",
+        "bullets": [
+          "Web-based platform handles customer bookings, event package viewing, and on-day calendar management",
+          "Efficiently handles photographer scheduling, payment tracking and reporting"
+        ]
+      }
+    ],
+    "WorkExperiences": [
+      {
+        "role": "PR Coordinator",
+        "company": "Rotaract Club, University of Keleniya",
+        "location": null,
+        "start_date": null,
+        "end_date": null,
+        "ongoing": false,
+        "summary": null,
+        "bullets": []
+      },
+      {
+        "role": "Coast Guards",
+        "company": null,
+        "location": null,
+        "start_date": null,
+        "end_date": null,
+        "ongoing": false,
+        "summary": null,
+        "bullets": []
+      },
+      {
+        "role": "Teaching IT in Deaf School",
+        "company": null,
+        "location": null,
+        "start_date": null,
+        "end_date": null,
+        "ongoing": false,
+        "summary": null,
+        "bullets": []
+      },
+      {
+        "role": "HR Coordinator",
+        "company": "LED Club, University of Kelaniya",
+        "location": null,
+        "start_date": null,
+        "end_date": null,
+        "ongoing": false,
+        "summary": null,
+        "bullets": []
+      },
+      {
+        "role": "Member of Marketing Team",
+        "company": "Gavel Club, University of Kelaniya",
+        "location": null,
+        "start_date": null,
+        "end_date": null,
+        "ongoing": false,
+        "summary": null,
+        "bullets": []
+      },
+      {
+        "role": "Event and Logistic Coordinator",
+        "company": "Rotaract Club, University of Kelaniya",
+        "location": null,
+        "start_date": null,
+        "end_date": null,
+        "ongoing": false,
+        "summary": "Event and Logistic Coordinator",
+        "bullets": []
+      },
+      {
+        "role": "School Senior Prefect",
+        "company": "Rivisanda Central College, Aranayaka",
+        "location": null,
+        "start_date": null,
+        "end_date": null,
+        "ongoing": false,
+        "summary": null,
+        "bullets": []
+      },
+      {
+        "role": "Volunteer",
+        "company": "Clean Ocean Force Team",
+        "location": null,
+        "start_date": null,
+        "end_date": null,
+        "ongoing": false,
+        "summary": null,
+        "bullets": []
+      }
+    ]
+  },
+  "Certifications": [
+    {
+      "name": "Certificate in Computer Application Course",
+      "issuer": "MAYANTHA DISSANAYAKE VOCATIONAL TRAINING CENTER",
+      "date": "2025",
+      "credential_id": null,
+      "url": null
+    }
+  ],
+  "Additional": {
+    "languages": [
+      "Sinhalese",
+      "English"
+    ],
+    "awards": [
+      "Finalists of Hackfest 2025"
+    ],
+    "publications": [],
+    "volunteering": [
+      "Clean Ocean Force Team",
+      "Rotaract Club, University of Kelaniya",
+      "Teaching IT in Deaf School"
+    ],
+    "interests": [
+      "Photography/Videography",
+      "Creative Writing"
+    ],
+    "links": [
+      "https://www.linkedin.com/in/samodawijesooriya",
+      "https://github.com/SamodaWijesooriya"
+    ],
+    "other": [
+      "HARDWARE PROJECTS: Invented Revolutional Neck Pillow",
+      "SOFTWARE PROJECTS: IOT based Fish Tank Management System",
+      "Photography Management System"
+    ]
+  },
+  "job_profile_id": 7,
+  "stored_cv_filename": "cv-1763013729064-105349364-SamodaWIjesooriyaCV.pdf",
+  "stored_cv_path": "C:\\projects\\orel_rms\\src\\stored_cvs\\job_profile_7\\cv-1763013729064-105349364-SamodaWIjesooriyaCV.pdf"
+}

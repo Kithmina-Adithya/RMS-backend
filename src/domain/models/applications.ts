@@ -13,11 +13,11 @@ export interface CreateApplicationRequest {
     phone_number?: string;
     job_profile_id: number;
     performedByUserId: number;
-    skills_score?: string;
-    values_score?: string;
-    knowledge_score?: string;
-    experience_score?: string;
-    certifications_score?: string;
+    skills_score?: number;
+    values_score?: number;
+    knowledge_score?: number;
+    experience_score?: number;
+    certifications_score?: number;
     AI_report_link?: string;
     CV_PDF_link?: string;
     vacancy_id?: number;
@@ -25,6 +25,10 @@ export interface CreateApplicationRequest {
     created_at?: Date;
     updated_at?: Date;
     status?: string;
+    cv_storage_key?: string;
+    stored_cv_filename?: string;
+    stored_cv_path?: string;
+    extractedData?: any; // The full extracted CV data from AI
 }
 
 export interface ApplicationData {

@@ -1,6 +1,7 @@
 export enum ErrorTypes {
     BUSINESS="BUSINESS",
     SYSTEM="SYSTEM",
-    DATA="DATA"
+    DATA="DATA",
+    EXTERNAL_SERVICE="EXTERNAL_SERVICE"
   };
   
