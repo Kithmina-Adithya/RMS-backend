@@ -81,15 +81,15 @@ export class SaveApplicationWithExtractedDataUseCase {
         }
 
         // Check the performedByUserId is valid
-        const isValidUser = await this.userRepository.findById(applicationData.performedByUserId);
-        if (!isValidUser) {
-            throw new BadRequestError(
-                ErrorCodes.E8,
-                "User does not exist",
-                true,
-                ErrorTypes.DATA
-            );
-        }
+        // const isValidUser = await this.userRepository.findById(applicationData.performedByUserId);
+        // if (!isValidUser) {
+        //     throw new BadRequestError(
+        //         ErrorCodes.E8,
+        //         "User does not exist",
+        //         true,
+        //         ErrorTypes.DATA
+        //     );
+        // }
 
         // Check the candidate email exists for the given job profile
         const candidateExistsByEmail = await this.applicationRepository.findByCandidateEmailAndPhone(

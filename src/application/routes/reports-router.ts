@@ -20,6 +20,11 @@ import { GetDepartmentHeadsReport } from "../../domain/use-cases/reports-and-ana
 import { GetAllUserActivityReports } from "../../domain/use-cases/reports-and-analysis.ts/get-user-activity-reports";
 import { GetAllCandidatesReport } from "../../domain/use-cases/reports-and-analysis.ts/get-all-candidate-reports";
 import { GetFeedbackReport } from "../../domain/use-cases/reports-and-analysis.ts/get-all-feedback-reports";
+import { GetAllJobProfilesReports } from "../../domain/use-cases/reports-and-analysis.ts/get-all-job-profiles-reports";
+import { GetActiveVacanciesReports } from "../../domain/use-cases/reports-and-analysis.ts/get-active-vacancies-reports";
+import { GetClosedVacanciesReports } from "../../domain/use-cases/reports-and-analysis.ts/get-closed-vacancies-reports";
+import { GetVacancyWiseApplicationsReports } from "../../domain/use-cases/reports-and-analysis.ts/get-vacancy-wise-applications-reports";
+import { GetRecruitmentSummaryReports } from "../../domain/use-cases/reports-and-analysis.ts/get-recruitment-summary-reports";
 
 export default function ReportsRouter() {
     const reportsRouter = express.Router();
@@ -47,6 +52,11 @@ export default function ReportsRouter() {
     const getUserActivityReportsUseCase = new GetAllUserActivityReports(reportAndAnalysisRepository);  
     const getAllCandidatesReportUseCase = new GetAllCandidatesReport(reportAndAnalysisRepository);
     const getFeedbackReportUseCase = new GetFeedbackReport(reportAndAnalysisRepository);
+    const getAllJobProfilesReportsUseCase = new GetAllJobProfilesReports(reportAndAnalysisRepository);
+    const getActiveVacanciesReportsUseCase = new GetActiveVacanciesReports(reportAndAnalysisRepository);
+    const getClosedVacanciesReportsUseCase = new GetClosedVacanciesReports(reportAndAnalysisRepository);
+    const getVacancyWiseApplicationsReportsUseCase = new GetVacancyWiseApplicationsReports(reportAndAnalysisRepository);
+    const getRecruitmentSummaryReportsUseCase = new GetRecruitmentSummaryReports(reportAndAnalysisRepository);
 
     // get summary details
     reportsRouter.get("/summary-details", async (req: Request, res: Response) => {
@@ -142,6 +152,76 @@ export default function ReportsRouter() {
             await ExcelGenerator.generateFeedbackReport(feedbackReport, res);
         } catch (error) {
             console.error("Error downloading Feedback report:", error);
+            res.status(ErrorHttpStatusCode.INTERNAL_SERVER_ERROR).json({
+                success: false,
+                message: error instanceof Error ? error.message : "Internal Server Error",
+            });
+        }
+    });
+
+    // All Job Profiles Report
+    reportsRouter.get("/download/all-job-profiles", async (req: Request, res: Response) => {
+        try {
+            const jobProfilesReport = await getAllJobProfilesReportsUseCase.execute();
+            await ExcelGenerator.generateAllJobProfilesReport(jobProfilesReport, res);
+        } catch (error) {
+            console.error("Error downloading All Job Profiles report:", error);
+            res.status(ErrorHttpStatusCode.INTERNAL_SERVER_ERROR).json({
+                success: false,
+                message: error instanceof Error ? error.message : "Internal Server Error",
+            });
+        }
+    });
+
+    // Active Vacancies Report
+    reportsRouter.get("/download/active-vacancies", async (req: Request, res: Response) => {
+        try {
+            const activeVacanciesReport = await getActiveVacanciesReportsUseCase.execute();
+            await ExcelGenerator.generateActiveVacanciesReport(activeVacanciesReport, res);
+        } catch (error) {
+            console.error("Error downloading Active Vacancies report:", error);
+            res.status(ErrorHttpStatusCode.INTERNAL_SERVER_ERROR).json({
+                success: false,
+                message: error instanceof Error ? error.message : "Internal Server Error",
+            });
+        }
+    });
+
+    // Closed Vacancies Report
+    reportsRouter.get("/download/closed-vacancies", async (req: Request, res: Response) => {
+        try {
+            const closedVacanciesReport = await getClosedVacanciesReportsUseCase.execute();
+            await ExcelGenerator.generateClosedVacanciesReport(closedVacanciesReport, res);
+        } catch (error) {
+            console.error("Error downloading Closed Vacancies report:", error);
+            res.status(ErrorHttpStatusCode.INTERNAL_SERVER_ERROR).json({
+                success: false,
+                message: error instanceof Error ? error.message : "Internal Server Error",
+            });
+        }
+    });
+
+    // Vacancy-wise Applications Report
+    reportsRouter.get("/download/vacancy-wise-applications", async (req: Request, res: Response) => {
+        try {
+            const vacancyWiseApplicationsReport = await getVacancyWiseApplicationsReportsUseCase.execute();
+            await ExcelGenerator.generateVacancyWiseApplicationsReport(vacancyWiseApplicationsReport, res);
+        } catch (error) {
+            console.error("Error downloading Vacancy-wise Applications report:", error);
+            res.status(ErrorHttpStatusCode.INTERNAL_SERVER_ERROR).json({
+                success: false,
+                message: error instanceof Error ? error.message : "Internal Server Error",
+            });
+        }
+    });
+
+    // Recruitment Summary Report
+    reportsRouter.get("/download/recruitment-summary", async (req: Request, res: Response) => {
+        try {
+            const recruitmentSummaryReport = await getRecruitmentSummaryReportsUseCase.execute();
+            await ExcelGenerator.generateRecruitmentSummaryReport(recruitmentSummaryReport, res);
+        } catch (error) {
+            console.error("Error downloading Recruitment Summary report:", error);
             res.status(ErrorHttpStatusCode.INTERNAL_SERVER_ERROR).json({
                 success: false,
                 message: error instanceof Error ? error.message : "Internal Server Error",

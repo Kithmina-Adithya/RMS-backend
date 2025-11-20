@@ -1,5 +1,5 @@
 import ExcelJS from 'exceljs';
-import { AllCandidatesReportData, AllUsersReportData, DepartmentHeadsReportData, FeedbackReportData, HRUsersReportData, UserActivityReportData } from "../../models/reports-and-analysis";
+import { ActiveVacanciesReportData, AllCandidatesReportData, AllJobProfilesReportData, AllUsersReportData, ClosedVacanciesReportData, DepartmentHeadsReportData, FeedbackReportData, HRUsersReportData, RecruitmentSummaryReportData, UserActivityReportData, VacancyWiseApplicationsReportData } from "../../models/reports-and-analysis";
 import { Response } from "express";
 
 export class ExcelGenerator {
@@ -37,7 +37,7 @@ export class ExcelGenerator {
             department: user.department,
             jobProfile: user.jobProfile,
             isActive: user.isActive ? 'Yes' : 'No',
-            createdAt: user.createdAt.toISOString().split('T')[0]
+            createdAt: user.createdAt
         });
         });
 
@@ -71,7 +71,7 @@ export class ExcelGenerator {
             email: user.email,
             accessLevel: user.accessLevel,
             isActive: user.isActive ? 'Yes' : 'No',
-            createdAt: user.createdAt.toISOString().split('T')[0]
+            createdAt: user.createdAt
         });
         });
 
@@ -105,7 +105,7 @@ export class ExcelGenerator {
             email: head.email,
             department: head.department,
             jobProfile: head.jobProfile,
-            createdAt: head.createdAt.toISOString().split('T')[0]
+            createdAt: head.createdAt
         });
         });
 
@@ -138,7 +138,7 @@ export class ExcelGenerator {
             userName: activity.userName,
             email: activity.email,
             lastLogin: activity.lastLogin 
-            ? activity.lastLogin.toISOString().split('T')[0] 
+            ? activity.lastLogin
             : 'Never',
             totalActions: activity.totalActions,
             recentActions: activity.recentActions.join('; ')
@@ -311,7 +311,7 @@ export class ExcelGenerator {
                 email: feedback.candidateEmail,
                 jobProfile: feedback.jobProfileTitle,
                 department: feedback.department,
-                interviewDate: feedback.interviewDate.toISOString().split('T')[0],
+                interviewDate: feedback.interviewDate,
                 timeSlot: feedback.interviewTimeSlot,
                 interviewStatus: feedback.interviewStatus,
                 totalInterviewers: feedback.totalInterviewers,
@@ -377,7 +377,7 @@ export class ExcelGenerator {
                     jobProfile: index === 0 ? feedback.jobProfileTitle : '',
                     department: index === 0 ? feedback.department : '',
                     interviewProcess: index === 0 ? feedback.interviewProcessName : '',
-                    interviewDate: index === 0 ? feedback.interviewDate.toISOString().split('T')[0] : '',
+                    interviewDate: index === 0 ? feedback.interviewDate : '',
                     timeSlot: index === 0 ? feedback.interviewTimeSlot : '',
                     meetingURL: index === 0 ? (feedback.meetingURL || 'N/A') : '',
                     interviewDetails: index === 0 ? (feedback.interviewDetails || 'N/A') : '',
@@ -405,6 +405,293 @@ export class ExcelGenerator {
         detailedSheet.getColumn('interviewDetails').alignment = { wrapText: true, vertical: 'top' };
 
         await this.sendExcelResponse(workbook, res, 'feedback-report');
+    }
+
+    // All Job Profiles Report
+    static async generateAllJobProfilesReport(data: AllJobProfilesReportData[], res: Response) {
+        const workbook = new ExcelJS.Workbook();
+        const worksheet = workbook.addWorksheet('All Job Profiles');
+
+        worksheet.columns = [
+            { header: 'Job Profile ID', key: 'jobProfileId', width: 15 },
+            { header: 'Job Profile Title', key: 'jobProfileTitle', width: 35 },
+            { header: 'Department', key: 'department', width: 25 },
+            { header: 'Carder Amount', key: 'carderAmount', width: 15 },
+            { header: 'Status', key: 'status', width: 15 },
+            { header: 'Total Users', key: 'totalUsers', width: 15 },
+            { header: 'Total Vacancies', key: 'totalVacancies', width: 18 },
+            { header: 'Active Vacancies', key: 'activeVacancies', width: 18 },
+            { header: 'Total Applications', key: 'totalApplications', width: 20 },
+            { header: 'Created At', key: 'createdAt', width: 20 }
+        ];
+
+        worksheet.getRow(1).font = { bold: true, color: { argb: 'FFFFFFFF' } };
+        worksheet.getRow(1).fill = {
+            type: 'pattern',
+            pattern: 'solid',
+            fgColor: { argb: 'FF4472C4' }
+        };
+        worksheet.getRow(1).alignment = { vertical: 'middle', horizontal: 'center' };
+
+        data.forEach(jp => {
+            worksheet.addRow({
+                jobProfileId: jp.jobProfileId,
+                jobProfileTitle: jp.jobProfileTitle,
+                department: jp.department,
+                carderAmount: jp.carderAmount || 'N/A',
+                status: jp.status,
+                totalUsers: jp.totalUsers,
+                totalVacancies: jp.totalVacancies,
+                activeVacancies: jp.activeVacancies,
+                totalApplications: jp.totalApplications,
+                createdAt: jp.createdAt
+            });
+        });
+
+        await this.sendExcelResponse(workbook, res, 'all-job-profiles-report');
+    }
+
+    // Active Vacancies Report
+    static async generateActiveVacanciesReport(data: ActiveVacanciesReportData[], res: Response) {
+        const workbook = new ExcelJS.Workbook();
+        const worksheet = workbook.addWorksheet('Active Vacancies');
+
+        worksheet.columns = [
+            { header: 'Vacancy ID', key: 'vacancyId', width: 12 },
+            { header: 'Job Profile', key: 'jobProfileTitle', width: 30 },
+            { header: 'Department', key: 'department', width: 25 },
+            { header: 'Start Date', key: 'startDate', width: 15 },
+            { header: 'End Date', key: 'endDate', width: 15 },
+            { header: 'Count', key: 'count', width: 10 },
+            { header: 'Job Type', key: 'jobType', width: 20 },
+            { header: 'Work Location', key: 'workLocationType', width: 18 },
+            { header: 'Total Applications', key: 'totalApplications', width: 20 },
+            { header: 'Created At', key: 'createdAt', width: 20 }
+        ];
+
+        worksheet.getRow(1).font = { bold: true, color: { argb: 'FFFFFFFF' } };
+        worksheet.getRow(1).fill = {
+            type: 'pattern',
+            pattern: 'solid',
+            fgColor: { argb: 'FF70AD47' }
+        };
+        worksheet.getRow(1).alignment = { vertical: 'middle', horizontal: 'center' };
+
+        data.forEach(v => {
+            worksheet.addRow({
+                vacancyId: v.vacancyId,
+                jobProfileTitle: v.jobProfileTitle,
+                department: v.department,
+                startDate: v.startDate,
+                endDate: v.endDate,
+                count: v.count,
+                jobType: v.jobType,
+                workLocationType: v.workLocationType,
+                totalApplications: v.totalApplications,
+                createdAt: v.createdAt
+            });
+        });
+
+        await this.sendExcelResponse(workbook, res, 'active-vacancies-report');
+    }
+
+    // Closed Vacancies Report
+    static async generateClosedVacanciesReport(data: ClosedVacanciesReportData[], res: Response) {
+        const workbook = new ExcelJS.Workbook();
+        const worksheet = workbook.addWorksheet('Closed Vacancies');
+
+        worksheet.columns = [
+            { header: 'Vacancy ID', key: 'vacancyId', width: 12 },
+            { header: 'Job Profile', key: 'jobProfileTitle', width: 30 },
+            { header: 'Department', key: 'department', width: 25 },
+            { header: 'Start Date', key: 'startDate', width: 15 },
+            { header: 'End Date', key: 'endDate', width: 15 },
+            { header: 'Count', key: 'count', width: 10 },
+            { header: 'Job Type', key: 'jobType', width: 20 },
+            { header: 'Work Location', key: 'workLocationType', width: 18 },
+            { header: 'Total Applications', key: 'totalApplications', width: 20 },
+            { header: 'Closed Date', key: 'closedDate', width: 20 }
+        ];
+
+        worksheet.getRow(1).font = { bold: true, color: { argb: 'FFFFFFFF' } };
+        worksheet.getRow(1).fill = {
+            type: 'pattern',
+            pattern: 'solid',
+            fgColor: { argb: 'FFED7D31' }
+        };
+        worksheet.getRow(1).alignment = { vertical: 'middle', horizontal: 'center' };
+
+        data.forEach(v => {
+            worksheet.addRow({
+                vacancyId: v.vacancyId,
+                jobProfileTitle: v.jobProfileTitle,
+                department: v.department,
+                startDate: v.startDate,
+                endDate: v.endDate,
+                count: v.count,
+                jobType: v.jobType,
+                workLocationType: v.workLocationType,
+                totalApplications: v.totalApplications,
+                closedDate: v.closedDate
+            });
+        });
+
+        await this.sendExcelResponse(workbook, res, 'closed-vacancies-report');
+    }
+
+    // Vacancy-wise Applications Report
+    static async generateVacancyWiseApplicationsReport(data: VacancyWiseApplicationsReportData[], res: Response) {
+        const workbook = new ExcelJS.Workbook();
+        const worksheet = workbook.addWorksheet('Vacancy-wise Applications');
+
+        worksheet.columns = [
+            { header: 'Vacancy ID', key: 'vacancyId', width: 12 },
+            { header: 'Job Profile', key: 'jobProfileTitle', width: 30 },
+            { header: 'Department', key: 'department', width: 25 },
+            { header: 'Vacancy Status', key: 'vacancyStatus', width: 15 },
+            { header: 'Start Date', key: 'startDate', width: 15 },
+            { header: 'End Date', key: 'endDate', width: 15 },
+            { header: 'Total Applications', key: 'totalApplications', width: 20 },
+            { header: 'Pending', key: 'pendingApplications', width: 12 },
+            { header: 'Selected', key: 'selectedApplications', width: 12 },
+            { header: 'Interview Processing', key: 'interviewProcessingApplications', width: 20 },
+            { header: 'Interview Done', key: 'interviewDoneApplications', width: 18 },
+            { header: 'Approved', key: 'approvedApplications', width: 12 },
+            { header: 'Recruited', key: 'recruitedApplications', width: 12 },
+            { header: 'Rejected', key: 'rejectedApplications', width: 12 },
+            { header: 'Dropped', key: 'droppedApplications', width: 12 }
+        ];
+
+        worksheet.getRow(1).font = { bold: true, color: { argb: 'FFFFFFFF' } };
+        worksheet.getRow(1).fill = {
+            type: 'pattern',
+            pattern: 'solid',
+            fgColor: { argb: 'FF5B9BD5' }
+        };
+        worksheet.getRow(1).alignment = { vertical: 'middle', horizontal: 'center' };
+
+        data.forEach(v => {
+            worksheet.addRow({
+                vacancyId: v.vacancyId,
+                jobProfileTitle: v.jobProfileTitle,
+                department: v.department,
+                vacancyStatus: v.vacancyStatus,
+                startDate: v.startDate,
+                endDate: v.endDate,
+                totalApplications: v.totalApplications,
+                pendingApplications: v.pendingApplications,
+                selectedApplications: v.selectedApplications,
+                interviewProcessingApplications: v.interviewProcessingApplications,
+                interviewDoneApplications: v.interviewDoneApplications,
+                approvedApplications: v.approvedApplications,
+                recruitedApplications: v.recruitedApplications,
+                rejectedApplications: v.rejectedApplications,
+                droppedApplications: v.droppedApplications
+            });
+        });
+
+        await this.sendExcelResponse(workbook, res, 'vacancy-wise-applications-report');
+    }
+
+    // Recruitment Summary Report
+    static async generateRecruitmentSummaryReport(data: RecruitmentSummaryReportData, res: Response) {
+        const workbook = new ExcelJS.Workbook();
+        
+        // Summary Sheet
+        const summarySheet = workbook.addWorksheet('Overall Summary');
+        
+        summarySheet.columns = [
+            { header: 'Metric', key: 'metric', width: 35 },
+            { header: 'Value', key: 'value', width: 20 }
+        ];
+
+        summarySheet.getRow(1).font = { bold: true, color: { argb: 'FFFFFFFF' } };
+        summarySheet.getRow(1).fill = {
+            type: 'pattern',
+            pattern: 'solid',
+            fgColor: { argb: 'FF2E75B6' }
+        };
+
+        // Add overall metrics
+        summarySheet.addRow({ metric: 'Total Vacancies', value: data.totalVacancies });
+        summarySheet.addRow({ metric: 'Active Vacancies', value: data.activeVacancies });
+        summarySheet.addRow({ metric: 'Closed Vacancies', value: data.closedVacancies });
+        summarySheet.addRow({ metric: 'Total Applications', value: data.totalApplications });
+        summarySheet.addRow({ metric: 'Total Candidates', value: data.totalCandidates });
+        summarySheet.addRow({ metric: 'Total Recruitments', value: data.totalRecruitments });
+        summarySheet.addRow({ metric: 'Average Time to Hire (days)', value: data.averageTimeToHire || 'N/A' });
+        
+        // Add empty row
+        summarySheet.addRow({});
+        
+        // Add status breakdown
+        summarySheet.addRow({ metric: 'Pending Applications', value: data.pendingApplications });
+        summarySheet.addRow({ metric: 'Selected Applications', value: data.selectedApplications });
+        summarySheet.addRow({ metric: 'Interview Processing', value: data.interviewProcessingApplications });
+        summarySheet.addRow({ metric: 'Interview Done', value: data.interviewDoneApplications });
+        summarySheet.addRow({ metric: 'Approved Applications', value: data.approvedApplications });
+        summarySheet.addRow({ metric: 'Recruited Applications', value: data.recruitedApplications });
+        summarySheet.addRow({ metric: 'Rejected Applications', value: data.rejectedApplications });
+
+        // Department-wise Sheet
+        const deptSheet = workbook.addWorksheet('Department-wise Stats');
+        
+        deptSheet.columns = [
+            { header: 'Department ID', key: 'departmentId', width: 15 },
+            { header: 'Department Name', key: 'departmentName', width: 30 },
+            { header: 'Total Vacancies', key: 'totalVacancies', width: 18 },
+            { header: 'Total Applications', key: 'totalApplications', width: 20 },
+            { header: 'Total Recruitments', key: 'totalRecruitments', width: 20 }
+        ];
+
+        deptSheet.getRow(1).font = { bold: true, color: { argb: 'FFFFFFFF' } };
+        deptSheet.getRow(1).fill = {
+            type: 'pattern',
+            pattern: 'solid',
+            fgColor: { argb: 'FF70AD47' }
+        };
+
+        data.departmentStats.forEach(dept => {
+            deptSheet.addRow({
+                departmentId: dept.departmentId,
+                departmentName: dept.departmentName,
+                totalVacancies: dept.totalVacancies,
+                totalApplications: dept.totalApplications,
+                totalRecruitments: dept.totalRecruitments
+            });
+        });
+
+        // Job Profile-wise Sheet
+        const jpSheet = workbook.addWorksheet('Job Profile-wise Stats');
+        
+        jpSheet.columns = [
+            { header: 'Job Profile ID', key: 'jobProfileId', width: 15 },
+            { header: 'Job Profile Title', key: 'jobProfileTitle', width: 35 },
+            { header: 'Department', key: 'department', width: 25 },
+            { header: 'Total Vacancies', key: 'totalVacancies', width: 18 },
+            { header: 'Total Applications', key: 'totalApplications', width: 20 },
+            { header: 'Total Recruitments', key: 'totalRecruitments', width: 20 }
+        ];
+
+        jpSheet.getRow(1).font = { bold: true, color: { argb: 'FFFFFFFF' } };
+        jpSheet.getRow(1).fill = {
+            type: 'pattern',
+            pattern: 'solid',
+            fgColor: { argb: 'FFFFC000' }
+        };
+
+        data.jobProfileStats.forEach(jp => {
+            jpSheet.addRow({
+                jobProfileId: jp.jobProfileId,
+                jobProfileTitle: jp.jobProfileTitle,
+                department: jp.department,
+                totalVacancies: jp.totalVacancies,
+                totalApplications: jp.totalApplications,
+                totalRecruitments: jp.totalRecruitments
+            });
+        });
+
+        await this.sendExcelResponse(workbook, res, 'recruitment-summary-report');
     }
 
     private static async sendExcelResponse(workbook: ExcelJS.Workbook, res: Response, filename: string) {

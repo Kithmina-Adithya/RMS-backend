@@ -132,3 +132,103 @@ export interface InterviewerFeedback {
     // Calculated
     averageScore: number | null;
 }
+
+export interface AllJobProfilesReportData {
+    jobProfileId: number;
+    jobProfileTitle: string;
+    department: string;
+    carderAmount: number | null;
+    status: string;
+    totalUsers: number;
+    totalVacancies: number;
+    activeVacancies: number;
+    totalApplications: number;
+    createdAt: Date;
+}
+
+export interface ActiveVacanciesReportData {
+    vacancyId: number;
+    jobProfileTitle: string;
+    department: string;
+    startDate: Date;
+    endDate: Date;
+    count: number;
+    jobType: string;
+    workLocationType: string;
+    totalApplications: number;
+    createdAt: Date;
+}
+
+export interface ClosedVacanciesReportData {
+    vacancyId: number;
+    jobProfileTitle: string;
+    department: string;
+    startDate: Date;
+    endDate: Date;
+    count: number;
+    jobType: string;
+    workLocationType: string;
+    totalApplications: number;
+    closedDate: Date;
+}
+
+export interface VacancyWiseApplicationsReportData {
+    vacancyId: number;
+    jobProfileTitle: string;
+    department: string;
+    vacancyStatus: string;
+    startDate: Date;
+    endDate: Date;
+    totalApplications: number;
+    pendingApplications: number;
+    selectedApplications: number;
+    interviewProcessingApplications: number;
+    interviewDoneApplications: number;
+    approvedApplications: number;
+    recruitedApplications: number;
+    rejectedApplications: number;
+    droppedApplications: number;
+}
+
+export interface RecruitmentSummaryReportData {
+    // Overall Metrics
+    totalVacancies: number;
+    activeVacancies: number;
+    closedVacancies: number;
+    totalApplications: number;
+    totalCandidates: number;
+    totalRecruitments: number;
+    averageTimeToHire: number | null; // in days
+    
+    // Status Breakdown
+    pendingApplications: number;
+    selectedApplications: number;
+    interviewProcessingApplications: number;
+    interviewDoneApplications: number;
+    approvedApplications: number;
+    recruitedApplications: number;
+    rejectedApplications: number;
+    
+    // Department-wise Breakdown
+    departmentStats: DepartmentRecruitmentStats[];
+    
+    // Job Profile-wise Breakdown
+    jobProfileStats: JobProfileRecruitmentStats[];
+}
+
+export interface DepartmentRecruitmentStats {
+    departmentId: number;
+    departmentName: string;
+    totalVacancies: number;
+    totalApplications: number;
+    totalRecruitments: number;
+}
+
+export interface JobProfileRecruitmentStats {
+    jobProfileId: number;
+    jobProfileTitle: string;
+    department: string;
+    totalVacancies: number;
+    totalApplications: number;
+    totalRecruitments: number;
+}

@@ -28,6 +28,27 @@ import {
   publicCandidateSignupValidation,
   publicApplicationValidation,
 } from "../../validations/CareerPage";
+import { candidateCVs } from "../../infrastructure/services/multer_PDF";
+import { error } from "console";
+import { CleanupService, CVExtractionService } from "../../domain/use-cases/AI_use_case/extract_cv_pdf";
+import { ErrorHttpStatusCode } from "../../config/error.http.status.codes";
+import { extractCandidateApplicationsValidation } from "../../validations/Candidate";
+import { SuccessHttpStatusCode } from "../../config/success.http.status.codes";
+import { CreateApplicationRequest } from "../../domain/models/applications";
+import { SaveApplicationWithExtractedDataUseCase } from "../../domain/use-cases/application_use_cases/save-application-with-extracted-data";
+import { JobProfileRepositoryImpl } from "../../data/data-sources/postgresql/job-profile-data-source";
+import { AIScoringServiceImpl } from "../../domain/use-cases/AI_use_case/ai_score_candidate";
+import { UserEntity } from "../../infrastructure/entities/user-entity";
+import { PostgreSQLUserDataSource } from "../../data/data-sources/postgresql/user-data-source";
+import { UserRepositoryImpl } from "../../domain/repositories/user-repository";
+import { ActivityLogService } from "../../domain/services/Activity_Logs/activity-log-service";
+import { ActivityLogRepositoryImpl } from "../../domain/repositories/activity-log-repository";
+import { ActivityLogDataSourceImpl } from "../../data/data-sources/postgresql/activity-log-data-source";
+import { ActivityLogEntity } from "../../infrastructure/entities/activity-log-entity";
+import { ApplicationRepositoryImpl } from "../../data/data-sources/postgresql/application-data-source";
+import { CandidateDataSourceImpl } from "../../data/data-sources/postgresql/candidate-data-source";
+import { InterviewProcessEntity } from "../../infrastructure/entities/interview-process-entity";
+import { InterviewEntity } from "../../infrastructure/entities/interview-entity";
 
 export default function CareerPageRouter() {
     const router = express.Router();
@@ -60,6 +81,21 @@ export default function CareerPageRouter() {
       careerPageDataSource
     );
 
+    const cleanupFiles = new CleanupService();
+    const CVExtraction = new CVExtractionService();
+
+    const jobProfileRepository = new JobProfileRepositoryImpl();
+
+    // User injection
+    const userRepository = AppDataSource.getRepository(UserEntity);
+    const userDataSource = new PostgreSQLUserDataSource(userRepository);
+    const userRepositoryImpl = new UserRepositoryImpl(userDataSource);
+
+    const activityLogRepository = AppDataSource.getRepository(ActivityLogEntity);
+    const activityLogDataSource = new ActivityLogDataSourceImpl(activityLogRepository);
+    const activityLogRepositoryImpl = new ActivityLogRepositoryImpl(activityLogDataSource);
+    const activityLogService = new ActivityLogService(activityLogRepositoryImpl);
+
     // Use cases
     const signUpCandidateUseCase = new SignUpCandidate(
       candidateVacancyRepository,
@@ -74,6 +110,27 @@ export default function CareerPageRouter() {
     const getActiveVacanciesUseCase = new GetActiveVacancies(candidateVacancyRepository);
     const submitApplicationUseCase = new SubmitApplication(fullCareerRepository);
     const getCandidateApplicationsUseCase = new GetCandidateApplications(fullCareerRepository);
+
+    const AI_BASE_URL = process.env.AI_BASE_URL || 'http://localhost:8001';
+    const AIScoringService = new AIScoringServiceImpl(AI_BASE_URL, jobProfileRepository); 
+
+    const applicationDatasource = new ApplicationRepositoryImpl();
+
+    const candidateDatasource = new CandidateDataSourceImpl(
+      candidateRepository,
+      AppDataSource.getRepository(InterviewProcessEntity),
+      AppDataSource.getRepository(InterviewEntity),
+      applicationRepository
+    );
+
+    const saveApplicationWithExtractedDataUseCase = new SaveApplicationWithExtractedDataUseCase(
+        applicationDatasource,
+        jobProfileRepository,
+        userRepositoryImpl,
+        activityLogService,
+        candidateDatasource,
+        AIScoringService,
+    );
 
     // POST /api/career/candidates/signup - Register a new candidate
     router.post(
@@ -161,50 +218,69 @@ export default function CareerPageRouter() {
       "/applications/submit",
       careerRateLimit,
       verifyCandidateJWT,
-      uploadCareerFiles.fields([
-        { name: "cv", maxCount: 1 },
-        { name: "cover_letter", maxCount: 1 },
-      ]),
+      candidateCVs.array('cvs', 20),
       async (req: CareerAuthRequest, res: Response) => {
         try {
-          // Verify candidate authentication
-          if (!req.candidateUser) {
-            return res.status(403).json({
-              success: false,
-              message: "Unauthorized access",
-            });
+          const uploadedFiles = req.files as Express.Multer.File[];
+          // Validate request body
+          console.log('Request Body:', req.body);
+          const { error, value } = extractCandidateApplicationsValidation.validate(req.body);
+          
+          if (error) {
+              if (uploadedFiles && uploadedFiles.length > 0) {
+                  cleanupFiles.cleanupFiles(uploadedFiles);
+              }
+              return res.status(ErrorHttpStatusCode.BAD_REQUEST).json({
+                  message: error.details[0].message,
+                  success: false,
+              });
           }
 
-          const candidate_id = req.candidateUser.candidate_id;
-          const { vacancy_id } = req.body;
-
-          // Extract uploaded files
-          const files = req.files as { [fieldname: string]: Express.Multer.File[] };
-          const cvFile = files?.["cv"]?.[0];
-          const coverLetterFile = files?.["cover_letter"]?.[0];
-
-          // Validate required CV file
-          if (!cvFile) {
-            return res.status(400).json({
-              success: false,
-              message: "CV file is required to apply for a vacancy.",
-            });
+          // Check if files were uploaded
+          if (!uploadedFiles || uploadedFiles.length === 0) {
+              return res.status(ErrorHttpStatusCode.BAD_REQUEST).json({
+                  message: 'No CV files uploaded. Please upload at least one CV file.',
+                  success: false,
+              });
           }
 
-          // Build file path for CV
-          const CV_PDF_link = `/uploads/career/${cvFile.filename}`;
+          console.log(`Received ${uploadedFiles.length} CV file(s) for extraction`);
 
-          // Execute application submission
-          const application = await submitApplicationUseCase.execute({
-            candidate_id,
-            vacancy_id: Number(vacancy_id),
-            CV_PDF_link,
-          });
+          const { job_profile_id } = value;
 
-          res.status(201).json({
-            success: true,
-            message: "Application submitted successfully.",
-            data: application,
+          // Send files to AI service for extraction
+          const extractionResult = await CVExtraction.execute(job_profile_id, uploadedFiles);
+
+          const results = [];
+          for (const extraction of extractionResult) {
+            // Extract personal info from AI response
+            const extractionData = extraction as any;
+            const personalInfo = extractionData.PersonalInfo || {};
+            
+            const applicationRequest: CreateApplicationRequest = {
+              name: personalInfo.full_name || '',
+              email: personalInfo.email || '',
+              phone_number: personalInfo.phone || '',
+              job_profile_id: job_profile_id,
+              extractedData: extraction,  
+              performedByUserId: req.body.performedByUserId,
+            };
+
+            console.log('Processing application for:', applicationRequest);
+            
+            // Process each application individually
+            const result = await saveApplicationWithExtractedDataUseCase.execute(applicationRequest);
+            results.push(result);
+          }
+
+          // NEW: Return storage keys along with extraction results
+          res.status(SuccessHttpStatusCode.OK).json({
+              data: {
+                  applications: results,
+                  extractions: extractionResult
+              },
+              message: `Successfully extracted and saved ${uploadedFiles.length} candidate application(s)`,
+              success: true
           });
         } catch (error: any) {
           console.error("Submit Application Error:", error);

@@ -9,11 +9,11 @@ export class GetCandidateApplications {
   }
 
   async execute(candidate_id: number): Promise<any[]> {
-    // 1️⃣ Fetch all applications for this candidate
+    // Fetch all applications for this candidate
     const applications = await this.repo.getApplicationsByCandidate(candidate_id);
 
-    // 2️⃣ Map clean response
-    return applications.map(app => ({
+    // Map clean response
+    const applicationData = applications.map(app => ({
       application_id: app.application_id,
       vacancy_id: app.vacancy?.vacancy_id,
       vacancy_title: app.vacancy?.jobProfile?.job_profile_title,
@@ -30,5 +30,7 @@ export class GetCandidateApplications {
         details: inter.details
       })) || []
     }));
+    console.log('Fetched applications for candidate:', applicationData);
+    return applicationData;
   }
 }
